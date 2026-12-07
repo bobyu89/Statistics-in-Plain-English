@@ -45,7 +45,7 @@
 .ez .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
 .ez .links a { color: var(--ez-ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ez-ink); background: #fff; box-shadow: 4px 4px 0 var(--ez-ink); padding: 0.2em 0.8em; }
 .ez .links a.go { background: var(--ez-yellow); }
-@media (max-height: 760px) and (min-width: 821px) {
+@media (max-height: 800px) and (min-width: 821px) {
   .slide.ez { font-size: clamp(15px, 1.75vw, 22px); }
 }
 @media (max-width: 820px), (max-height: 520px) {

@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH08 相關 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 8 章</span>
+      <h1>相關 <span class="en">Correlation</span></h1>
+      <p class="big">睡得越久，考試就考得越好嗎？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 散布圖 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <div class="split">
+      <div>
+        <h2>把全班畫成一堆點</h2>
+        <p>每個同學一個點：橫的是<b>昨晚睡幾小時</b>，直的是<b>考幾分</b>。點排成什麼樣子，就看得出兩件事有沒有關係。</p>
+        <div class="term"><b>散布圖</b><span class="en">scattergram</span>
+          <span>把每個人在兩個變項上的分數，畫成一個點的圖。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-sc viewBox="0 0 400 260" aria-label="睡眠時數和考試分數的散布圖，拉桿改變兩者的關係"></svg></div>
+        <div class="ctl"><span>關係</span><input type="range" min="-1" max="1" step="0.05" value="0.6" data-c08-r aria-label="相關係數"><span class="out" data-c08-rv></span></div>
+      </div>
+    </div>
+    <p class="say">40 個點的數字是練習用的。</p>
+  </section>
+
+  <!-- 3 方向 -->
+  <section class="slide yellow">
+    <span class="tag">第一件事：方向</span>
+    <h2>一起變大？還是一個大、一個小？</h2>
+    <div class="row">
+      <div class="card"><b>正相關</b><span class="en">positive correlation</span>一個變大，另一個平均而言也變大。例：身高越高，鞋子通常越大。</div>
+      <div class="card"><b>負相關</b><span class="en">negative correlation</span>一個變大，另一個平均而言變小。例：睡前滑手機越久，睡眠通常越少。</div>
+      <div class="card"><b>完全正／負相關</b><span class="en">perfect positive / negative</span>所有點剛好排成一直線，<span style="white-space:nowrap">r = +1</span> 或 <span style="white-space:nowrap">−1</span>。真實資料幾乎不會發生。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">「平均而言」：不必每個人都這樣，有人睡很少也考很好。</p>
+  </section>
+
+  <!-- 4 強度 -->
+  <section class="slide">
+    <span class="tag">第二件事：強度</span>
+    <h2>r 從 −1 到 +1：看絕對值有多大</h2>
+    <div class="split">
+      <table>
+        <tr><th>r 的絕對值</th><th>粗略說法</th></tr>
+        <tr><td>小於 0.20</td><td>弱</td></tr>
+        <tr><td>0.20 到 0.50</td><td>中</td></tr>
+        <tr><td>大於 0.50</td><td>強</td></tr>
+      </table>
+      <div>
+        <div class="term"><b>強度、大小</b><span class="en">strength, magnitude</span>
+          <span>正負號只說方向。r = −0.60 比 r = +0.40 還強。</span></div>
+        <p>0 代表沒有直線關係。社會科學的研究，r 多半落在 −0.70 到 +0.70 之間。</p>
+      </div>
+    </div>
+    <p class="say">門檻只是經驗法則：酒精與肝病的 r = 0.15，也可能非常重要，要看議題本身。</p>
+  </section>
+
+  <!-- 5 皮爾森 r 的條件 -->
+  <section class="slide pink">
+    <span class="tag">這一章的主角</span>
+    <h2>皮爾森 r：用在什麼資料？</h2>
+    <div class="term"><b>皮爾森積差相關係數</b><span class="en">Pearson product-moment correlation coefficient</span>
+      <span>描述兩個連續變項「直線關係」的方向和強度，符號是 r。</span></div>
+    <div class="row" style="--n:2">
+      <div class="card"><b>兩個都是連續變項</b><span class="en">continuous variables</span>要是<b>等距</b>（interval）或<b>比率</b>（ratio）尺度，例如睡眠時數、考試分數。</div>
+      <div class="card"><b>分數要成對</b><span class="en">paired scores</span>同一個人的兩個分數要配在一起。只有睡眠、沒有分數的人，不能算。</div>
+    </div>
+  </section>
+
+  <!-- 6 交乘積 -->
+  <section class="slide">
+    <span class="tag">r 是怎麼來的</span>
+    <h2>同一邊相乘是正，不同邊是負</h2>
+    <div class="split">
+      <div>
+        <div class="chart"><svg data-c08-xp viewBox="0 0 400 260" aria-label="五個同學的睡眠和分數，虛線是平均，拉桿改變小戊的分數"></svg></div>
+        <div class="ctl"><span>小戊考</span><input type="range" min="40" max="100" step="1" value="82" data-c08-e aria-label="小戊的分數"><span class="out" data-c08-ev></span></div>
+      </div>
+      <table data-c08-tab></table>
+    </div>
+    <p class="say">先把兩個變項都換成 z 分數，逐人相乘（交乘積 cross products），再平均，就是 r。數字是練習用的。</p>
+  </section>
+
+  <!-- 7 共變數與公式 -->
+  <section class="slide yellow">
+    <span class="tag">公式長這樣</span>
+    <h2>r = Σ(z<sub>x</sub> · z<sub>y</sub>) ÷ N</h2>
+    <p>z<sub>x</sub>、z<sub>y</sub>：每個人兩個分數的 z 分數（離平均幾個標準差）。Σ：全部加起來。N：有幾對分數。</p>
+    <div class="row" style="--n:2">
+      <div class="card"><b>共變數</b><span class="en">covariance</span>用原始分數（離平均多少）相乘再平均。缺點：會跟著單位變。睡眠改用「分鐘」算，數字就變 60 倍。</div>
+      <div class="card"><b>相關係數</b><span class="en">correlation coefficient</span>先換成 z 分數再做一樣的事，單位就消失了，結果一定在 −1 到 +1。所以 r 就是<b>標準化的共變數</b>。</div>
+    </div>
+    <p class="say">實際計算交給統計軟體；重點是懂它的邏輯。</p>
+  </section>
+
+  <!-- 8 相關不是因果 -->
+  <section class="slide pink">
+    <span class="tag">最重要的提醒</span>
+    <h2>一起變動，不代表誰造成誰</h2>
+    <div class="split">
+      <div class="chart"><svg data-c08-stork viewBox="0 0 400 230" aria-label="寒冬同時讓鸛鳥變多、嬰兒變多，兩者之間只是相關"></svg></div>
+      <div>
+        <div class="term"><b>因果關係</b><span class="en">causation</span>
+          <span>鸛鳥變多、嬰兒也變多，不是鸛鳥送來嬰兒，而是<b>寒冬</b>這個第三變項同時影響兩者。</span></div>
+        <p>相關是談因果的<b>必要條件</b>，但不夠。吸菸和癌症要先有相關，還得排除其他因素，才能談因果。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 曲線關係 -->
+  <section class="slide">
+    <span class="tag">r 會看走眼 ①</span>
+    <div class="split">
+      <div>
+        <h2>先升後降，r 卻接近 0</h2>
+        <p>考前有點緊張，表現變好；太緊張，又變差。</p>
+        <div class="term"><b>曲線關係</b><span class="en">curvilinear</span>
+          <span>一段是正的、一段是負的。r 只抓<b>直線</b>，會低估真正的關聯。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-cv viewBox="0 0 400 260" aria-label="焦慮和表現的散布圖，拉桿讓關係從直線變成先升後降"></svg></div>
+        <div class="ctl"><span>直線</span><input type="range" min="0" max="1" step="0.05" value="1" data-c08-k aria-label="彎曲程度"><span>彎曲</span><span class="out" data-c08-kv></span></div>
+      </div>
+    </div>
+    <p class="say">所以先畫散布圖再算 r。數字是練習用的。</p>
+  </section>
+
+  <!-- 10 截斷範圍 -->
+  <section class="slide yellow">
+    <span class="tag">r 會看走眼 ②</span>
+    <div class="split">
+      <div>
+        <h2>考太簡單，大家都滿分</h2>
+        <div class="term"><b>天花板效應</b><span class="en">ceiling effect</span>
+          <span>分數頂到上限，多讀的人也加不上去。</span></div>
+        <div class="term"><b>全距限縮（截斷範圍）</b><span class="en">truncated range</span>
+          <span>分數擠在頂端或底端，變異不夠，r 被壓低。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-ce viewBox="0 0 400 260" aria-label="讀書時間和分數，拉桿讓考題變簡單，分數被 100 分擋住"></svg></div>
+        <div class="ctl"><span>考題變簡單</span><input type="range" min="0" max="40" step="5" value="0" data-c08-c aria-label="每人加分"><span class="out" data-c08-cvv></span></div>
+      </div>
+    </div>
+    <p class="say">數字是練習用的。</p>
+  </section>
+
+  <!-- 11 顯著性檢定 -->
+  <section class="slide">
+    <span class="tag">r 是不是運氣？</span>
+    <h2>檢定母體裡的相關是不是 0</h2>
+    <div class="split">
+      <div>
+        <p>虛無假設 H<sub>0</sub>：ρ = 0　對立假設 H<sub>1</sub>：ρ ≠ 0<br><span class="soft">ρ（rho）是母體的相關係數，r 是樣本的。</span></p>
+        <p class="big">t = r × √( (N − 2) ÷ (1 − r²) )</p>
+        <p>N：有幾對分數；<b>自由度</b>（degrees of freedom）df = N − 2。</p>
+        <p class="say">書中例子：日照時數與情緒，N = 100、r = 0.25，t = 2.56、df = 98，雙尾 p 在 .01 到 .02 之間。</p>
+      </div>
+      <div class="card">
+        <div class="ctl" style="margin-top:0"><span>r</span><input type="range" min="0" max="0.9" step="0.01" value="0.25" data-c08-tr aria-label="r"><span class="out" data-c08-trv></span></div>
+        <div class="ctl"><span>N</span><input type="range" min="5" max="500" step="1" value="100" data-c08-tn aria-label="N"><span class="out" data-c08-tnv></span></div>
+        <p style="margin-top:0.6em">t = <span class="out" data-c08-tt></span>　df = <span class="out" data-c08-tdf></span></p>
+        <p>雙尾 p ≈ <span class="out" data-c08-tp></span></p>
+        <p><span class="pill" data-c08-tsig></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 決定係數 -->
+  <section class="slide yellow">
+    <span class="tag">r 再平方一次</span>
+    <div class="split">
+      <div>
+        <h2>兩個圈圈重疊多少</h2>
+        <div class="term"><b>決定係數</b><span class="en">coefficient of determination</span>
+          <span>r²：一個變項的變異，有多少比例可以由另一個變項解釋（可解釋變異量 explained variance）。</span></div>
+        <div class="term"><b>共享變異量</b><span class="en">shared variance</span>
+          <span>兩個圈圈重疊的那一塊。r = 0.30 只重疊 9%；r = 0.55 重疊 30%。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-venn viewBox="0 0 400 230" aria-label="兩個圓代表兩個變項的變異，重疊面積是 r 平方"></svg></div>
+        <div class="ctl"><span>r</span><input type="range" min="-1" max="1" step="0.05" value="0.3" data-c08-vr aria-label="r"><span class="out" data-c08-vv></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 書中例子 -->
+  <section class="slide">
+    <span class="tag">書中的例子</span>
+    <h2>在校成績和能力測驗，測到同一件事嗎？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>資料</b>加州一所高中 314 名十一年級學生：累積<b>學業成績平均（GPA）</b>，和 Naglieri 非語文能力測驗分數。</div>
+      <div class="card"><b>結果</b>r = .43，p &lt; .001：中等、顯著的正相關。<br>r² ≈ .18：只解釋約 18% 的變異，超過 80% 沒被解釋。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">作者的解讀：老師打的成績和標準化測驗，測到的是不太一樣的東西。</p>
+    <p class="say">APA 寫法：r = .43, p &lt; .001。報告相關時很少附 t 值。</p>
+  </section>
+
+  <!-- 14 其他相關係數 -->
+  <section class="slide pink">
+    <span class="tag">資料不是連續的時候</span>
+    <h2>皮爾森 r 的三個特殊版本</h2>
+    <div class="row">
+      <div class="card"><b>點二系列相關</b><span class="en">point-biserial coefficient</span>一個連續、一個<b>二分變項</b>（只有兩類）。例：有沒有汽車 × 交通規則筆試分數。</div>
+      <div class="card"><b>phi 係數</b><span class="en">phi coefficient, φ</span>兩個都是二分變項。例：性別 × 有沒有吸菸。這種資料也能用卡方分析。</div>
+      <div class="card"><b>斯皮爾曼等級相關</b><span class="en">Spearman rho, ρ</span>兩個都是<b>次序</b>（排名）資料。例：在校成績排名 × 測驗排名。</div>
+    </div>
+    <p class="say" style="color:#333">算出來的數值和解讀方式，都和 r 很接近。</p>
+  </section>
+
+  <!-- 15 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">回到病房</span>
+    <h2>夜班越多，越疲勞？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>假設算出 r = 0.40</b>每月夜班數和疲勞量表分數：夜班多的人，<b>平均而言</b>比較疲勞。r² = 0.16，兩者共享 16% 的變異。</div>
+      <div class="card"><b>不能直接說</b>「夜班造成疲勞」。<b>年資</b>、<b>家庭照顧負荷</b>都可能是同時影響兩者的第三變項。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">報告相關時，用「有關」「伴隨」，不要用「導致」「造成」。</p>
+  </section>
+
+  <!-- 16 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. r = −0.60 和 r = +0.40，哪個關係比較強？</summary><p>−0.60 比較強。強度看絕對值，正負號只說方向。</p></details>
+      <details><summary>2. r 接近 0，可以說兩個變項沒有關係嗎？</summary><p>不行。可能是先升後降的曲線關係，或分數範圍被截斷。先看散布圖。</p></details>
+      <details><summary>3. N = 100、r = 0.25 達顯著，這個關係算強嗎？</summary><p>不算。r² 只有約 6%；顯著主要是因為樣本夠大。顯著和強度是兩回事。</p></details>
+      <details><summary>4. 冰淇淋賣越多，溺水越多。冰淇淋害人溺水嗎？</summary><p>不是。天氣熱同時讓人吃冰、去玩水，這是第三變項，相關不是因果。</p></details>
+    </div>
+  </section>
+
+  <!-- 17 帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">r 告訴你兩件事一起變動的方向和強度；r² 是它們重疊多少。但一起變動，不代表誰造成誰。</p>
+      <ul class="gloss">
+        <li>散布圖 scattergram</li>
+        <li>正相關・負相關</li>
+        <li>皮爾森 r Pearson r</li>
+        <li>交乘積 cross products</li>
+        <li>共變數 covariance</li>
+        <li>因果關係 causation</li>
+        <li>曲線關係 curvilinear</li>
+        <li>全距限縮 truncated range</li>
+        <li>決定係數 r²</li>
+        <li>斯皮爾曼 rho・phi・點二系列</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：t 檢定，比較兩組的平均數差多少才算真的不同。</p>
+      <div class="links">
+        <a href="ch07.html">← 第 7 章</a>
+        <a class="go" href="ch09.html">第 9 章 →</a>
+        <a href="../index.html#ch8">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 17</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+  // 固定的亂數（每次打開都一樣）
+  const seeded = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const gauss = (rnd) => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+  const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  const psd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((v) => (v - m) ** 2))); };
+  const corr = (x, y) => { const mx = mean(x), my = mean(y), sx = psd(x), sy = psd(y); return mean(x.map((v, i) => (v - mx) / sx * (y[i] - my) / sy)); };
+  const fmt = (v, d = 2) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  // 散布圖的框
+  const frame = (xl, yl, xt, yt, X, Y) => {
+    let g = `<line x1="50" y1="215" x2="385" y2="215" stroke="#111" stroke-width="3"/><line x1="50" y1="15" x2="50" y2="215" stroke="#111" stroke-width="3"/>`;
+    xt.forEach((v) => g += T(X(v), 234, v, 13, 'text-anchor="middle"'));
+    yt.forEach((v) => g += T(44, Y(v) + 5, v, 13, 'text-anchor="end"'));
+    return g + T(385, 254, xl, 14, 'text-anchor="end" font-weight="700"') + T(58, 30, yl, 14, 'font-weight="700"');
+  };
+  const dot = (x, y, fill = "#ff8fe6", r = 5.5) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="#111" stroke-width="1.5"/>`;
+
+  { // 散布圖：拉桿改 r
+    const rnd = seeded(8), n = 40;
+    let a = Array.from({ length: n }, () => gauss(rnd)), b = Array.from({ length: n }, () => gauss(rnd));
+    const std = (v) => { const m = mean(v), s = psd(v); return v.map((x) => (x - m) / s); };
+    a = std(a); b = std(b);
+    const ab = mean(a.map((v, i) => v * b[i]));
+    b = std(b.map((v, i) => v - ab * a[i])); // 和 a 完全無關
+    const svg = el("[data-c08-sc]"), r = el("[data-c08-r]"), out = el("[data-c08-rv]");
+    const X = (h) => 50 + (h - 4) / 6 * 330, Y = (s) => 215 - (s - 40) / 60 * 195;
+    const draw = () => {
+      const rr = +r.value, q = Math.sqrt(Math.max(0, 1 - rr * rr));
+      let g = frame("睡眠（小時）", "分數", [4, 6, 8, 10], [40, 70, 100], X, Y);
+      a.forEach((z, i) => { const h = Math.min(10, Math.max(4, 7 + z)), s = Math.min(100, Math.max(40, 70 + 10 * (rr * z + q * b[i]))); g += dot(X(h), Y(s)); });
+      svg.innerHTML = g;
+      const ab = Math.abs(rr), dir = rr > 0 ? "正相關" : "負相關";
+      out.textContent = `r = ${fmt(rr)}｜` + (ab < 0.001 ? "沒有直線關係" : ab > 0.999 ? "完全" + dir : dir + "・" + (ab < 0.2 ? "弱" : ab <= 0.5 ? "中" : "強"));
+    };
+    r.oninput = draw; draw();
+  }
+  { // 交乘積：五個同學
+    const names = ["小甲", "小乙", "小丙", "小丁", "小戊"], sleep = [5, 6, 7, 8, 9], base = [62, 58, 75, 70];
+    const svg = el("[data-c08-xp]"), tab = el("[data-c08-tab]"), r = el("[data-c08-e]");
+    const X = (h) => 50 + (h - 4) / 6 * 330, Y = (s) => 215 - (s - 40) / 60 * 195;
+    const draw = () => {
+      const score = [...base, +r.value];
+      const mx = mean(sleep), my = mean(score), sx = psd(sleep), sy = psd(score);
+      const zx = sleep.map((v) => (v - mx) / sx), zy = score.map((v) => (v - my) / sy), p = zx.map((v, i) => v * zy[i]);
+      let g = `<rect x="${X(mx)}" y="15" width="${385 - X(mx)}" height="${Y(my) - 15}" fill="#ffd6f5"/><rect x="50" y="${Y(my)}" width="${X(mx) - 50}" height="${215 - Y(my)}" fill="#ffd6f5"/>`;
+      g += `<rect x="50" y="15" width="${X(mx) - 50}" height="${Y(my) - 15}" fill="#d9eeff"/><rect x="${X(mx)}" y="${Y(my)}" width="${385 - X(mx)}" height="${215 - Y(my)}" fill="#d9eeff"/>`;
+      g += frame("睡眠（小時）", "分數", [4, 6, 8, 10], [40, 70, 100], X, Y);
+      g += `<line x1="${X(mx)}" y1="15" x2="${X(mx)}" y2="215" stroke="#111" stroke-width="2" stroke-dasharray="6 5"/><line x1="50" y1="${Y(my)}" x2="385" y2="${Y(my)}" stroke="#111" stroke-width="2" stroke-dasharray="6 5"/>`;
+      g += T(372, 34, "＋", 18, 'text-anchor="end" font-weight="900"') + T(66, 205, "＋", 18, 'font-weight="900"') + T(66, 34, "−", 20, 'font-weight="900"') + T(372, 205, "−", 20, 'text-anchor="end" font-weight="900"');
+      score.forEach((s, i) => { g += dot(X(sleep[i]), Y(s), p[i] >= 0 ? "#ff8fe6" : "#7cc7ff", 6.5) + T(X(sleep[i]) + 9, Y(s) - 9, names[i], 13, 'font-weight="700"'); });
+      svg.innerHTML = g;
+      let h = `<tr><th>人</th><th>z 睡眠</th><th>z 分數</th><th>相乘</th></tr>`;
+      names.forEach((nm, i) => h += `<tr><td>${nm}</td><td>${fmt(zx[i])}</td><td>${fmt(zy[i])}</td><td style="background:${p[i] >= 0 ? "#ffd6f5" : "#d9eeff"}"><b>${fmt(p[i])}</b></td></tr>`);
+      h += `<tr><th colspan="3">平均＝r</th><th><span class="out" data-c08-xr>${fmt(mean(p))}</span></th></tr>`;
+      tab.innerHTML = h;
+      el("[data-c08-ev]").textContent = r.value + " 分";
+    };
+    r.oninput = draw; draw();
+  }
+  { // 鸛鳥與嬰兒
+    const box = (x, y, w, s, fill) => `<rect x="${x}" y="${y}" width="${w}" height="46" fill="${fill}" stroke="#111" stroke-width="3"/>` + T(x + w / 2, y + 30, s, 18, 'text-anchor="middle" font-weight="700"');
+    const arrow = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), L = 12; const p = (d) => `${(x2 - L * Math.cos(a + d)).toFixed(1)},${(y2 - L * Math.sin(a + d)).toFixed(1)}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="3"/><polygon points="${x2},${y2} ${p(0.45)} ${p(-0.45)}" fill="#111"/>`; };
+    el("[data-c08-stork]").innerHTML =
+      box(140, 14, 120, "寒冬", "#f7ca45") + box(14, 150, 130, "鸛鳥變多", "#7cc7ff") + box(256, 150, 130, "嬰兒變多", "#ff8fe6") +
+      arrow(170, 62, 92, 146) + arrow(230, 62, 308, 146) +
+      `<line x1="148" y1="173" x2="252" y2="173" stroke="#e0379c" stroke-width="3" stroke-dasharray="7 6"/>` +
+      T(200, 162, "只是相關", 14, 'text-anchor="middle" fill="#e0379c" font-weight="700"') + T(200, 220, "第三變項同時影響兩者", 14, 'text-anchor="middle"') +
+      T(102, 110, "影響", 13, 'text-anchor="end"') + T(298, 110, "影響", 13);
+  }
+  { // 曲線關係
+    const rnd = seeded(91), n = 21, ax = Array.from({ length: n }, (_, i) => 1 + 9 * i / (n - 1)), noise = ax.map(() => gauss(rnd) * 3.5);
+    const svg = el("[data-c08-cv]"), r = el("[data-c08-k]"), out = el("[data-c08-kv]");
+    const X = (v) => 50 + v / 10.5 * 330, Y = (s) => 215 - (s - 30) / 70 * 195;
+    const draw = () => {
+      const k = +r.value, ys = ax.map((x, i) => (1 - k) * (30 + 6 * x) + k * (90 - 2.4 * (x - 5.5) ** 2) + noise[i]);
+      let g = frame("焦慮程度", "表現", [0, 5, 10], [30, 65, 100], X, Y);
+      ys.forEach((y, i) => g += dot(X(ax[i]), Y(y)));
+      svg.innerHTML = g;
+      out.textContent = "r = " + fmt(corr(ax, ys));
+    };
+    r.oninput = draw; draw();
+  }
+  { // 天花板效應
+    const rnd = seeded(23), n = 30, hrs = Array.from({ length: n }, () => rnd() * 10), tru = hrs.map((h) => 48 + 5 * h + gauss(rnd) * 6);
+    const svg = el("[data-c08-ce]"), r = el("[data-c08-c]"), out = el("[data-c08-cvv]");
+    const X = (h) => 50 + h / 10.5 * 330, Y = (s) => 215 - (s - 30) / 80 * 195;
+    const draw = () => {
+      const c = +r.value, sc = tru.map((v) => Math.min(100, v + c));
+      let g = frame("讀書時間（小時）", "分數", [0, 5, 10], [30, 60, 100], X, Y);
+      g += `<line x1="50" y1="${Y(100)}" x2="385" y2="${Y(100)}" stroke="#e0379c" stroke-width="2.5" stroke-dasharray="7 5"/>` + T(100, Y(100) + 20, "滿分 100", 13, 'fill="#e0379c" font-weight="700"');
+      sc.forEach((s, i) => g += dot(X(hrs[i]), Y(s), s >= 100 ? "#f7ca45" : "#ff8fe6"));
+      svg.innerHTML = g;
+      out.textContent = `每人 +${c} 分，r = ${fmt(corr(hrs, sc))}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 相關的 t 檢定
+    const lgam = (x) => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; c.forEach((v) => s += v / ++y); return -t + Math.log(2.5066282746310005 * s / x); };
+    const cf = (a, b, x) => { let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+      for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((a - 1 + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+        aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + 1 + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+        const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; };
+    const ibeta = (x, a, b) => { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * cf(a, b, x) / a : 1 - bt * cf(b, a, 1 - x) / b; };
+    const pT = (t, df) => ibeta(df / (df + t * t), df / 2, 0.5); // 雙尾
+    const rr = el("[data-c08-tr]"), nn = el("[data-c08-tn]");
+    const draw = () => {
+      const r = +rr.value, N = +nn.value, df = N - 2, t = r * Math.sqrt(df / (1 - r * r)), p = pT(t, df);
+      el("[data-c08-trv]").textContent = r.toFixed(2); el("[data-c08-tnv]").textContent = N + " 對";
+      el("[data-c08-tt]").textContent = t.toFixed(2); el("[data-c08-tdf]").textContent = df;
+      el("[data-c08-tp]").textContent = p < 0.001 ? "< .001" : p.toFixed(3).replace(/^0/, "");
+      el("[data-c08-tsig]").textContent = p < 0.05 ? "p < .05：達顯著" : "p ≥ .05：未達顯著";
+    };
+    rr.oninput = draw; nn.oninput = draw; draw();
+  }
+  { // 決定係數：兩個圓重疊
+    const R = 72, svg = el("[data-c08-venn]"), r = el("[data-c08-vr]");
+    const lens = (d) => 2 * R * R * Math.acos(d / (2 * R)) - d / 2 * Math.sqrt(4 * R * R - d * d);
+    const draw = () => {
+      const r2 = (+r.value) ** 2, target = r2 * Math.PI * R * R;
+      let lo = 0, hi = 2 * R; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; lens(m) > target ? lo = m : hi = m; }
+      const d = (lo + hi) / 2, c1 = 200 - d / 2, c2 = 200 + d / 2;
+      svg.innerHTML = `<circle cx="${c1}" cy="118" r="${R}" fill="#ff8fe6" fill-opacity="0.6" stroke="#111" stroke-width="3"/>` +
+        `<circle cx="${c2}" cy="118" r="${R}" fill="#7cc7ff" fill-opacity="0.6" stroke="#111" stroke-width="3"/>` +
+        T(c1 - 40, 222, "變項 X", 15, 'text-anchor="middle" font-weight="700"') + T(c2 + 40, 222, "變項 Y", 15, 'text-anchor="middle" font-weight="700"') +
+        T(200, 26, `重疊 ${Math.round(r2 * 100)}%`, 18, 'text-anchor="middle" font-weight="900"');
+      el("[data-c08-vv]").textContent = `r = ${fmt(+r.value)}，r² = ${r2.toFixed(2)}`;
+    };
+    r.oninput = draw; draw();
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH12 重複測量變異數分析 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 12 章</span>
+      <h1>重複測量變異數分析 <span class="en">Repeated-Measures Analysis of Variance</span></h1>
+      <p class="big">同一群人測好幾次，分數真的有變嗎？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 同一群人測三次 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <div class="split">
+      <div>
+        <h2>5 位同學，連考三次小考</h2>
+        <p>不是三群不同的人，而是<b>同一群人</b>被測了三次。把同一個人的分數連起來，才看得出每個人怎麼變。</p>
+        <div class="term"><b>受試者內設計</b><span class="en">within-subject design</span>
+          <span>同一個人在同一個依變項上被測量兩次以上。</span></div>
+        <div class="term"><b>時間點、嘗試</b><span class="en">time, trial</span>
+          <span>每一次蒐集資料，就是一個時間點。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-same viewBox="0 0 400 250" aria-label="5 位同學三次小考的分數，按按鈕把同一個人的分數連起來"></svg></div>
+        <div class="ctl"><button type="button" data-c12-mode="dots" class="on">只看點</button><button type="button" data-c12-mode="lines">同一個人連起來</button></div>
+        <p class="say" data-c12-samesay style="margin-top:0.3em">數字是練習用的。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 從成對 t 檢定延伸 -->
+  <section class="slide yellow">
+    <span class="tag">它從哪裡來</span>
+    <h2>成對 t 檢定只能比兩次，這個可以做更多</h2>
+    <div class="term"><b>相依（成對）樣本 t 檢定</b><span class="en">paired t test</span>
+      <span>同一群人測兩次，比兩次平均數有沒有差。例：同一批三年級生，學年初和學年末的數學成績。</span></div>
+    <div class="term"><b>重複測量變異數分析</b><span class="en">repeated-measures ANOVA</span>
+      <span>同一群人的依變項平均數，有沒有隨時間點或嘗試而改變。它多了三個本事：</span></div>
+    <div class="row">
+      <div class="card"><b>兩次以上</b>可以比三個、四個……時間點。</div>
+      <div class="card"><b>加共變項</b>先扣掉某個變項的影響，再看有沒有變。</div>
+      <div class="card"><b>加分組變項</b>比較不同組，隨時間變化的樣子一不一樣。</div>
+    </div>
+  </section>
+
+  <!-- 4 喝酒與反應時間 -->
+  <section class="slide pink">
+    <span class="tag">書裡的例子</span>
+    <h2>喝 0、2、4 杯酒後，煞車變慢了嗎？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>怎麼做</b>50 名成人，分別在喝 0 杯、2 杯、4 杯酒之後，各測一次煞車反應時間。
+        <p style="margin-top:0.5em">杯數是自變項，但<b>不是把人分成三組</b>，而是同一群人的三次相依（重複）測量。</p></div>
+      <div class="card"><b>結果</b>加入<b>體重</b>當共變項後，0 杯和 2 杯的差異不見了，但喝 4 杯後還是變慢。
+        <p style="margin-top:0.5em">再加入<b>性別</b>當分組變項：沒有發現性別和杯數的交互作用。</p></div>
+    </div>
+    <p class="say" style="color:#333">小心：平均數隨時間改變，也可能是因為<b>疲倦、厭煩</b>，或<b>越來越熟悉測驗</b>，不一定是酒（處理）造成的。</p>
+  </section>
+
+  <!-- 5 變異拆三塊 -->
+  <section class="slide">
+    <span class="tag">原理：把變異拆開</span>
+    <div class="split">
+      <div>
+        <h2>分數不同的三個來源</h2>
+        <p><b>受試者之間</b>：每個人本來就有高有低。</p>
+        <p><b>受試者內（時間）</b>：平均而言，第二次比第一次高嗎？</p>
+        <p><b>受試者 × 時間</b>：每個人變的幅度不一樣，有人大進步、有人持平、有人退步。</p>
+        <p class="say">書中例子：10 名學生三、四年級的詞彙測驗，平均從 51.5 到 61.5，總平均 56.75。右圖是 5 人的練習數字。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-split viewBox="0 0 400 250" aria-label="5 位學生兩次分數，按按鈕看三種變異來源"></svg></div>
+        <div class="ctl"><button type="button" data-c12-src="between" class="on">受試者之間</button><button type="button" data-c12-src="time">時間</button><button type="button" data-c12-src="inter">受試者 × 時間</button></div>
+        <p class="say" style="margin-top:0.3em" data-c12-splitsay></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 F 值 -->
+  <section class="slide yellow">
+    <span class="tag">F 值怎麼來</span>
+    <div class="split">
+      <div>
+        <h2>大家一起變 ÷ 每個人亂變</h2>
+        <p class="big" style="margin:0.2em 0">F = MS<sub>T</sub> ÷ MS<sub>S×T</sub></p>
+        <div class="term"><b>嘗試間差異的均方</b><span class="en">MS<sub>T</sub></span><span>平均而言，時間點之間差多少（系統性的變化）。</span></div>
+        <div class="term"><b>受試者 × 嘗試交互作用的均方</b><span class="en">MS<sub>S×T</sub></span><span>每個人的變化量有多不一致，當成隨機變動（分母）。</span></div>
+        <p class="say">自由度：(T − 1) 和 (T − 1)(S − 1)。T 是時間點數，S 是人數。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-f viewBox="0 0 400 230" aria-label="6 位學生兩次分數，拉桿改變平均進步和每個人進步的差異"></svg></div>
+        <div class="ctl"><span>平均進步</span><input type="range" min="0" max="15" step="1" value="8" data-c12-d aria-label="平均進步分數"><span class="out" data-c12-dv></span></div>
+        <div class="ctl" style="margin-top:0.2em"><span>每人差異</span><input type="range" min="1" max="10" step="1" value="4" data-c12-k aria-label="每個人進步的差異"><span class="out" data-c12-kv></span></div>
+        <p style="font-size:0.85em;margin-top:0.3em"><span class="out" data-c12-fout></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 加共變項 -->
+  <section class="slide">
+    <span class="tag">加入共變項</span>
+    <h2>先扣掉智商的影響，詞彙還有進步嗎？</h2>
+    <div class="term"><b>共變項（共變量）</b><span class="en">covariate</span>
+      <span>先吸收依變項的一部分變異，再看剩下的變異裡，還有沒有受試者內的差異。</span></div>
+    <div class="term"><b>重複測量共變數分析</b><span class="en">repeated-measures ANCOVA</span>
+      <span>加了共變項的重複測量變異數分析。書中例子：用智商分數當共變項。</span></div>
+    <div class="row">
+      <div class="card"><b>共變項解釋的</b>智商高低帶來的差異。</div>
+      <div class="card"><b>受試者內（時間）</b>三年級到四年級，平均有沒有變。</div>
+      <div class="card"><b>誤差變異數</b><span class="en">error variance</span>剩下解釋不了的部分。</div>
+    </div>
+  </section>
+
+  <!-- 8 加分組變項 -->
+  <section class="slide pink">
+    <span class="tag">加入分組變項</span>
+    <div class="split">
+      <div>
+        <h2>男生女生進步一樣多嗎？</h2>
+        <div class="term"><b>受試者間效果</b><span class="en">between-subjects effect</span><span>不同人或不同組之間的差異，也叫組間效果。</span></div>
+        <div class="term"><b>受試者內效果</b><span class="en">within-subject effect</span><span>同一個人不同時間點之間，平均有沒有系統性改變。</span></div>
+        <div class="term"><b>時間 × 組別交互作用</b><span class="en">within-by-between interaction</span><span>不同組隨時間變化的幅度或方向不一樣。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-sex viewBox="0 0 400 240" aria-label="男生 35 到 52，女生 65 到 71，按按鈕看三種效果"></svg></div>
+        <div class="ctl"><button type="button" data-c12-eff="b" class="on">組間</button><button type="button" data-c12-eff="w">時間</button><button type="button" data-c12-eff="i">交互作用</button></div>
+        <p class="say" style="margin-top:0.3em;color:#333" data-c12-sexsay></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 臨床 -->
+  <section class="slide">
+    <span class="tag">臨床上的例子</span>
+    <div class="split">
+      <div>
+        <h2>A、B 止痛方案，誰降得快？</h2>
+        <p>追蹤同一批術後病人第 1、3、7 天的疼痛分數（0–10）。</p>
+        <p><span class="pill">時間</span> 受試者內因子：同一人測三次。</p>
+        <p><span class="pill">方案</span> 受試者間因子：每人只用一種。</p>
+        <p>兩組下降速度不同，就是<b>時間 × 組別交互作用</b>。</p>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-pain viewBox="0 0 400 240" aria-label="A、B 兩方案的疼痛分數折線，拉桿改變 B 方案每天降多少"></svg></div>
+        <div class="ctl"><span>B 每天降</span><input type="range" min="0.2" max="1" step="0.1" value="0.9" data-c12-r aria-label="B 方案每天下降的疼痛分數"><span class="out" data-c12-rv></span></div>
+        <p style="font-size:0.85em;margin-top:0.3em"><span class="out" data-c12-painout></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 研究範例 -->
+  <section class="slide yellow">
+    <span class="tag">書裡的研究</span>
+    <h2>考完標準化測驗，學生還相信它嗎？</h2>
+    <p style="font-size:0.85em">約 570 名學生，在測驗前、後一週各填一次「效度信念」（1–8 分）。共變項：語文、數學百分位數；分組變項：性別。</p>
+    <table style="margin-top:0.4em">
+      <tr><th>效果</th><th>F</th><th>p</th><th>η²</th><th>白話</th></tr>
+      <tr><td>性別（受試者間）</td><td>11.548</td><td>.001</td><td>.020</td><td>男生比較相信測驗</td></tr>
+      <tr><td>時間（受試者內）</td><td>10.617</td><td>.001</td><td>.018</td><td>考完後平均下降</td></tr>
+      <tr><td>時間 × 性別</td><td>4.386</td><td>.037</td><td>—</td><td>下降幾乎只在男生</td></tr>
+    </table>
+    <p style="margin-top:0.5em">男生 6.29 → 6.01，女生 5.77 → 5.71。三個都顯著，但 η² 都在 .02 以下：<b>效果很小</b>。</p>
+  </section>
+
+  <!-- 11 誠實的座標軸 -->
+  <section class="slide">
+    <span class="tag">讀圖要小心</span>
+    <div class="split">
+      <div>
+        <h2>同一筆資料，兩種樣子</h2>
+        <div class="term"><b>誠實的座標軸</b><span class="en">honest y-axis</span>
+          <span>縱軸畫出量表完整的範圍，才不會把小差異放大成大差異。</span></div>
+        <p>拉動拉桿，把 Y 軸切短一點：男生的下降看起來像「崩盤」，其實只少了 0.28 分（量表 1–8 分）。</p>
+        <p class="big">讀圖，先看縱軸刻度。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-axis viewBox="0 0 400 240" aria-label="效度信念前後測的折線，拉桿把縱軸範圍變窄"></svg></div>
+        <div class="ctl"><span>切短</span><input type="range" min="0" max="1" step="0.05" value="0" data-c12-zoom aria-label="縱軸切短的程度"><span class="out" data-c12-zoomv></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 平均數會藏東西 -->
+  <section class="slide pink">
+    <span class="tag">結果怎麼看</span>
+    <h2>「平均有變」背後，要再多問一句</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>平均數藏住了個人</b>受試者內效果講的是平均變化。有人升、有人降可能互相抵銷；也可能只是少數人大幅改變，帶動了平均。</div>
+      <div class="card"><b>交互作用顯著時</b>不能只說「整體隨時間改變」，要指出<b>是哪一組在變</b>。例：效度信念下降，主要來自男生。</div>
+    </div>
+    <div class="term"><b>報告順序</b><span>① 受試者間的主要效果 ② 受試者內的主要效果 ③ 交互作用，並附上相關的平均數。</span></div>
+  </section>
+
+  <!-- 13 研究設計名詞 -->
+  <section class="slide yellow">
+    <span class="tag">在護理研究裡常看到</span>
+    <h2>哪些研究會用到重複測量？</h2>
+    <div class="row">
+      <div class="card"><b>前測—後測設計</b><span class="en">pretest–posttest design</span>介入前測一次、介入後再測一次。例：衛教前後的知識分數。</div>
+      <div class="card"><b>縱貫性研究</b><span class="en">longitudinal study</span>同一群人追蹤很長一段時間，測很多次。</div>
+      <div class="card"><b>效度</b><span class="en">validity</span>測驗有沒有測到它想測的東西。書中例子量的是學生「相不相信」這件事。</div>
+    </div>
+  </section>
+
+  <!-- 14 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 重複測量變異數分析比成對 t 檢定多了哪些本事？</summary><p>可以比兩個以上的時間點、可以加共變項、可以加分組變項看各組變化一不一樣。</p></details>
+      <details><summary>2. 最基本的設計裡，F 值的分母是什麼？</summary><p>受試者 × 嘗試交互作用的均方：每個人的變化量有多不一致，代表隨機變動。</p></details>
+      <details><summary>3. 時間效果顯著，可以直接說「學生考完都不太相信測驗」嗎？</summary><p>不行。時間 × 性別交互作用也顯著，下降主要在男生；而且 η² 約 .018，效果很小。</p></details>
+      <details><summary>4. 術後疼痛追蹤第 1、3、7 天，比兩種止痛方案：哪個是受試者內因子？</summary><p>時間（第 1、3、7 天）。方案是受試者間因子。</p></details>
+    </div>
+  </section>
+
+  <!-- 15 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">同一群人測很多次時，把變異拆成「人跟人不同」「大家一起變」「每個人變得不一樣」，再看大家一起變得夠不夠多。</p>
+      <ul class="gloss">
+        <li>重複測量變異數分析 repeated-measures ANOVA</li>
+        <li>時間點、嘗試 time, trial</li>
+        <li>受試者內效果 within-subject effect</li>
+        <li>受試者間效果 between-subjects effect</li>
+        <li>F = MS<sub>T</sub> ÷ MS<sub>S×T</sub></li>
+        <li>共變項 covariate</li>
+        <li>重複測量共變數分析 ANCOVA</li>
+        <li>分組變項 group variable</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：迴歸，從「兩個變項有關」走到「用 X 預測 Y」。</p>
+      <div class="links">
+        <a href="ch11.html">← 第 11 章</a>
+        <a class="go" href="ch13.html">第 13 章 →</a>
+        <a href="../index.html#ch12">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 15</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, c = "#111", w = 3, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+  const C = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#111" stroke-width="1.5"/>`;
+  const btns = (sel, key, f) => {
+    const bs = document.querySelectorAll(sel);
+    bs.forEach((b) => b.onclick = () => { bs.forEach((o) => o.classList.toggle("on", o === b)); f(b.dataset[key]); });
+  };
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 同一群人連考三次
+    const svg = el("[data-c12-same]"), say = el("[data-c12-samesay]");
+    const data = [[55, 62, 70], [70, 74, 80], [40, 48, 55], [85, 86, 92], [62, 66, 75]];
+    const cols = ["#e0379c", "#2a7fd4", "#f7ca45", "#3aa655", "#9b59d0"];
+    const X = [90, 200, 310], Y = (v) => 210 - (v - 35) / 65 * 180;
+    const draw = (mode) => {
+      let g = L(30, 210, 385, 210) + L(30, 20, 30, 210);
+      [40, 60, 80, 100].forEach((v) => g += T(25, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      X.forEach((x, t) => g += T(x, 234, `第 ${t + 1} 次`, 15, 'text-anchor="middle"'));
+      data.forEach((p, i) => {
+        if (mode === "lines") g += `<polyline points="${p.map((v, t) => X[t] + "," + Y(v)).join(" ")}" fill="none" stroke="${cols[i]}" stroke-width="3.5"/>`;
+        p.forEach((v, t) => g += C(X[t], Y(v), 7, mode === "lines" ? cols[i] : "#fff"));
+      });
+      svg.innerHTML = g;
+      say.textContent = mode === "lines" ? "每個人本來就有高有低，但幾乎每條線都往上。數字是練習用的。" : "只看點：像三群不相干的人，看不出誰是誰。數字是練習用的。";
+    };
+    btns("[data-c12-mode]", "c12Mode", draw); draw("dots");
+  }
+  { // 變異拆三塊
+    const svg = el("[data-c12-split]"), say = el("[data-c12-splitsay]");
+    const t1 = [42, 50, 55, 60, 68], t2 = [58, 47, 70, 61, 89];
+    const m1 = 55, m2 = 65, gm = 60, X1 = 120, X2 = 280, Y = (v) => 215 - (v - 35) / 60 * 190;
+    const draw = (src) => {
+      let g = L(30, 215, 385, 215) + L(30, 20, 30, 215);
+      [40, 60, 80].forEach((v) => g += T(25, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X1, 239, "第 1 次", 15, 'text-anchor="middle"') + T(X2, 239, "第 2 次", 15, 'text-anchor="middle"');
+      g += L(30, Y(gm), 385, Y(gm), "#111", 2, 'stroke-dasharray="6 5"') + T(382, Y(gm) + 18, "總平均 60", 13, 'text-anchor="end"');
+      t1.forEach((a, i) => {
+        const b = t2[i], up = b - a > 10;
+        const col = src === "inter" ? (up ? "#e0379c" : "#2a7fd4") : "#bbb";
+        g += L(X1, Y(a), X2, Y(b), col, src === "inter" ? 3.5 : 2.5) + C(X1, Y(a), 5, "#fff") + C(X2, Y(b), 5, "#fff");
+        if (src === "between") { const m = (a + b) / 2; const xm = 160 + i * 20; g += L(xm, Y(m), xm, Y(gm), "#e0379c", 2.5) + C(xm, Y(m), 7, "#ff8fe6"); }
+      });
+      if (src === "time") {
+        g += L(X1, Y(m1), X1, Y(gm), "#e0379c", 4) + L(X2, Y(m2), X2, Y(gm), "#e0379c", 4);
+        g += C(X1, Y(m1), 9, "#f7ca45") + C(X2, Y(m2), 9, "#f7ca45");
+        g += T(X1 - 14, Y(m1) + 5, "平均 55", 14, 'font-weight="700" text-anchor="end"') + T(X2 + 14, Y(m2) + 5, "平均 65", 14, 'font-weight="700"');
+      }
+      svg.innerHTML = g;
+      say.innerHTML = {
+        between: "粉紅點是每個人兩次的平均：有人整體高、有人整體低。",
+        time: "兩次的平均 55 → 65：平均而言進步了 10 分。",
+        inter: "進步：+16、−3、+15、+1、+21。粉紅線進步得比平均多，藍線比平均少。",
+      }[src];
+    };
+    btns("[data-c12-src]", "c12Src", draw); draw("between");
+  }
+  { // F 值：平均進步 vs 每人不一致
+    const svg = el("[data-c12-f]"), rd = el("[data-c12-d]"), rk = el("[data-c12-k]");
+    const base = [40, 48, 52, 58, 63, 70], z = [-1.5, -0.9, -0.3, 0.3, 0.9, 1.5];
+    const S = 6, X1 = 90, X2 = 310, Y = (v) => 195 - (v - 20) / 90 * 175;
+    const draw = () => {
+      const d = +rd.value, k = +rk.value;
+      const t1 = base, t2 = base.map((v, i) => v + d + k * z[i]);
+      const m1 = t1.reduce((a, b) => a + b) / S, m2 = t2.reduce((a, b) => a + b) / S, gm = (m1 + m2) / 2;
+      const ssT = S * ((m1 - gm) ** 2 + (m2 - gm) ** 2);
+      let ssI = 0;
+      for (let i = 0; i < S; i++) { const ms = (t1[i] + t2[i]) / 2; ssI += (t1[i] - ms - m1 + gm) ** 2 + (t2[i] - ms - m2 + gm) ** 2; }
+      const msT = ssT / 1, msI = ssI / 5, F = msT / msI;
+      let g = L(30, 195, 385, 195) + L(30, 15, 30, 195);
+      [20, 60, 100].forEach((v) => g += T(25, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X1, 220, "第 1 次", 15, 'text-anchor="middle"') + T(X2, 220, "第 2 次", 15, 'text-anchor="middle"');
+      t1.forEach((a, i) => g += L(X1, Y(a), X2, Y(t2[i]), "#7cc7ff", 2.5) + C(X1, Y(a), 4.5, "#fff") + C(X2, Y(t2[i]), 4.5, "#fff"));
+      g += L(X1, Y(m1), X2, Y(m2), "#e0379c", 6) + T(X2 + 10, Y(m2) + 5, "平均", 14, 'fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c12-dv]").textContent = d + " 分";
+      el("[data-c12-kv]").textContent = k;
+      el("[data-c12-fout]").innerHTML = `MS<sub>T</sub> = ${msT.toFixed(1)}，MS<sub>S×T</sub> = ${msI.toFixed(1)}，F(1, 5) = ${F.toFixed(2)}：${F > 6.61 ? "超過 6.61，p < .05 顯著" : "沒超過 6.61，不顯著"}`;
+    };
+    rd.oninput = draw; rk.oninput = draw; draw();
+  }
+  { // 性別分組
+    const svg = el("[data-c12-sex]"), say = el("[data-c12-sexsay]");
+    const X1 = 100, X2 = 300, Y = (v) => 200 - (v - 20) / 70 * 175;
+    const B = [35, 52], G = [65, 71];
+    const draw = (e) => {
+      let g = L(40, 200, 385, 200) + L(40, 15, 40, 200);
+      [20, 40, 60, 80].forEach((v) => g += T(34, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X1, 225, "三年級", 15, 'text-anchor="middle"') + T(X2, 225, "四年級", 15, 'text-anchor="middle"');
+      g += L(X1, Y(B[0]), X2, Y(B[1]), "#2a7fd4", e === "i" ? 6 : 4) + L(X1, Y(G[0]), X2, Y(G[1]), "#e0379c", e === "i" ? 6 : 4);
+      [[B, "#7cc7ff"], [G, "#ff8fe6"]].forEach(([p, f]) => g += C(X1, Y(p[0]), 7, f) + C(X2, Y(p[1]), 7, f));
+      g += T(X1, Y(B[0]) + 24, "男 35", 14, 'text-anchor="middle"') + T(X2 + 12, Y(B[1]) + 5, "男 52", 14);
+      g += T(X1, Y(G[0]) - 14, "女 65", 14, 'text-anchor="middle"') + T(X2 + 12, Y(G[1]) + 5, "女 71", 14);
+      if (e === "b") g += L(200, Y(68) + 8, 200, Y(43.5) - 8, "#111", 3, 'stroke-dasharray="5 4"') + T(208, Y(56), "女生兩次都比較高", 15, 'font-weight="700"');
+      if (e === "w") g += T(220, 28, "兩組第 2 次都比第 1 次高 ↗", 15, 'text-anchor="middle" font-weight="700"');
+      if (e === "i") g += T(205, Y(44) + 22, "+17", 18, 'fill="#2a7fd4" font-weight="900"') + T(195, Y(68) - 12, "+6", 18, 'fill="#e0379c" font-weight="900" text-anchor="end"');
+      svg.innerHTML = g;
+      say.textContent = { b: "受試者間（組間）主要效果：女生平均比男生高。", w: "受試者內主要效果：平均而言，四年級比三年級高。", i: "男生進步 17 分、女生只進步 6 分：線不平行，就是交互作用。整體的進步可能主要來自男生。" }[e];
+    };
+    btns("[data-c12-eff]", "c12Eff", draw); draw("b");
+  }
+  { // 止痛方案
+    const svg = el("[data-c12-pain]"), r = el("[data-c12-r]");
+    const days = [1, 3, 7], X = (d) => 70 + (d - 1) / 6 * 280, Y = (v) => 195 - v / 10 * 175;
+    const draw = () => {
+      const rate = +r.value, A = days.map((d) => 7 - 0.5 * (d - 1)), Bv = days.map((d) => 7 - rate * (d - 1));
+      let g = L(40, 195, 385, 195) + L(40, 15, 40, 195);
+      [0, 5, 10].forEach((v) => g += T(34, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      days.forEach((d) => g += T(X(d), 220, `第 ${d} 天`, 14, 'text-anchor="middle"'));
+      const pl = (p, c) => `<polyline points="${p.map((v, i) => X(days[i]) + "," + Y(v).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="4"/>` + p.map((v, i) => C(X(days[i]), Y(v), 6, "#fff")).join("");
+      g += pl(A, "#2a7fd4") + pl(Bv, "#e0379c");
+      g += T(X(7) + 12, Y(A[2]) + 5, "A", 16, 'fill="#2a7fd4" font-weight="900"') + T(X(7) + 12, Y(Bv[2]) + 5, "B", 16, 'fill="#e0379c" font-weight="900"');
+      svg.innerHTML = g;
+      el("[data-c12-rv]").textContent = rate.toFixed(1) + " 分（A 降 0.5）";
+      el("[data-c12-painout]").textContent = Math.abs(rate - 0.5) < 1e-9 ? "兩條線重疊、平行：沒有交互作用。" : `第 7 天 A = ${A[2]}、B = ${+Bv[2].toFixed(1)}。降得不一樣快：有時間 × 組別交互作用（還要檢定是否顯著）。`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 誠實的座標軸
+    const svg = el("[data-c12-axis]"), r = el("[data-c12-zoom]");
+    const X1 = 110, X2 = 300, B = [6.29, 6.01], G = [5.77, 5.71];
+    const draw = () => {
+      const t = +r.value, lo = 1 + t * 4.6, hi = 8 - t * 1.6, Y = (v) => 195 - (v - lo) / (hi - lo) * 175;
+      let g = L(50, 195, 385, 195) + L(50, 15, 50, 195);
+      for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g += T(44, Y(v) + 5, v.toFixed(1), 13, 'text-anchor="end"') + L(50, Y(v), 56, Y(v), "#111", 2); }
+      g += T(X1, 220, "測驗前", 15, 'text-anchor="middle"') + T(X2, 220, "測驗後", 15, 'text-anchor="middle"');
+      g += L(X1, Y(B[0]), X2, Y(B[1]), "#2a7fd4", 4) + L(X1, Y(G[0]), X2, Y(G[1]), "#e0379c", 4);
+      [[B, "#7cc7ff"], [G, "#ff8fe6"]].forEach(([p, f]) => g += C(X1, Y(p[0]), 6, f) + C(X2, Y(p[1]), 6, f));
+      g += T(X2 + 12, Y(B[1]) + (t > 0.5 ? 5 : -6), "男", 15, 'fill="#2a7fd4" font-weight="700"') + T(X2 + 12, Y(G[1]) + (t > 0.5 ? 5 : 16), "女", 15, 'fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c12-zoomv]").textContent = `Y 軸 ${lo.toFixed(1)}–${hi.toFixed(1)}`;
+    };
+    r.oninput = draw; draw();
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

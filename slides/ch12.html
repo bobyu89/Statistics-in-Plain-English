@@ -1,1576 +1,519 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CH12 重複測量變異數分析 · 白話統計學</title>
-  <!-- Built by scripts/build.mjs from content/. Template: BlockFrame (github.com/zarazhangrui/beautiful-html-templates, MIT). -->
-  <style>
-/* BlockFrame — from github.com/zarazhangrui/beautiful-html-templates (MIT, © 2026 Zara Zhang). Unmodified. */
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
-
-    :root {
-      --pink: #FE90E8;
-      --blue: #C0F7FE;
-      --green: #99E885;
-      --yellow: #F7CB46;
-      --cream: #FFDC8B;
-      --black: #000000;
-      --white: #FFFFFF;
-      --offwhite: #FFFDF5;
-      --border: 4px solid var(--black);
-      --shadow: 8px 8px 0px var(--black);
-      --shadow-sm: 4px 4px 0px var(--black);
-      --radius: 0px;
-      --radius-sm: 4px;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background: var(--offwhite);
-      color: var(--black);
-    }
-
-    /* Slide container */
-    .slides-container {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    .slide {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      display: none;
-      padding: 60px;
-      overflow: hidden;
-    }
-
-    .slide.active {
-      display: flex;
-    }
-
-    /* Dot grid background pattern */
-    .dot-grid {
-      background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-    }
-
-    /* Navigation */
-    .nav-controls {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      gap: 12px;
-      z-index: 1000;
-    }
-
-    .nav-btn {
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--white);
-      cursor: pointer;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nav-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px var(--black);
-    }
-
-    .slide-counter {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 1000;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: 3px solid var(--black);
-      background: var(--white);
-      padding: 10px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* ============ UTILITY COMPONENTS ============ */
-
-    .nb-card {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-    }
-
-    .nb-card-flat {
-      border: var(--border);
-      background: var(--white);
-    }
-
-    .nb-label {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 6px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: var(--white);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nb-label-pink { background: var(--pink); }
-    .nb-label-blue { background: var(--blue); }
-    .nb-label-green { background: var(--green); }
-    .nb-label-yellow { background: var(--yellow); }
-    .nb-label-cream { background: var(--cream); }
-
-    .nb-btn {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 14px 32px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .nb-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nb-heading-xl {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(48px, 6vw, 96px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-lg {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 800;
-      font-size: clamp(32px, 4vw, 64px);
-      line-height: 1.0;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-md {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: clamp(24px, 2.5vw, 40px);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-    }
-
-    .nb-body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-size: clamp(16px, 1.2vw, 20px);
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .nb-mono {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 500;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-
-    /* Decorative elements */
-    .deco-circle {
-      border-radius: 50%;
-      border: var(--border);
-    }
-
-    .deco-square {
-      border: var(--border);
-    }
-
-    .tilt-left { transform: rotate(-8deg); }
-    .tilt-right { transform: rotate(8deg); }
-
-    .corner-bracket {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border: 3px solid var(--black);
-    }
-    .corner-bracket.tl { border-right: none; border-bottom: none; top: 0; left: 0; }
-    .corner-bracket.tr { border-left: none; border-bottom: none; top: 0; right: 0; }
-    .corner-bracket.bl { border-right: none; border-top: none; bottom: 0; left: 0; }
-    .corner-bracket.br { border-left: none; border-top: none; bottom: 0; right: 0; }
-
-    /* ============ SLIDE 1: TITLE HERO ============ */
-    .slide-1 {
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: var(--cream);
-      position: relative;
-    }
-
-    .slide-1 .hero-frame {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      border: var(--border);
-      background: var(--offwhite);
-      padding: 60px;
-      box-shadow: var(--shadow);
-    }
-
-    .slide-1 .hero-label {
-      margin-bottom: 24px;
-    }
-
-    .slide-1 .hero-title {
-      margin-bottom: 32px;
-    }
-
-    .slide-1 .hero-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      max-width: 500px;
-    }
-
-    .slide-1 .deco-pink-rect {
-      position: absolute;
-      top: -30px;
-      right: 80px;
-      width: 100px;
-      height: 100px;
-      background: var(--pink);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(12deg);
-    }
-
-    .slide-1 .deco-green-circle {
-      position: absolute;
-      bottom: 60px;
-      right: 120px;
-      width: 60px;
-      height: 60px;
-      background: var(--green);
-      border: var(--border);
-      border-radius: 50%;
-    }
-
-    .slide-1 .deco-yellow-bar {
-      /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
-         the content area so it never collides with the subtitle. */
-      position: absolute;
-      bottom: -18px;
-      left: 80px;
-      width: 140px;
-      height: 36px;
-      background: var(--yellow);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(-3deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 5;
-    }
-
-    .slide-1 .deco-dots {
-      position: absolute;
-      top: 60px;
-      left: 60px;
-      width: 120px;
-      height: 80px;
-      background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
-      background-size: 20px 20px;
-      opacity: 0.4;
-    }
-
-    /* ============ SLIDE 2: TWO COLUMN INTRO ============ */
-    .slide-2 {
-      background: var(--blue);
-      flex-direction: row;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .slide-2 .col-left {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .slide-2 .col-right {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .slide-2 .intro-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .slide-2 .intro-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-
-    .slide-2 .intro-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-2 .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 3px solid var(--black);
-      padding: 10px 20px;
-      background: var(--yellow);
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* ============ SLIDE 3: THREE FEATURE CARDS ============ */
-    .slide-3 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-3 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-3 .cards-row {
-      display: flex;
-      gap: 32px;
-      width: 100%;
-    }
-
-    .slide-3 .feature-card {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 36px;
-      box-shadow: var(--shadow);
-      position: relative;
-    }
-
-    .slide-3 .feature-icon {
-      width: 64px;
-      height: 64px;
-      border: 3px solid var(--black);
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 700;
-    }
-
-    .slide-3 .icon-pink { background: var(--pink); }
-    .slide-3 .icon-blue { background: var(--blue); }
-    .slide-3 .icon-green { background: var(--green); }
-
-    .slide-3 .feature-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 22px;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .slide-3 .feature-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-3 .card-deco {
-      position: absolute;
-      top: -12px;
-      right: 24px;
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-    }
-
-    /* ============ SLIDE 4: CHART / DATA ============ */
-    .slide-4 {
-      background: var(--green);
-      flex-direction: column;
-      justify-content: center;
-      /* Reserve space for the shadow + the bottom-fixed nav chrome
-         so the chart-frame never butts up against the slide edge. */
-      padding-bottom: 110px;
-    }
-
-    .slide-4 .chart-frame {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-      padding: 32px 40px;
-      width: calc(100% - 16px);
-      max-width: 1200px;
-      margin: 0 auto;
-      /* Cap the frame so it always fits inside the slide content area
-         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
-      max-height: 70vh;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow: hidden;
-    }
-
-    .slide-4 .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-shrink: 0;
-    }
-
-    .slide-4 .chart-legend {
-      display: flex;
-      gap: 16px;
-    }
-
-    .slide-4 .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .slide-4 .legend-swatch {
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--black);
-    }
-
-    /* Chart body — chart on the left, stat boxes stacked on the right.
-       This is a flex row that fills the remaining space below the header. */
-    .slide-4 .chart-body {
-      display: flex;
-      gap: 32px;
-      flex: 1 1 auto;
-      min-height: 0;
-      align-items: stretch;
-      width: 100%;
-    }
-
-    /* SVG Chart — fills the left side of chart-body. Width auto-derives
-       from viewBox aspect; flex-1 lets it claim available width. */
-    .chart-svg {
-      display: block;
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: 0;
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-    }
-
-    /* Data column — vertical stack of stat boxes on the right. */
-    .slide-4 .data-column {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 0 0 240px;
-      width: 240px;
-      min-width: 0;
-    }
-
-    .slide-4 .data-box {
-      flex: 1 1 0;
-      min-height: 0;
-      border: 3px solid var(--black);
-      background: var(--cream);
-      padding: 18px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .slide-4 .data-box .data-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 36px;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .slide-4 .data-box .data-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    /* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
-    .slide-5 {
-      background: var(--pink);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-5 .quote-frame {
-      border: var(--border);
-      background: var(--white);
-      padding: 60px 80px;
-      box-shadow: var(--shadow);
-      max-width: 1000px;
-      position: relative;
-    }
-
-    .slide-5 .quote-text {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(28px, 3.5vw, 52px);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      margin-bottom: 32px;
-    }
-
-    .slide-5 .quote-author {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .slide-5 .deco-quote-marks {
-      position: absolute;
-      top: -30px;
-      left: 40px;
-      font-size: 120px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--yellow);
-      -webkit-text-stroke: 3px var(--black);
-    }
-
-    .slide-5 .deco-stripes {
-      position: absolute;
-      bottom: 60px;
-      right: 60px;
-      width: 80px;
-      height: 80px;
-      background: repeating-linear-gradient(
-        45deg,
-        var(--black),
-        var(--black) 4px,
-        var(--green) 4px,
-        var(--green) 12px
-      );
-      border: 3px solid var(--black);
-    }
-
-    /* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
-    .slide-6 {
-      background: var(--yellow);
-      flex-direction: row;
-      gap: 0;
-      padding: 0;
-    }
-
-    .slide-6 .split-visual {
-      flex: 1;
-      background: var(--black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 60px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .slide-6 .split-visual .visual-box {
-      width: 100%;
-      max-width: 400px;
-      aspect-ratio: 1;
-      border: 4px solid var(--white);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .slide-6 .split-visual .visual-box::after {
-      content: '';
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      width: 100%;
-      height: 100%;
-      background: var(--blue);
-      border: 4px solid var(--white);
-      z-index: -1;
-    }
-
-    .slide-6 .split-visual .visual-label {
-      /* Top-right of the dark panel so it never collides with the
-         fixed slide-counter pill at bottom-left of the viewport. */
-      position: absolute;
-      top: 40px;
-      right: 40px;
-      border: 3px solid var(--white);
-      background: var(--green);
-      color: var(--black);
-      padding: 8px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      transform: rotate(-4deg);
-    }
-
-    .slide-6 .split-content {
-      flex: 1;
-      padding: 60px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 28px;
-      background: var(--offwhite);
-      border-left: var(--border);
-    }
-
-    .slide-6 .content-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .slide-6 .content-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      font-size: 16px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-6 .content-list .list-num {
-      flex-shrink: 0;
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    /* ============ SLIDE 7: TIMELINE / PROCESS ============ */
-    .slide-7 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-7 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-7 .timeline {
-      display: flex;
-      gap: 0;
-      width: 100%;
-    }
-
-    .slide-7 .timeline-step {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      margin-right: -4px;
-    }
-
-    .slide-7 .timeline-step:first-child {
-      background: var(--blue);
-    }
-
-    .slide-7 .timeline-step:nth-child(2) {
-      background: var(--pink);
-    }
-
-    .slide-7 .timeline-step:nth-child(3) {
-      background: var(--green);
-    }
-
-    .slide-7 .timeline-step:nth-child(4) {
-      background: var(--yellow);
-      margin-right: 0;
-    }
-
-    .slide-7 .step-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 48px;
-      line-height: 1;
-      margin-bottom: 16px;
-      opacity: 0.6;
-    }
-
-    .slide-7 .step-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .slide-7 .step-desc {
-      font-size: 14px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-7 .step-connector {
-      position: absolute;
-      top: 50%;
-      right: -28px;
-      width: 28px;
-      height: 4px;
-      background: var(--black);
-      z-index: 10;
-      transform: translateY(-50%);
-    }
-
-    /* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
-    .slide-8 {
-      background: var(--blue);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-8 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-8 .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-      width: 100%;
-    }
-
-    .slide-8 .stat-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-8 .stat-card:nth-child(odd) {
-      transform: rotate(-2deg);
-    }
-
-    .slide-8 .stat-card:nth-child(even) {
-      transform: rotate(2deg);
-    }
-
-    .slide-8 .stat-number {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(36px, 4vw, 64px);
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .slide-8 .stat-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-8 .stat-deco {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid var(--black);
-    }
-
-    /* ============ SLIDE 9: TEAM / GRID ============ */
-    .slide-9 {
-      background: var(--cream);
-      flex-direction: column;
-      justify-content: center;
-      /* Extra bottom padding so the second card row clears the fixed
-         slide-counter (bottom-left) and nav-controls (bottom-right). */
-      padding-bottom: 110px;
-    }
-
-    .slide-9 .slide-header {
-      margin-bottom: 32px;
-    }
-
-    .slide-9 .team-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      width: 100%;
-    }
-
-    .slide-9 .team-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .slide-9 .team-avatar {
-      width: 72px;
-      height: 72px;
-      border: 3px solid var(--black);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 28px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-card:nth-child(2) .team-avatar { background: var(--blue); }
-    .slide-9 .team-card:nth-child(3) .team-avatar { background: var(--green); }
-    .slide-9 .team-card:nth-child(4) .team-avatar { background: var(--yellow); }
-    .slide-9 .team-card:nth-child(5) .team-avatar { background: var(--pink); }
-    .slide-9 .team-card:nth-child(6) .team-avatar { background: var(--blue); }
-
-    .slide-9 .team-name {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-role {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-9 .team-bio {
-      font-size: 13px;
-      line-height: 1.45;
-      font-weight: 500;
-    }
-
-    /* ============ SLIDE 10: CLOSING ============ */
-    .slide-10 {
-      background: var(--black);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      color: var(--white);
-    }
-
-    .slide-10 .close-frame {
-      border: 4px solid var(--white);
-      background: var(--black);
-      padding: 60px 80px;
-      box-shadow: 12px 12px 0px var(--yellow);
-      position: relative;
-    }
-
-    .slide-10 .close-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(40px, 5vw, 80px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      color: var(--white);
-      margin-bottom: 24px;
-    }
-
-    .slide-10 .close-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--cream);
-      margin-bottom: 40px;
-    }
-
-    .slide-10 .close-btn {
-      display: inline-block;
-      border: 3px solid var(--white);
-      padding: 16px 40px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: 6px 6px 0px var(--white);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .slide-10 .close-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0px var(--white);
-    }
-
-    .slide-10 .deco-star {
-      position: absolute;
-      top: -20px;
-      right: 60px;
-      width: 50px;
-      height: 50px;
-      background: var(--pink);
-      border: 3px solid var(--white);
-      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    }
-
-    .slide-10 .deco-dots-bottom {
-      position: absolute;
-      bottom: 40px;
-      left: 40px;
-      width: 100px;
-      height: 100px;
-      background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
-      background-size: 16px 16px;
-      opacity: 0.3;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 1024px) {
-      .slide {
-        padding: 40px;
-      }
-      .slide-2 {
-        flex-direction: column;
-      }
-      .slide-6 {
-        flex-direction: column;
-      }
-      .slide-6 .split-content {
-        border-left: none;
-        border-top: var(--border);
-      }
-      .slide-3 .cards-row {
-        flex-direction: column;
-      }
-      .slide-7 .timeline {
-        flex-direction: column;
-      }
-      .slide-7 .timeline-step {
-        margin-right: 0;
-        margin-bottom: -4px;
-      }
-      .slide-7 .step-connector {
-        display: none;
-      }
-      .slide-8 .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      .slide-8 .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-1 .hero-frame {
-        padding: 32px;
-      }
-      .slide-5 .quote-frame {
-        padding: 32px;
-      }
-    }
-
-/* ---- Additions for this deck. Same tokens, borders, shadows and type as BlockFrame. ---- */
-
-/* CJK glyphs are taller than Latin caps: loosen the tightest display leading. */
-.nb-heading-xl { line-height: 1.08; }
-.nb-heading-lg { line-height: 1.12; }
-.nb-heading-md { line-height: 1.2; }
-.slide-5 .quote-text { line-height: 1.3; }
-.slide-10 .close-title { line-height: 1.1; }
-
-.home-link {
-  position: fixed; top: 20px; right: 24px; z-index: 1000;
-  text-decoration: none; color: var(--black);
-}
-.home-link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-
-/* background modifiers so repeated layouts can cycle the palette */
-.slide.bg-pink { background: var(--pink); }
-.slide.bg-blue { background: var(--blue); }
-.slide.bg-green { background: var(--green); }
-.slide.bg-yellow { background: var(--yellow); }
-.slide.bg-cream { background: var(--cream); }
-.slide.bg-offwhite { background: var(--offwhite); }
-
-/* chapter slides reuse .slide-6 (split) and .slide-2 (two column) */
-.slide-6 .visual-box { flex-direction: column; gap: 14px; padding: 24px; text-align: center; }
-.slide-6 .visual-box .big {
-  font-family: 'Inter', 'Noto Sans TC', sans-serif; font-weight: 900; line-height: 1.05;
-  letter-spacing: -0.02em; color: var(--black); overflow-wrap: anywhere;
-}
-.slide-6 .visual-box .cap {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 15px;
-  border: 3px solid var(--black); background: var(--white); padding: 6px 12px; color: var(--black);
-}
-.slide-6 .split-content { gap: 22px; padding-bottom: 96px; }
-.slide-6 .ch-no {
-  position: absolute; left: 40px; bottom: 96px; color: var(--white);
-  font-family: 'Inter', sans-serif; font-weight: 900; font-size: 120px; line-height: 1; opacity: .16;
-}
-.slide-2 { padding-bottom: 100px; }
-.slide-2 .intro-card h3 { text-transform: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.slide-2 .intro-card h3 small {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 13px; letter-spacing: .02em;
-}
-.slide-2 .stat-pill { max-width: 100%; white-space: normal; line-height: 1.4; }
-.slide-2 .warn {
-  border: 3px solid var(--black); background: var(--white); padding: 12px 16px;
-  font-size: 15px; line-height: 1.5; font-weight: 500; max-width: 480px; box-shadow: var(--shadow-sm);
-}
-.slide-2 .warn b { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 13px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
-
-/* comparison table (new layout, built from nb-card + label grammar) */
-.slide-cmp { background: var(--offwhite); flex-direction: column; justify-content: center; padding-bottom: 100px; }
-.slide-cmp .slide-header { margin-bottom: 28px; }
-.cmp { border: var(--border); background: var(--white); box-shadow: var(--shadow); width: 100%; border-collapse: collapse; }
-.cmp th, .cmp td { border: 3px solid var(--black); padding: 11px 16px; text-align: left; font-size: 16px; line-height: 1.4; font-weight: 500; vertical-align: top; }
-.cmp thead th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.cmp thead th:nth-child(2) { background: var(--blue); }
-.cmp thead th:nth-child(3) { background: var(--pink); }
-.cmp thead th:nth-child(4) { background: var(--green); }
-.cmp tbody th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; background: var(--cream); white-space: nowrap; }
-.cmp td.hl { background: var(--yellow); font-weight: 700; }
-.cmp.dense th, .cmp.dense td { padding: 7px 14px; font-size: 15px; }
-
-/* five-step timeline */
-.slide-7 { padding-bottom: 100px; }
-.slide-7 .timeline-step:nth-child(4) { margin-right: -4px; }
-.slide-7 .timeline-step:nth-child(5) { background: var(--cream); margin-right: 0; }
-.slide-7 .timeline-step:last-child { margin-right: 0; }
-.slide-7 .step-title { text-transform: none; }
-.slide-9 .team-name { text-transform: none; }
-.slide-9 .team-avatar { font-size: 22px; }
-.slide-9 .team-grid.g5 { grid-template-columns: repeat(5, 1fr); gap: 16px; }
-.slide-9 .team-grid.g5 .team-card { padding: 16px; gap: 8px; }
-.slide-9 .team-grid.g5 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-.slide-9 .team-grid.g5 .team-name { font-size: 17px; }
-.slide-9 .team-grid.g5 .team-card:nth-child(7) .team-avatar { background: var(--green); }
-.slide-9 .team-grid.g5 .team-card:nth-child(8) .team-avatar { background: var(--yellow); }
-.slide-9 .team-grid.g5 .team-card:nth-child(9) .team-avatar { background: var(--pink); }
-.slide-9 .team-grid.g5 .team-card:nth-child(10) .team-avatar { background: var(--blue); }
-.slide-8 { padding-bottom: 100px; }
-.slide-8 .stat-sub { font-size: 14px; line-height: 1.45; font-weight: 500; margin-top: 10px; }
-
-@media (max-width: 1024px) {
-  html, body { overflow: auto; }
-  .slide { position: relative; height: auto; min-height: 100vh; }
-  .slide-9 .team-grid.g5 { grid-template-columns: repeat(2, 1fr); }
-  .cmp th, .cmp td { font-size: 13px; padding: 8px; }
-  .slide-6 .split-visual { min-height: 46vh; }
-}
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide { padding: 44px 60px; }
-  .slide-6 { padding: 0; }
-  .slide-6 .split-content { padding: 44px 60px 90px; gap: 16px; }
-  .slide-3 .slide-header, .slide-7 .slide-header, .slide-8 .slide-header { margin-bottom: 28px; }
-  .slide-9 .slide-header { margin-bottom: 20px; }
-  .slide-9 .team-card { padding: 16px; gap: 6px; }
-  .slide-9 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-  .cmp th, .cmp td { padding: 8px 14px; font-size: 15px; }
-  .cmp.dense th, .cmp.dense td { padding: 5px 12px; font-size: 14px; }
-}
-
-/* chapter slides: larger reading size (the demo copy is shorter than study notes) */
-.slide-6 .content-list { gap: 18px; }
-.slide-6 .content-list li { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.45; align-items: center; }
-.slide-2 .intro-card h3 { font-size: clamp(20px, 1.7vw, 26px); }
-.slide-2 .intro-card p { font-size: clamp(15px, 1.25vw, 19px); }
-.slide-9 .team-grid.g5 .team-bio { font-size: clamp(13px, 1.05vw, 16px); }
-
-/* statistical symbols are case-sensitive (t, z, r, n vs N): don't uppercase chapter text */
-.keepcase, .slide-2 .intro-card h3, .slide-2 .stat-pill, .cmp td, .slide-9 .team-role { text-transform: none; }
-
-/* chapter figure inside the split panel */
-.slide-6 .visual-box.figure { background: var(--white); aspect-ratio: auto; max-width: 560px; padding: 14px; display: block; }
-.slide-6 .visual-box.figure svg { display: block; width: 100%; height: auto; }
-.slide-6 .fig-cap { margin-top: 44px; max-width: 560px; color: var(--white); font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; font-weight: 500; text-align: center; position: relative; z-index: 1; }
-.slide-2 .warn { font-size: clamp(14px, 1.1vw, 17px); }
-
-/* ---- chapter structure: TOC, chapter opener, table slide, chapter menu ---- */
-.slide-toc a.team-card { text-decoration: none; color: var(--black); transition: all .15s ease; }
-.slide-toc a.team-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.slide-toc .team-grid.g5 { gap: 12px; }
-.slide-toc .team-grid.g5 .team-card { padding: 12px 14px; gap: 6px; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.slide-toc .team-grid.g5 .team-avatar { width: 40px; height: 40px; font-size: 16px; flex: none; }
-.slide-toc .team-grid.g5 .team-name { font-size: clamp(14px, 1.15vw, 18px); flex: 1; min-width: 0; line-height: 1.25; }
-.slide-toc .team-role { font-size: 12px; width: 100%; }
-.slide-open .hero-frame { max-width: 1000px; }
-.slide-open .hero-title { margin-bottom: 24px; max-width: 78%; }
-.slide-open .hero-subtitle { max-width: 620px; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.55; }
-.slide-open .open-no { position: absolute; right: 48px; bottom: 28px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: clamp(90px, 11vw, 170px); line-height: 1; opacity: .12; }
-.cmp.gen thead th { background: var(--yellow); }
-.cmp.gen thead th:nth-child(2), .cmp.gen thead th:nth-child(3), .cmp.gen thead th:nth-child(4) { background: var(--yellow); }
-.cmp.gen td, .cmp.gen th { font-size: clamp(14px, 1.2vw, 18px); }
-.take-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-.take-row .take { display: flex; gap: 12px; align-items: center; border: 3px solid var(--black); background: var(--white); padding: 10px 14px; box-shadow: var(--shadow-sm); font-size: clamp(13px, 1.05vw, 16px); line-height: 1.4; font-weight: 500; }
-.take-row .list-num { flex: none; width: 32px; height: 32px; border: 3px solid var(--black); background: var(--yellow); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-btn { position: fixed; top: 20px; right: 150px; z-index: 1001; cursor: pointer; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; background: var(--yellow); }
-.ch-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.ch-menu { position: fixed; top: 64px; right: 24px; z-index: 1001; width: min(340px, calc(100vw - 48px)); max-height: calc(100vh - 150px); overflow-y: auto; border: var(--border); background: var(--white); box-shadow: var(--shadow); padding: 8px; }
-.ch-menu[hidden] { display: none; }
-.ch-menu a { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; text-decoration: none; color: var(--black); font-size: 15px; font-weight: 500; line-height: 1.35; }
-.ch-menu a:hover, .ch-menu a.on { background: var(--offwhite); outline: 3px solid var(--black); }
-.ch-menu a b { font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-menu .ch-part { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 12px; font-weight: 700; letter-spacing: .08em; padding: 4px 10px; margin-top: 8px; border: 3px solid var(--black); }
-@media (max-width: 1024px) { .take-row { grid-template-columns: 1fr; } }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-toc .team-grid.g5 .team-card { padding: 9px 12px; }
-  .slide-cmp .slide-header { margin-bottom: 18px; }
-  .take-row { margin-top: 16px; }
-}
-.slide-open .deco-green-circle { display: none; }
-.cmp.gen td, .cmp.gen th { font-size: clamp(15px, 1.35vw, 20px); padding: 12px 16px; }
-.take-row .take { font-size: clamp(14px, 1.15vw, 17px); }
-
-.ch-menu a.here { background: var(--yellow); outline: 3px solid var(--black); }
-.slide-10 .close-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.slide-10 .close-btn.alt { background: var(--white); }
-
-/* ---- extra chapter slides ---- */
-.slide-9 .team-card .team-role { text-transform: none; }
-.slide-9 .team-bio { font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; }
-.fx-grid .fx-expr { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(15px, 1.35vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; background: var(--cream); border: 3px solid var(--black); padding: 8px 12px; }
-.slide-7 .step-title { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.3; }
-.slide-7 .step-desc { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.55; }
-.slide-3 .feature-card p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.55; }
-.slide-3 .feature-card { padding: 28px; }
-.slide-3 { padding-bottom: 100px; }
-.slide-quiz .team-name { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.4; font-weight: 700; }
-.slide-quiz details { margin-top: auto; }
-.slide-quiz summary { cursor: pointer; display: inline-block; border: 3px solid var(--black); background: var(--yellow); padding: 6px 14px; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 700; font-size: 13px; box-shadow: var(--shadow-sm); list-style: none; }
-.slide-quiz summary::-webkit-details-marker { display: none; }
-.slide-quiz details[open] summary { margin-bottom: 10px; }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-3 .feature-card { padding: 20px; }
-  .slide-3 .feature-icon { width: 48px; height: 48px; margin-bottom: 14px; font-size: 22px; }
-  .slide-7 .timeline-step { padding: 20px; }
-  .slide-7 .step-num { font-size: 36px; margin-bottom: 10px; }
-}
-
-/* ================= phones and small tablets: each slide becomes a scrolling page ================= */
-@media (max-width: 820px), (max-height: 520px) {
-  html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
-  .slides-container { width: 100%; height: auto; }
-  .slide { position: relative; width: 100%; height: auto; min-height: 100vh; min-height: 100dvh; padding: 76px 18px 100px; overflow: visible; }
-  .slide.active { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
-  .nb-heading-xl { font-size: 44px; }
-  .nb-heading-lg { font-size: 30px; }
-  .nb-heading-md { font-size: 23px; }
-  .nb-body { font-size: 16px; }
-  .nb-label { font-size: 12px; padding: 5px 10px; white-space: normal; line-height: 1.3; }
-  .slide .slide-header { margin-bottom: 20px !important; }
-  /* chrome */
-  .home-link { top: 12px; right: 12px; }
-  .ch-btn { top: 12px; right: auto; left: 12px; }
-  .ch-menu { top: 52px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 140px); }
-  .slide-counter { left: 12px; bottom: 12px; font-size: 12px; padding: 8px 12px; }
-  .nav-controls { right: 12px; bottom: 12px; gap: 8px; }
-  .nav-btn { width: 44px; height: 44px; }
-  /* decorations that only make sense on a wide canvas */
-  .slide-1 .deco-dots, .slide-1 .deco-pink-rect, .slide-1 .deco-green-circle, .slide-5 .deco-stripes, .slide-10 .deco-dots-bottom, .slide-6 .ch-no, .slide-open .open-no, .slide-3 .card-deco, .step-connector { display: none !important; }
-  .corner-bracket { width: 16px; height: 16px; }
-  /* cover / chapter opener */
-  .slide-1 { justify-content: center !important; }
-  .slide-1 .hero-frame { padding: 28px 20px 40px; max-width: none; box-shadow: var(--shadow-sm); }
-  .slide-open .hero-title { max-width: 100%; margin-bottom: 16px; }
-  .slide-1 .hero-subtitle, .slide-open .hero-subtitle { font-size: 16px; max-width: none; }
-  .slide-1 .deco-yellow-bar { left: 20px; width: auto; padding: 0 14px; }
-  /* split (figure) slide */
-  .slide-6 { padding: 0; }
-  .slide-6 .split-visual { flex: none; padding: 70px 18px 22px; overflow: visible; }
-  .slide-6 .split-visual .visual-label { display: none; }
-  .slide-6 .visual-box.figure { max-width: none; padding: 8px; border-width: 3px; }
-  .slide-6 .fig-cap { margin-top: 14px; font-size: 14px; }
-  .slide-6 .split-content { flex: none; padding: 24px 18px 100px; border-left: none; border-top: var(--border); gap: 16px; }
-  .slide-6 .content-list li { font-size: 16px; align-items: flex-start; }
-  /* two-column slides */
-  .slide-2 { gap: 20px; }
-  .slide-2 .col-left, .slide-2 .col-right { flex: none; gap: 16px; }
-  .slide-2 .intro-card { padding: 18px; }
-  .slide-2 .intro-card h3 { font-size: 19px; }
-  .slide-2 .intro-card p, .slide-2 .warn { font-size: 15px; max-width: none; }
-  /* grids */
-  .slide-9 .team-grid, .slide-9 .team-grid.g5, .slide-8 .stats-grid, .take-row { grid-template-columns: 1fr !important; gap: 12px; }
-  .slide-9 .team-card { padding: 16px; }
-  .slide-9 .team-name { font-size: 18px; }
-  .slide-9 .team-bio { font-size: 15px; }
-  .slide-8 .stat-card { transform: none !important; padding: 20px; }
-  .slide-3 .cards-row { flex-direction: column; gap: 14px; }
-  .slide-3 .feature-card { padding: 18px; box-shadow: var(--shadow-sm); display: flex; gap: 14px; align-items: flex-start; }
-  .slide-3 .feature-icon { width: 40px; height: 40px; font-size: 20px; margin: 0; flex: none; }
-  .slide-3 .feature-card p { font-size: 15px; }
-  .slide-7 .timeline { flex-direction: column; }
-  .slide-7 .timeline-step { margin: 0 0 -4px 0 !important; padding: 18px; }
-  .slide-7 .step-num { font-size: 30px; margin-bottom: 6px; }
-  .fx-grid .fx-expr { font-size: 16px; }
-  /* tables: one card per row */
-  .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: 100%; }
-  .cmp { border: none; box-shadow: none; background: none; }
-  .cmp thead { display: none; }
-  .cmp tr { border: var(--border); background: var(--white); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
-  .cmp th, .cmp td, .cmp.dense th, .cmp.dense td, .cmp.gen th, .cmp.gen td { border: none; border-bottom: 2px solid var(--black); padding: 9px 14px; font-size: 15px; white-space: normal; }
-  .cmp tr > :last-child { border-bottom: none; }
-  .cmp tbody th { font-size: 16px; background: var(--yellow); }
-  .cmp td[data-label]::before { content: attr(data-label); display: block; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 11px; font-weight: 700; letter-spacing: .06em; opacity: .6; margin-bottom: 2px; }
-  .take-row { margin-top: 6px; }
-  /* chart */
-  .slide-4 .chart-frame { max-height: none; width: 100%; padding: 16px; overflow: visible; }
-  .slide-4 .chart-header { flex-direction: column; gap: 10px; }
-  .slide-4 .chart-legend { flex-wrap: wrap; gap: 8px 12px; }
-  .slide-4 .chart-body { flex-direction: column; gap: 14px; }
-  .chart-svg { height: auto; }
-  .slide-4 .data-column { flex: none; width: 100%; flex-direction: row; gap: 8px; }
-  .slide-4 .data-box { padding: 10px 6px; }
-  .slide-4 .data-box .data-num { font-size: 20px; }
-  .slide-4 .data-box .data-label { font-size: 10px; }
-  /* quote + closing */
-  .slide-5 { justify-content: center !important; }
-  .slide-5 .quote-frame { padding: 36px 22px 26px; }
-  .slide-5 .quote-text { font-size: 26px; }
-  .slide-10 { justify-content: center !important; }
-  .slide-10 .close-frame { padding: 32px 20px; box-shadow: 8px 8px 0 var(--yellow); }
-  .slide-10 .close-title { font-size: 34px; }
-  .slide-10 .close-row { flex-direction: column; align-items: stretch; }
-  .slide-10 .close-btn { padding: 14px 20px; }
-}
-.slide-7[data-ch] .step-connector { display: none; }
-
-.slide-fig2 .fig2-body { font-size: clamp(14px, 1.2vw, 18px); line-height: 1.7; font-weight: 500; }
-@media (max-width: 820px), (max-height: 520px) { .slide-fig2 .fig2-body { font-size: 15px; } }
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH12 重複測量變異數分析 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
 </head>
 <body>
+<main class="deck">
 
-  <div class="slide-counter" id="slideCounter">01 / 12</div>
-  <a class="nb-label home-link" href="../index.html">← 學習計畫</a>
-  <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
-  <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
-    <a href="../slides.html">全書簡報(目錄與版本比對)</a>
-    <div class="ch-part" style="background:var(--blue);">描述資料</div>
-    <a href="ch01.html"><b>01</b>引介社會科學研究的原則與術語</a>
-    <a href="ch02.html"><b>02</b>集中趨勢之測量</a>
-    <a href="ch03.html"><b>03</b>變異性之測量</a>
-    <div class="ch-part" style="background:var(--pink);">推論的地基</div>
-    <a href="ch04.html"><b>04</b>常態分布</a>
-    <a href="ch05.html"><b>05</b>標準化與 z 分數</a>
-    <a href="ch06.html"><b>06</b>標準誤</a>
-    <a href="ch07.html"><b>07</b>統計顯著性、效應量與信賴區間</a>
-    <div class="ch-part" style="background:var(--yellow);">關係與預測</div>
-    <a href="ch08.html"><b>08</b>相關</a>
-    <a href="ch13.html"><b>13</b>迴歸</a>
-    <div class="ch-part" style="background:var(--green);">比較平均數</div>
-    <a href="ch09.html"><b>09</b>t 檢定</a>
-    <a href="ch10.html"><b>10</b>單因子變異數分析</a>
-    <a href="ch11.html"><b>11</b>多因子變異數分析</a>
-    <a href="ch12.html" class="here"><b>12</b>重複測量變異數分析</a>
-    <div class="ch-part" style="background:var(--cream);">類別與量表</div>
-    <a href="ch14.html"><b>14</b>卡方獨立性檢定</a>
-    <a href="ch15.html"><b>15</b>資料化約的技術──因素分析與信度分析</a>
-  </nav>
 
-  <div class="nav-controls">
-    <button class="nav-btn" onclick="prevSlide()" aria-label="上一頁">&#8592;</button>
-    <button class="nav-btn" onclick="nextSlide()" aria-label="下一頁">&#8594;</button>
-  </div>
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 12 章</span>
+      <h1>重複測量變異數分析 <span class="en">Repeated-Measures Analysis of Variance</span></h1>
+      <p class="big">同一群人測好幾次，分數真的有變嗎？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
 
-  <div class="slides-container">
+  <!-- 2 同一群人測三次 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <div class="split">
+      <div>
+        <h2>5 位同學，連考三次小考</h2>
+        <p>不是三群不同的人，而是<b>同一群人</b>被測了三次。把同一個人的分數連起來，才看得出每個人怎麼變。</p>
+        <div class="term"><b>受試者內設計</b><span class="en">within-subject design</span>
+          <span>同一個人在同一個依變項上被測量兩次以上。</span></div>
+        <div class="term"><b>時間點、嘗試</b><span class="en">time, trial</span>
+          <span>每一次蒐集資料，就是一個時間點。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-same viewBox="0 0 400 250" aria-label="5 位同學三次小考的分數，按按鈕把同一個人的分數連起來"></svg></div>
+        <div class="ctl"><button type="button" data-c12-mode="dots" class="on">只看點</button><button type="button" data-c12-mode="lines">同一個人連起來</button></div>
+        <p class="say" data-c12-samesay style="margin-top:0.3em">數字是練習用的。</p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-1 slide-open" data-ch="12" style="background:var(--green);">
-  <div class="deco-dots"></div>
-  <div class="hero-frame"><div class="corner-bracket tl"></div><div class="corner-bracket tr"></div><div class="corner-bracket bl"></div><div class="corner-bracket br"></div>
-    <div class="nb-label hero-label keepcase">第 12 章 · 比較平均數</div>
-    <h1 class="nb-heading-lg hero-title keepcase">重複測量變異數分析</h1>
-    <p class="hero-subtitle">同一群人重複測量時,把變異拆成受試者內、受試者間及其交互作用,檢驗平均數是否隨時間變。</p>
-    <div class="open-no">12</div>
-    <div class="deco-pink-rect"></div><div class="deco-green-circle"></div><div class="deco-yellow-bar">p.149–165</div>
-  </div></section>
+  <!-- 3 從成對 t 檢定延伸 -->
+  <section class="slide yellow">
+    <span class="tag">它從哪裡來</span>
+    <h2>成對 t 檢定只能比兩次，這個可以做更多</h2>
+    <div class="term"><b>相依（成對）樣本 t 檢定</b><span class="en">paired t test</span>
+      <span>同一群人測兩次，比兩次平均數有沒有差。例：同一批三年級生，學年初和學年末的數學成績。</span></div>
+    <div class="term"><b>重複測量變異數分析</b><span class="en">repeated-measures ANOVA</span>
+      <span>同一群人的依變項平均數，有沒有隨時間點或嘗試而改變。它多了三個本事：</span></div>
+    <div class="row">
+      <div class="card"><b>兩次以上</b>可以比三個、四個……時間點。</div>
+      <div class="card"><b>加共變項</b>先扣掉某個變項的影響，再看有沒有變。</div>
+      <div class="card"><b>加分組變項</b>比較不同組，隨時間變化的樣子一不一樣。</div>
+    </div>
+  </section>
 
-<section class="slide slide-6" data-ch="12">
-  <div class="split-visual"><div class="ch-no">12</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="同一批人的重複測量" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><line x1="110" y1="40" x2="110" y2="176" stroke="#ddd" stroke-width="1.6"/><text x="110" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#111">第 1 次</text><line x1="260" y1="40" x2="260" y2="176" stroke="#ddd" stroke-width="1.6"/><text x="260" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#111">第 2 次</text><line x1="410" y1="40" x2="410" y2="176" stroke="#ddd" stroke-width="1.6"/><text x="410" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#111">第 3 次</text>
-      <polyline points="110,150 260,120 410,96" fill="none" stroke="#8d8f94" stroke-width="1.4"/><circle cx="110" cy="150" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="260" cy="120" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="410" cy="96" r="3.5" fill="#fff" stroke="#8d8f94"/><polyline points="110,132 260,112 410,80" fill="none" stroke="#8d8f94" stroke-width="1.4"/><circle cx="110" cy="132" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="260" cy="112" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="410" cy="80" r="3.5" fill="#fff" stroke="#8d8f94"/><polyline points="110,118 260,96 410,72" fill="none" stroke="#8d8f94" stroke-width="1.4"/><circle cx="110" cy="118" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="260" cy="96" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="410" cy="72" r="3.5" fill="#fff" stroke="#8d8f94"/><polyline points="110,104 260,86 410,52" fill="none" stroke="#8d8f94" stroke-width="1.4"/><circle cx="110" cy="104" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="260" cy="86" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="410" cy="52" r="3.5" fill="#fff" stroke="#8d8f94"/><polyline points="110,166 260,140 410,112" fill="none" stroke="#8d8f94" stroke-width="1.4"/><circle cx="110" cy="166" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="260" cy="140" r="3.5" fill="#fff" stroke="#8d8f94"/><circle cx="410" cy="112" r="3.5" fill="#fff" stroke="#8d8f94"/>
-      <polyline points="110,134 260,111 410,82" fill="none" stroke="#111" stroke-width="3.4"/><circle cx="110" cy="134" r="6" fill="#ffe08a" stroke="#111" stroke-width="1.8"/><circle cx="260" cy="111" r="6" fill="#ffe08a" stroke="#111" stroke-width="1.8"/><circle cx="410" cy="82" r="6" fill="#ffe08a" stroke="#111" stroke-width="1.8"/>
-      <text x="440" y="76" font-size="13" font-weight="700" text-anchor="start" fill="#111">平均數</text><text x="60" y="100" font-size="12" font-weight="500" text-anchor="middle" fill="#444">同一個人</text><text x="60" y="116" font-size="12" font-weight="500" text-anchor="middle" fill="#444">一條線</text>
-      <text x="260" y="228" font-size="13" font-weight="500" text-anchor="middle" fill="#444">每個人自己跟自己比:個別差異不算進誤差,更容易看出時間的效果</text></svg></div>
-    <div class="fig-cap">同一批人被量多次,比較的是每個人自己的變化。</div>
-    <div class="visual-label">CH 12 · p.149–165</div></div>
-  <div class="split-content">
-    <div><div class="nb-label keepcase nb-label-yellow">比較平均數 · 重複測量變異數分析</div></div>
-    <h2 class="nb-heading-md keepcase">重複測量:同一群人測多次</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>成對 t 檢定的延伸,可比三個以上時間點</span></li><li><span class="list-num">02</span><span>變異 = 受試者間 + 受試者內 + 兩者交互</span></li><li><span class="list-num">03</span><span>可加共變項與分組變項形成混合模型</span></li><li><span class="list-num">04</span><span>看圖先看 Y 軸刻度,別被截短的軸誤導</span></li></ul>
-    <div><a class="nb-btn" href="../whiteboard.html#ch12">在白板打開這一章</a></div>
-  </div></section>
+  <!-- 4 喝酒與反應時間 -->
+  <section class="slide pink">
+    <span class="tag">書裡的例子</span>
+    <h2>喝 0、2、4 杯酒後，煞車變慢了嗎？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>怎麼做</b>50 名成人，分別在喝 0 杯、2 杯、4 杯酒之後，各測一次煞車反應時間。
+        <p style="margin-top:0.5em">杯數是自變項，但<b>不是把人分成三組</b>，而是同一群人的三次相依（重複）測量。</p></div>
+      <div class="card"><b>結果</b>加入<b>體重</b>當共變項後，0 杯和 2 杯的差異不見了，但喝 4 杯後還是變慢。
+        <p style="margin-top:0.5em">再加入<b>性別</b>當分組變項：沒有發現性別和杯數的交互作用。</p></div>
+    </div>
+    <p class="say" style="color:#333">小心：平均數隨時間改變，也可能是因為<b>疲倦、厭煩</b>，或<b>越來越熟悉測驗</b>，不一定是酒（處理）造成的。</p>
+  </section>
 
-<section class="slide slide-2 bg-cream" data-ch="12">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow">CH 12 · 關鍵術語</div></div>
-    <h2 class="nb-heading-lg keepcase">重複測量變異數分析</h2>
-    <p class="nb-body" style="max-width:480px;">同一群人重複測量時,把變異拆成受試者內、受試者間及其交互作用,檢驗平均數是否隨時間變。</p>
-    <div class="warn"><b>比喻 · 同一批病人量三次血壓</b>每個人都拿自己跟自己比。有人天生血壓高、有人天生低,這種個別差異被扣掉之後,更容易看出時間帶來的改變。</div>
-    <div><span class="stat-pill">重複測量 F 值:F = MS_T / MS_S×T</span></div>
-  </div>
-  <div class="col-right"><div class="intro-card"><h3>重複測量變異數分析<small>repeated-measures ANOVA</small></h3><p>檢驗同一群人的依變項平均數是否隨時間點或嘗試而改變。</p></div><div class="intro-card"><h3>受試者內效果<small>within-subjects effect</small></h3><p>同一個人不同時間點之間的差異,平均而言是否有系統性改變。</p></div><div class="intro-card"><h3>受試者間效果<small>between-subjects effect</small></h3><p>不同人或不同組別之間的差異,如性別的主要效果。</p></div></div>
-</section>
+  <!-- 5 變異拆三塊 -->
+  <section class="slide">
+    <span class="tag">原理：把變異拆開</span>
+    <div class="split">
+      <div>
+        <h2>分數不同的三個來源</h2>
+        <p><b>受試者之間</b>：每個人本來就有高有低。</p>
+        <p><b>受試者內（時間）</b>：平均而言，第二次比第一次高嗎？</p>
+        <p><b>受試者 × 時間</b>：每個人變的幅度不一樣，有人大進步、有人持平、有人退步。</p>
+        <p class="say">書中例子：10 名學生三、四年級的詞彙測驗，平均從 51.5 到 61.5，總平均 56.75。右圖是 5 人的練習數字。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-split viewBox="0 0 400 250" aria-label="5 位學生兩次分數，按按鈕看三種變異來源"></svg></div>
+        <div class="ctl"><button type="button" data-c12-src="between" class="on">受試者之間</button><button type="button" data-c12-src="time">時間</button><button type="button" data-c12-src="inter">受試者 × 時間</button></div>
+        <p class="say" style="margin-top:0.3em" data-c12-splitsay></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-cmp" data-ch="12">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 12 · 一張表看懂</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">不同的人 vs 同一批人</h2></div>
-  <table class="cmp gen"><thead><tr><th></th><th>獨立組(單因子 ANOVA)</th><th>重複測量 ANOVA</th></tr></thead><tbody>
-  <tr><th>比較的是</th><td data-label="獨立組(單因子 ANOVA)">不同的人</td><td data-label="重複測量 ANOVA">同一批人的多次測量</td></tr><tr><th>誤差裡有</th><td data-label="獨立組(單因子 ANOVA)">個別差異 + 隨機誤差</td><td data-label="重複測量 ANOVA">扣掉個別差異之後的誤差</td></tr><tr><th>優點</th><td data-label="獨立組(單因子 ANOVA)">沒有練習或疲勞效應</td><td data-label="重複測量 ANOVA">需要的人少、檢定力高</td></tr><tr><th>風險</th><td data-label="獨立組(單因子 ANOVA)">需要較多受試者</td><td data-label="重複測量 ANOVA">順序、練習、疲勞效應</td></tr>
-  </tbody></table>
-  <div class="take-row"><div class="take"><span class="list-num">01</span><span>同一批人被重複測量,叫受試者內設計</span></div><div class="take"><span class="list-num">02</span><span>個別差異不算進誤差,所以檢定力比較高</span></div><div class="take"><span class="list-num">03</span><span>可以再加入組別,看「時間 × 組別」的交互作用</span></div></div></section>
+  <!-- 6 F 值 -->
+  <section class="slide yellow">
+    <span class="tag">F 值怎麼來</span>
+    <div class="split">
+      <div>
+        <h2>大家一起變 ÷ 每個人亂變</h2>
+        <p class="big" style="margin:0.2em 0">F = MS<sub>T</sub> ÷ MS<sub>S×T</sub></p>
+        <div class="term"><b>嘗試間差異的均方</b><span class="en">MS<sub>T</sub></span><span>平均而言，時間點之間差多少（系統性的變化）。</span></div>
+        <div class="term"><b>受試者 × 嘗試交互作用的均方</b><span class="en">MS<sub>S×T</sub></span><span>每個人的變化量有多不一致，當成隨機變動（分母）。</span></div>
+        <p class="say">自由度：(T − 1) 和 (T − 1)(S − 1)。T 是時間點數，S 是人數。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-f viewBox="0 0 400 230" aria-label="6 位學生兩次分數，拉桿改變平均進步和每個人進步的差異"></svg></div>
+        <div class="ctl"><span>平均進步</span><input type="range" min="0" max="15" step="1" value="8" data-c12-d aria-label="平均進步分數"><span class="out" data-c12-dv></span></div>
+        <div class="ctl" style="margin-top:0.2em"><span>每人差異</span><input type="range" min="1" max="10" step="1" value="4" data-c12-k aria-label="每個人進步的差異"><span class="out" data-c12-kv></span></div>
+        <p style="font-size:0.85em;margin-top:0.3em"><span class="out" data-c12-fout></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-6 slide-fig2" data-ch="12">
-  <div class="split-visual"><div class="ch-no">12</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="重複測量把個別差異從誤差中移除" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><text x="120" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#111">獨立組 ANOVA</text><text x="390" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#111">重複測量 ANOVA</text>
-      <rect x="70" y="40" width="100" height="50" fill="#b9f0b4" stroke="#111" stroke-width="1.5"/><text x="120" y="70" font-size="13" font-weight="500" text-anchor="middle" fill="#111">處理效果</text>
-      <rect x="70" y="90" width="100" height="96" fill="#ffc2d6" stroke="#111" stroke-width="1.5"/><text x="120" y="132" font-size="13" font-weight="700" text-anchor="middle" fill="#111">誤差</text><text x="120" y="150" font-size="12" font-weight="500" text-anchor="middle" fill="#111">(含個別差異)</text>
-      <rect x="340" y="40" width="100" height="50" fill="#b9f0b4" stroke="#111" stroke-width="1.5"/><text x="390" y="70" font-size="13" font-weight="500" text-anchor="middle" fill="#111">時間效果</text>
-      <rect x="340" y="90" width="100" height="60" fill="#bfe6ff" stroke="#111" stroke-width="1.5"/><text x="390" y="118" font-size="13" font-weight="700" text-anchor="middle" fill="#111">個別差異</text><text x="390" y="136" font-size="12" font-weight="500" text-anchor="middle" fill="#111">(另外拿掉)</text>
-      <rect x="340" y="150" width="100" height="36" fill="#ffc2d6" stroke="#111" stroke-width="1.5"/><text x="390" y="173" font-size="13" font-weight="700" text-anchor="middle" fill="#111">誤差</text>
-      <line x1="180" y1="138" x2="330" y2="168" stroke="#111" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#fa)"/><text x="256" y="128" font-size="13" font-weight="700" text-anchor="middle" fill="#111">誤差變小</text>
-      <text x="260" y="216" font-size="13" font-weight="500" text-anchor="middle" fill="#444">F 的分母變小了,同樣大小的效果更容易被偵測到</text></svg></div>
-    <div class="fig-cap">同樣的資料,重複測量設計的誤差項比較小。</div></div>
-  <div class="split-content">
-    <div><div class="nb-label nb-label-yellow keepcase">CH 12 · 再看一張圖</div></div>
-    <h2 class="nb-heading-md keepcase">重複測量把個別差異從誤差中移除</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>獨立組設計的誤差裡混著個別差異</span></li><li><span class="list-num">02</span><span>重複測量把個別差異另外拿掉</span></li><li><span class="list-num">03</span><span>誤差變小,同樣的效果更容易達到顯著</span></li></ul>
-  </div></section>
+  <!-- 7 加共變項 -->
+  <section class="slide">
+    <span class="tag">加入共變項</span>
+    <h2>先扣掉智商的影響，詞彙還有進步嗎？</h2>
+    <div class="term"><b>共變項（共變量）</b><span class="en">covariate</span>
+      <span>先吸收依變項的一部分變異，再看剩下的變異裡，還有沒有受試者內的差異。</span></div>
+    <div class="term"><b>重複測量共變數分析</b><span class="en">repeated-measures ANCOVA</span>
+      <span>加了共變項的重複測量變異數分析。書中例子：用智商分數當共變項。</span></div>
+    <div class="row">
+      <div class="card"><b>共變項解釋的</b>智商高低帶來的差異。</div>
+      <div class="card"><b>受試者內（時間）</b>三年級到四年級，平均有沒有變。</div>
+      <div class="card"><b>誤差變異數</b><span class="en">error variance</span>剩下解釋不了的部分。</div>
+    </div>
+  </section>
 
-<section class="slide slide-9 bg-green" data-ch="12">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 12 · 更多術語</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章還會遇到的詞</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-name">時間 × 組別交互作用</div><div class="team-role keepcase">within-by-between interaction</div><div class="team-bio">不同組別隨時間變化的幅度或方向是否不同。</div></div><div class="team-card"><div class="team-name">受試者 × 嘗試交互作用均方</div><div class="team-role keepcase">mean square for subject by trial interaction</div><div class="team-bio">每個人變化量的不一致程度,作為 F 值的分母(誤差項)。</div></div><div class="team-card"><div class="team-name">重複測量共變數分析</div><div class="team-role keepcase">repeated-measures ANCOVA</div><div class="team-bio">加入共變項,排除其解釋的變異後再檢驗隨時間的變化。</div></div><div class="team-card"><div class="team-name">分組變項</div><div class="team-role keepcase">group variable</div><div class="team-bio">模型中的類別自變項,用來比較不同組別。</div></div><div class="team-card"><div class="team-name">時間點/嘗試</div><div class="team-role keepcase">time, trial</div><div class="team-bio">依變項每一次的資料蒐集。</div></div><div class="team-card"><div class="team-name">誠實的座標軸</div><div class="team-role keepcase">honest y-axis</div><div class="team-bio">縱軸呈現量表完整範圍,才不會把小差異放大成大差異。</div></div></div></section>
+  <!-- 8 加分組變項 -->
+  <section class="slide pink">
+    <span class="tag">加入分組變項</span>
+    <div class="split">
+      <div>
+        <h2>男生女生進步一樣多嗎？</h2>
+        <div class="term"><b>受試者間效果</b><span class="en">between-subjects effect</span><span>不同人或不同組之間的差異，也叫組間效果。</span></div>
+        <div class="term"><b>受試者內效果</b><span class="en">within-subject effect</span><span>同一個人不同時間點之間，平均有沒有系統性改變。</span></div>
+        <div class="term"><b>時間 × 組別交互作用</b><span class="en">within-by-between interaction</span><span>不同組隨時間變化的幅度或方向不一樣。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-sex viewBox="0 0 400 240" aria-label="男生 35 到 52，女生 65 到 71，按按鈕看三種效果"></svg></div>
+        <div class="ctl"><button type="button" data-c12-eff="b" class="on">組間</button><button type="button" data-c12-eff="w">時間</button><button type="button" data-c12-eff="i">交互作用</button></div>
+        <p class="say" style="margin-top:0.3em;color:#333" data-c12-sexsay></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-9 bg-offwhite" data-ch="12">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 12 · 公式</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章的公式</h2></div>
-  <div class="team-grid fx-grid"><div class="team-card"><div class="team-role keepcase">重複測量 F 值</div><div class="fx-expr">F = MS_T / MS_S×T</div><div class="team-bio">時間點差異的均方除以受試者 × 嘗試交互作用的均方</div></div><div class="team-card"><div class="team-role keepcase">F 的自由度</div><div class="fx-expr">df = (T − 1),(T − 1)(S − 1)</div><div class="team-bio">T 為嘗試(時間點)數,S 為受試者人數</div></div></div></section>
+  <!-- 9 臨床 -->
+  <section class="slide">
+    <span class="tag">臨床上的例子</span>
+    <div class="split">
+      <div>
+        <h2>A、B 止痛方案，誰降得快？</h2>
+        <p>追蹤同一批術後病人第 1、3、7 天的疼痛分數（0–10）。</p>
+        <p><span class="pill">時間</span> 受試者內因子：同一人測三次。</p>
+        <p><span class="pill">方案</span> 受試者間因子：每人只用一種。</p>
+        <p>兩組下降速度不同，就是<b>時間 × 組別交互作用</b>。</p>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-pain viewBox="0 0 400 240" aria-label="A、B 兩方案的疼痛分數折線，拉桿改變 B 方案每天降多少"></svg></div>
+        <div class="ctl"><span>B 每天降</span><input type="range" min="0.2" max="1" step="0.1" value="0.9" data-c12-r aria-label="B 方案每天下降的疼痛分數"><span class="out" data-c12-rv></span></div>
+        <p style="font-size:0.85em;margin-top:0.3em"><span class="out" data-c12-painout></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-7" data-ch="12">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 12 · 逐節重點</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">照書的順序走一遍</h2></div>
-  <div class="timeline"><div class="timeline-step"><div class="step-connector"></div><div class="step-num">01</div><div class="step-title">何時使用:從成對 t 檢定延伸</div><div class="step-desc">最基本的形式是單一組別在單一依變項上有兩次測量,例如同一批三年級生學年初與學年末的數學成績。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">02</div><div class="step-title">變異如何拆解與 F 值</div><div class="step-desc">以 10 名學生三、四年級的詞彙測驗為例,共 20 個分數:時間 1 平均 51.5、時間 2 平均 61.5,總平均 56.75。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">03</div><div class="step-title">加入共變項:重複測量共變數分析</div><div class="step-desc">共變項的作用是先吸收依變項的一部分變異,再檢驗剩下的變異中是否仍有受試者內的差異。</div></div><div class="timeline-step"><div class="step-num">04</div><div class="step-title">加入分組自變項:受試者間效果與交互作用</div><div class="step-desc">把 10 名學生按性別分組後,男生兩次平均為 35 與 52,女生為 65 與 71;女生兩次都較高,這是受試者間(組間)主要效果。</div></div></div></section>
+  <!-- 10 研究範例 -->
+  <section class="slide yellow">
+    <span class="tag">書裡的研究</span>
+    <h2>考完標準化測驗，學生還相信它嗎？</h2>
+    <p style="font-size:0.85em">約 570 名學生，在測驗前、後一週各填一次「效度信念」（1–8 分）。共變項：語文、數學百分位數；分組變項：性別。</p>
+    <table style="margin-top:0.4em">
+      <tr><th>效果</th><th>F</th><th>p</th><th>η²</th><th>白話</th></tr>
+      <tr><td>性別（受試者間）</td><td>11.548</td><td>.001</td><td>.020</td><td>男生比較相信測驗</td></tr>
+      <tr><td>時間（受試者內）</td><td>10.617</td><td>.001</td><td>.018</td><td>考完後平均下降</td></tr>
+      <tr><td>時間 × 性別</td><td>4.386</td><td>.037</td><td>—</td><td>下降幾乎只在男生</td></tr>
+    </table>
+    <p style="margin-top:0.5em">男生 6.29 → 6.01，女生 5.77 → 5.71。三個都顯著，但 η² 都在 .02 以下：<b>效果很小</b>。</p>
+  </section>
 
-<section class="slide slide-2 bg-pink" data-ch="12">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow keepcase">CH 12 · 書中例子</div></div>
-    <h2 class="nb-heading-md keepcase">學生參加標準化測驗(ITBS)前後對測驗效度信念的改變</h2>
-    <div class="warn"><b>臨床上怎麼想</b>追蹤同一批術後病人在第 1、3、7 天的疼痛分數,並比較兩種止痛方案:時間是受試者內因子,方案是受試者間因子;若兩組疼痛下降的速度不同,就是時間 × 組別的交互作用。</div>
-  </div>
-  <div class="col-right">
-    <div class="intro-card"><h3>這個例子在做什麼</h3><p>約 570 名學生在測驗前後各填一次效度信念量表,以語文、數學成績為共變項、性別為分組變項。男生平均由 6.29 降到 6.01,女生 5.77 到 5.71 幾乎不變。性別、時間與兩者交互作用都顯著,但 η² 都在 .02 以下:下降只發生在男生,而且效果很小。</p></div>
-    <div class="intro-card"><h3>怎麼寫進論文</h3><p>以性別為受試者間因子、語文與數學成績為共變項進行重複測量共變數分析:性別主要效果顯著,F(1, 567) = 11.55, p = .001;時間主要效果顯著,F(1, 567) = 10.62, p = .001;性別 × 時間交互作用顯著,F(1, 567) = 4.39, p &lt; .05,女生信念幾乎不變(M = 5.77 → 5.71),男生下降(M = 6.29 → 6.01)。</p></div>
-  </div></section>
+  <!-- 11 誠實的座標軸 -->
+  <section class="slide">
+    <span class="tag">讀圖要小心</span>
+    <div class="split">
+      <div>
+        <h2>同一筆資料，兩種樣子</h2>
+        <div class="term"><b>誠實的座標軸</b><span class="en">honest y-axis</span>
+          <span>縱軸畫出量表完整的範圍，才不會把小差異放大成大差異。</span></div>
+        <p>拉動拉桿，把 Y 軸切短一點：男生的下降看起來像「崩盤」，其實只少了 0.28 分（量表 1–8 分）。</p>
+        <p class="big">讀圖，先看縱軸刻度。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c12-axis viewBox="0 0 400 240" aria-label="效度信念前後測的折線，拉桿把縱軸範圍變窄"></svg></div>
+        <div class="ctl"><span>切短</span><input type="range" min="0" max="1" step="0.05" value="0" data-c12-zoom aria-label="縱軸切短的程度"><span class="out" data-c12-zoomv></span></div>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-3" data-ch="12">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 12 · 常見誤解</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這幾個地方最容易想錯</h2></div>
-  <div class="cards-row"><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>平均數隨時間改變不一定是處理造成的,疲勞、厭煩或熟悉測驗情境都是可能的替代解釋。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-blue">!</div><p>受試者內效果談的是平均變化;有人升有人降時可能互相抵銷,也可能只由少數人的大幅變化帶動。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-green">!</div><p>時間 × 組別交互作用顯著時,不能只說整體隨時間改變,要指出是哪一組在變。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>讀圖要看 Y 軸範圍;截短的座標軸會讓實務上很小的差異看起來很大。</p></div></div></section>
+  <!-- 12 平均數會藏東西 -->
+  <section class="slide pink">
+    <span class="tag">結果怎麼看</span>
+    <h2>「平均有變」背後，要再多問一句</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>平均數藏住了個人</b>受試者內效果講的是平均變化。有人升、有人降可能互相抵銷；也可能只是少數人大幅改變，帶動了平均。</div>
+      <div class="card"><b>交互作用顯著時</b>不能只說「整體隨時間改變」，要指出<b>是哪一組在變</b>。例：效度信念下降，主要來自男生。</div>
+    </div>
+    <div class="term"><b>報告順序</b><span>① 受試者間的主要效果 ② 受試者內的主要效果 ③ 交互作用，並附上相關的平均數。</span></div>
+  </section>
 
-<section class="slide slide-9 slide-quiz bg-yellow" data-ch="12">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 12 · 自我檢核</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">先自己答,再點開看答案</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-avatar">Q1</div><div class="team-name">重複測量變異數分析比相依樣本 t 檢定多了哪些能力?</div><details><summary>看答案</summary><div class="team-bio">它可以比較兩個以上的時間點,可以加入共變項做統計控制,還能加入分組自變項,同時檢驗組間差異以及各組隨時間變化的型態是否不同。</div></details></div><div class="team-card"><div class="team-avatar">Q2</div><div class="team-name">最基本的重複測量設計中,F 值的分母是什麼?代表什麼意義?</div><details><summary>看答案</summary><div class="team-bio">分母是受試者 × 嘗試交互作用的均方,反映每個人從一個時間點到另一個時間點的變化量彼此有多不一致,相當於隨機變動的部分。</div></details></div><div class="team-card"><div class="team-avatar">Q3</div><div class="team-name">測驗效度的例子中,時間主要效果顯著,為何不能直接說學生考完後變得較不相信測驗?</div><details><summary>看答案</summary><div class="team-bio">因為時間 × 性別交互作用也顯著:女生平均幾乎沒有變化,下降主要來自男生;而且 η² 只有約 .018,這個變化在實務上相當小。</div></details></div></div></section>
+  <!-- 13 研究設計名詞 -->
+  <section class="slide yellow">
+    <span class="tag">在護理研究裡常看到</span>
+    <h2>哪些研究會用到重複測量？</h2>
+    <div class="row">
+      <div class="card"><b>前測—後測設計</b><span class="en">pretest–posttest design</span>介入前測一次、介入後再測一次。例：衛教前後的知識分數。</div>
+      <div class="card"><b>縱貫性研究</b><span class="en">longitudinal study</span>同一群人追蹤很長一段時間，測很多次。</div>
+      <div class="card"><b>效度</b><span class="en">validity</span>測驗有沒有測到它想測的東西。書中例子量的是學生「相不相信」這件事。</div>
+    </div>
+  </section>
 
-<section class="slide slide-10" data-ch="12">
-  <div class="deco-dots-bottom"></div>
-  <div class="close-frame"><div class="deco-star"></div>
-    <h2 class="close-title keepcase">第 12 章<br>讀完了</h2>
-    <p class="close-subtitle">下一章:迴歸</p>
-    <div class="close-row"><a class="close-btn alt" href="ch11.html">← 第 11 章</a><a class="close-btn" href="ch13.html">第 13 章 →</a><a class="close-btn alt" href="../index.html#ch12">這一章的講義</a></div></div></section>
+  <!-- 14 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 重複測量變異數分析比成對 t 檢定多了哪些本事？</summary><p>可以比兩個以上的時間點、可以加共變項、可以加分組變項看各組變化一不一樣。</p></details>
+      <details><summary>2. 最基本的設計裡，F 值的分母是什麼？</summary><p>受試者 × 嘗試交互作用的均方：每個人的變化量有多不一致，代表隨機變動。</p></details>
+      <details><summary>3. 時間效果顯著，可以直接說「學生考完都不太相信測驗」嗎？</summary><p>不行。時間 × 性別交互作用也顯著，下降主要在男生；而且 η² 約 .018，效果很小。</p></details>
+      <details><summary>4. 術後疼痛追蹤第 1、3、7 天，比兩種止痛方案：哪個是受試者內因子？</summary><p>時間（第 1、3、7 天）。方案是受試者間因子。</p></details>
+    </div>
+  </section>
 
-  </div>
+  <!-- 15 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">同一群人測很多次時，把變異拆成「人跟人不同」「大家一起變」「每個人變得不一樣」，再看大家一起變得夠不夠多。</p>
+      <ul class="gloss">
+        <li>重複測量變異數分析 repeated-measures ANOVA</li>
+        <li>時間點、嘗試 time, trial</li>
+        <li>受試者內效果 within-subject effect</li>
+        <li>受試者間效果 between-subjects effect</li>
+        <li>F = MS<sub>T</sub> ÷ MS<sub>S×T</sub></li>
+        <li>共變項 covariate</li>
+        <li>重複測量共變數分析 ANCOVA</li>
+        <li>分組變項 group variable</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：迴歸，從「兩個變項有關」走到「用 X 預測 Y」。</p>
+      <div class="links">
+        <a href="ch11.html">← 第 11 章</a>
+        <a class="go" href="ch13.html">第 13 章 →</a>
+        <a href="../index.html#ch12">這一章的講義</a>
+      </div>
+    </div>
+  </section>
 
-  <script>
-    // BlockFrame's inline navigation, plus #chN / #N deep links.
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.slide');
-    const counter = document.getElementById('slideCounter');
-    const totalSlides = slides.length;
+</main>
+<p class="count" data-count>1 / 15</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
 
-    function updateSlide() {
-      slides.forEach((slide, index) => {
-        slide.classList.toggle('active', index === currentSlide);
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, c = "#111", w = 3, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+  const C = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#111" stroke-width="1.5"/>`;
+  const btns = (sel, key, f) => {
+    const bs = document.querySelectorAll(sel);
+    bs.forEach((b) => b.onclick = () => { bs.forEach((o) => o.classList.toggle("on", o === b)); f(b.dataset[key]); });
+  };
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 同一群人連考三次
+    const svg = el("[data-c12-same]"), say = el("[data-c12-samesay]");
+    const data = [[55, 62, 70], [70, 74, 80], [40, 48, 55], [85, 86, 92], [62, 66, 75]];
+    const cols = ["#e0379c", "#2a7fd4", "#f7ca45", "#3aa655", "#9b59d0"];
+    const X = [90, 200, 310], Y = (v) => 210 - (v - 35) / 65 * 180;
+    const draw = (mode) => {
+      let g = L(30, 210, 385, 210) + L(30, 20, 30, 210);
+      [40, 60, 80, 100].forEach((v) => g += T(25, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      X.forEach((x, t) => g += T(x, 234, `第 ${t + 1} 次`, 15, 'text-anchor="middle"'));
+      data.forEach((p, i) => {
+        if (mode === "lines") g += `<polyline points="${p.map((v, t) => X[t] + "," + Y(v)).join(" ")}" fill="none" stroke="${cols[i]}" stroke-width="3.5"/>`;
+        p.forEach((v, t) => g += C(X[t], Y(v), 7, mode === "lines" ? cols[i] : "#fff"));
       });
-      const ch = slides[currentSlide].dataset.ch;
-      counter.textContent = (ch ? 'CH ' + ch.padStart(2, '0') + ' · ' : '') + String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
-      document.querySelectorAll('#chMenu a').forEach(a => a.classList.toggle('on', !!ch && a.getAttribute('href') === '#ch' + ch));
-      try { history.replaceState(null, '', '#' + (currentSlide + 1)); } catch (e) {}
-      window.scrollTo(0, 0);
-    }
-
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % totalSlides;
-      updateSlide();
-    }
-
-    function prevSlide() {
-      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-      updateSlide();
-    }
-
-    function fromHash() {
-      const ch = location.hash.match(/^#ch(\d+)$/), num = location.hash.match(/^#(\d+)$/);
-      if (ch) {
-        const i = [...slides].findIndex(s => s.dataset.ch === ch[1]);
-        if (i >= 0) currentSlide = i;
-      } else if (num) {
-        currentSlide = Math.min(totalSlides - 1, Math.max(0, +num[1] - 1));
+      svg.innerHTML = g;
+      say.textContent = mode === "lines" ? "每個人本來就有高有低，但幾乎每條線都往上。數字是練習用的。" : "只看點：像三群不相干的人，看不出誰是誰。數字是練習用的。";
+    };
+    btns("[data-c12-mode]", "c12Mode", draw); draw("dots");
+  }
+  { // 變異拆三塊
+    const svg = el("[data-c12-split]"), say = el("[data-c12-splitsay]");
+    const t1 = [42, 50, 55, 60, 68], t2 = [58, 47, 70, 61, 89];
+    const m1 = 55, m2 = 65, gm = 60, X1 = 120, X2 = 280, Y = (v) => 215 - (v - 35) / 60 * 190;
+    const draw = (src) => {
+      let g = L(30, 215, 385, 215) + L(30, 20, 30, 215);
+      [40, 60, 80].forEach((v) => g += T(25, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X1, 239, "第 1 次", 15, 'text-anchor="middle"') + T(X2, 239, "第 2 次", 15, 'text-anchor="middle"');
+      g += L(30, Y(gm), 385, Y(gm), "#111", 2, 'stroke-dasharray="6 5"') + T(382, Y(gm) + 18, "總平均 60", 13, 'text-anchor="end"');
+      t1.forEach((a, i) => {
+        const b = t2[i], up = b - a > 10;
+        const col = src === "inter" ? (up ? "#e0379c" : "#2a7fd4") : "#bbb";
+        g += L(X1, Y(a), X2, Y(b), col, src === "inter" ? 3.5 : 2.5) + C(X1, Y(a), 5, "#fff") + C(X2, Y(b), 5, "#fff");
+        if (src === "between") { const m = (a + b) / 2; const xm = 160 + i * 20; g += L(xm, Y(m), xm, Y(gm), "#e0379c", 2.5) + C(xm, Y(m), 7, "#ff8fe6"); }
+      });
+      if (src === "time") {
+        g += L(X1, Y(m1), X1, Y(gm), "#e0379c", 4) + L(X2, Y(m2), X2, Y(gm), "#e0379c", 4);
+        g += C(X1, Y(m1), 9, "#f7ca45") + C(X2, Y(m2), 9, "#f7ca45");
+        g += T(X1 - 14, Y(m1) + 5, "平均 55", 14, 'font-weight="700" text-anchor="end"') + T(X2 + 14, Y(m2) + 5, "平均 65", 14, 'font-weight="700"');
       }
-    }
+      svg.innerHTML = g;
+      say.innerHTML = {
+        between: "粉紅點是每個人兩次的平均：有人整體高、有人整體低。",
+        time: "兩次的平均 55 → 65：平均而言進步了 10 分。",
+        inter: "進步：+16、−3、+15、+1、+21。粉紅線進步得比平均多，藍線比平均少。",
+      }[src];
+    };
+    btns("[data-c12-src]", "c12Src", draw); draw("between");
+  }
+  { // F 值：平均進步 vs 每人不一致
+    const svg = el("[data-c12-f]"), rd = el("[data-c12-d]"), rk = el("[data-c12-k]");
+    const base = [40, 48, 52, 58, 63, 70], z = [-1.5, -0.9, -0.3, 0.3, 0.9, 1.5];
+    const S = 6, X1 = 90, X2 = 310, Y = (v) => 195 - (v - 20) / 90 * 175;
+    const draw = () => {
+      const d = +rd.value, k = +rk.value;
+      const t1 = base, t2 = base.map((v, i) => v + d + k * z[i]);
+      const m1 = t1.reduce((a, b) => a + b) / S, m2 = t2.reduce((a, b) => a + b) / S, gm = (m1 + m2) / 2;
+      const ssT = S * ((m1 - gm) ** 2 + (m2 - gm) ** 2);
+      let ssI = 0;
+      for (let i = 0; i < S; i++) { const ms = (t1[i] + t2[i]) / 2; ssI += (t1[i] - ms - m1 + gm) ** 2 + (t2[i] - ms - m2 + gm) ** 2; }
+      const msT = ssT / 1, msI = ssI / 5, F = msT / msI;
+      let g = L(30, 195, 385, 195) + L(30, 15, 30, 195);
+      [20, 60, 100].forEach((v) => g += T(25, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X1, 220, "第 1 次", 15, 'text-anchor="middle"') + T(X2, 220, "第 2 次", 15, 'text-anchor="middle"');
+      t1.forEach((a, i) => g += L(X1, Y(a), X2, Y(t2[i]), "#7cc7ff", 2.5) + C(X1, Y(a), 4.5, "#fff") + C(X2, Y(t2[i]), 4.5, "#fff"));
+      g += L(X1, Y(m1), X2, Y(m2), "#e0379c", 6) + T(X2 + 10, Y(m2) + 5, "平均", 14, 'fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c12-dv]").textContent = d + " 分";
+      el("[data-c12-kv]").textContent = k;
+      el("[data-c12-fout]").innerHTML = `MS<sub>T</sub> = ${msT.toFixed(1)}，MS<sub>S×T</sub> = ${msI.toFixed(1)}，F(1, 5) = ${F.toFixed(2)}：${F > 6.61 ? "超過 6.61，p < .05 顯著" : "沒超過 6.61，不顯著"}`;
+    };
+    rd.oninput = draw; rk.oninput = draw; draw();
+  }
+  { // 性別分組
+    const svg = el("[data-c12-sex]"), say = el("[data-c12-sexsay]");
+    const X1 = 100, X2 = 300, Y = (v) => 200 - (v - 20) / 70 * 175;
+    const B = [35, 52], G = [65, 71];
+    const draw = (e) => {
+      let g = L(40, 200, 385, 200) + L(40, 15, 40, 200);
+      [20, 40, 60, 80].forEach((v) => g += T(34, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X1, 225, "三年級", 15, 'text-anchor="middle"') + T(X2, 225, "四年級", 15, 'text-anchor="middle"');
+      g += L(X1, Y(B[0]), X2, Y(B[1]), "#2a7fd4", e === "i" ? 6 : 4) + L(X1, Y(G[0]), X2, Y(G[1]), "#e0379c", e === "i" ? 6 : 4);
+      [[B, "#7cc7ff"], [G, "#ff8fe6"]].forEach(([p, f]) => g += C(X1, Y(p[0]), 7, f) + C(X2, Y(p[1]), 7, f));
+      g += T(X1, Y(B[0]) + 24, "男 35", 14, 'text-anchor="middle"') + T(X2 + 12, Y(B[1]) + 5, "男 52", 14);
+      g += T(X1, Y(G[0]) - 14, "女 65", 14, 'text-anchor="middle"') + T(X2 + 12, Y(G[1]) + 5, "女 71", 14);
+      if (e === "b") g += L(200, Y(68) + 8, 200, Y(43.5) - 8, "#111", 3, 'stroke-dasharray="5 4"') + T(208, Y(56), "女生兩次都比較高", 15, 'font-weight="700"');
+      if (e === "w") g += T(220, 28, "兩組第 2 次都比第 1 次高 ↗", 15, 'text-anchor="middle" font-weight="700"');
+      if (e === "i") g += T(205, Y(44) + 22, "+17", 18, 'fill="#2a7fd4" font-weight="900"') + T(195, Y(68) - 12, "+6", 18, 'fill="#e0379c" font-weight="900" text-anchor="end"');
+      svg.innerHTML = g;
+      say.textContent = { b: "受試者間（組間）主要效果：女生平均比男生高。", w: "受試者內主要效果：平均而言，四年級比三年級高。", i: "男生進步 17 分、女生只進步 6 分：線不平行，就是交互作用。整體的進步可能主要來自男生。" }[e];
+    };
+    btns("[data-c12-eff]", "c12Eff", draw); draw("b");
+  }
+  { // 止痛方案
+    const svg = el("[data-c12-pain]"), r = el("[data-c12-r]");
+    const days = [1, 3, 7], X = (d) => 70 + (d - 1) / 6 * 280, Y = (v) => 195 - v / 10 * 175;
+    const draw = () => {
+      const rate = +r.value, A = days.map((d) => 7 - 0.5 * (d - 1)), Bv = days.map((d) => 7 - rate * (d - 1));
+      let g = L(40, 195, 385, 195) + L(40, 15, 40, 195);
+      [0, 5, 10].forEach((v) => g += T(34, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      days.forEach((d) => g += T(X(d), 220, `第 ${d} 天`, 14, 'text-anchor="middle"'));
+      const pl = (p, c) => `<polyline points="${p.map((v, i) => X(days[i]) + "," + Y(v).toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-width="4"/>` + p.map((v, i) => C(X(days[i]), Y(v), 6, "#fff")).join("");
+      g += pl(A, "#2a7fd4") + pl(Bv, "#e0379c");
+      g += T(X(7) + 12, Y(A[2]) + 5, "A", 16, 'fill="#2a7fd4" font-weight="900"') + T(X(7) + 12, Y(Bv[2]) + 5, "B", 16, 'fill="#e0379c" font-weight="900"');
+      svg.innerHTML = g;
+      el("[data-c12-rv]").textContent = rate.toFixed(1) + " 分（A 降 0.5）";
+      el("[data-c12-painout]").textContent = Math.abs(rate - 0.5) < 1e-9 ? "兩條線重疊、平行：沒有交互作用。" : `第 7 天 A = ${A[2]}、B = ${+Bv[2].toFixed(1)}。降得不一樣快：有時間 × 組別交互作用（還要檢定是否顯著）。`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 誠實的座標軸
+    const svg = el("[data-c12-axis]"), r = el("[data-c12-zoom]");
+    const X1 = 110, X2 = 300, B = [6.29, 6.01], G = [5.77, 5.71];
+    const draw = () => {
+      const t = +r.value, lo = 1 + t * 4.6, hi = 8 - t * 1.6, Y = (v) => 195 - (v - lo) / (hi - lo) * 175;
+      let g = L(50, 195, 385, 195) + L(50, 15, 50, 195);
+      for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; g += T(44, Y(v) + 5, v.toFixed(1), 13, 'text-anchor="end"') + L(50, Y(v), 56, Y(v), "#111", 2); }
+      g += T(X1, 220, "測驗前", 15, 'text-anchor="middle"') + T(X2, 220, "測驗後", 15, 'text-anchor="middle"');
+      g += L(X1, Y(B[0]), X2, Y(B[1]), "#2a7fd4", 4) + L(X1, Y(G[0]), X2, Y(G[1]), "#e0379c", 4);
+      [[B, "#7cc7ff"], [G, "#ff8fe6"]].forEach(([p, f]) => g += C(X1, Y(p[0]), 6, f) + C(X2, Y(p[1]), 6, f));
+      g += T(X2 + 12, Y(B[1]) + (t > 0.5 ? 5 : -6), "男", 15, 'fill="#2a7fd4" font-weight="700"') + T(X2 + 12, Y(G[1]) + (t > 0.5 ? 5 : 16), "女", 15, 'fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c12-zoomv]").textContent = `Y 軸 ${lo.toFixed(1)}–${hi.toFixed(1)}`;
+    };
+    r.oninput = draw; draw();
+  }
 
-    // Jump a whole chapter: dir = +1 next chapter start, -1 start of this / previous chapter
-    function jumpChapter(dir) {
-      const starts = [...slides].map((s, i) => (s.dataset.ch && (i === 0 || slides[i - 1].dataset.ch !== s.dataset.ch)) ? i : -1).filter(i => i >= 0);
-      const t = dir > 0 ? starts.find(i => i > currentSlide) : [...starts].reverse().find(i => i < currentSlide);
-      if (t !== undefined) { currentSlide = t; updateSlide(); }
-    }
-    const chBtn = document.getElementById('chBtn'), chMenu = document.getElementById('chMenu');
-    function toggleMenu(open) { chMenu.hidden = !open; chBtn.setAttribute('aria-expanded', String(open)); }
-    chBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(chMenu.hidden); });
-    chMenu.addEventListener('click', (e) => { if (e.target.closest('a')) toggleMenu(false); });
-    document.addEventListener('click', (e) => { if (!chMenu.hidden && !e.target.closest('#chMenu')) toggleMenu(false); });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        nextSlide();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevSlide();
-      } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        jumpChapter(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        jumpChapter(-1);
-      } else if (e.key === 'Escape') {
-        toggleMenu(false);
-      }
-    });
-
-    // Touch / swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-    let touchStartY = 0;
-
-    document.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
-    });
-
-    document.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      if (Math.abs(e.changedTouches[0].screenY - touchStartY) > Math.abs(touchEndX - touchStartX)) return;
-      if (e.target.closest('#chMenu')) return;
-      if (touchStartX - touchEndX > 50) {
-        nextSlide();
-      } else if (touchEndX - touchStartX > 50) {
-        prevSlide();
-      }
-    });
-
-    window.addEventListener('hashchange', () => { fromHash(); updateSlide(); });
-    fromHash();
-    updateSlide();
-
-  </script>
-
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
 </body>
 </html>

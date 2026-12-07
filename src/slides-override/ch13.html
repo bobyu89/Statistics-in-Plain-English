@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH13 迴歸 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 13 章</span>
+      <h1>迴歸 <span class="en">Regression</span></h1>
+      <p class="big">知道 X，能不能猜出 Y？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 從相關到預測 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <h2>知道你讀幾小時書，能猜你考幾分嗎？</h2>
+    <p>第 8 章的相關只說「兩個有關」。迴歸更進一步：<b>用已知的 X，去預測 Y</b>。所以一定要分清楚誰猜誰。</p>
+    <div class="row" style="--n:2">
+      <div class="card"><b>自變項、預測變項</b><span class="en">independent, predictor variable</span>拿來猜的那個（讀書時數）。可以是連續的，也可以是<b>二分</b>（dichotomous）的，例如男／女。</div>
+      <div class="card"><b>依變項、結果變項、效標變項</b><span class="en">dependent, outcome, criterion variable</span>要被猜的那個（考試分數）。要是等距或比率尺度。</div>
+    </div>
+    <p class="say">依變項如果只有兩種結果（例如有／沒有跌倒），要用<b>邏輯斯迴歸</b>（logit regression），這本書不談。</p>
+  </section>
+
+  <!-- 3 迴歸方程式 -->
+  <section class="slide yellow">
+    <span class="tag">畫一條線來猜</span>
+    <div class="split">
+      <div>
+        <h2>Ŷ = bX + a</h2>
+        <div class="term"><b>斜率</b><span class="en">slope, b</span><span>X 每多 1，Ŷ 平均多多少。也叫迴歸係數。</span></div>
+        <div class="term"><b>截距</b><span class="en">intercept, a</span><span>X = 0 時的預測值，線碰到 Y 軸的地方。</span></div>
+        <p style="font-size:0.85em">Ŷ（Y hat）是<b>預測值</b>，Y 是真的考到的<b>觀察值</b>。這條線叫<b>迴歸線</b>（regression line）。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c13-eq viewBox="0 0 400 240" aria-label="讀書時數和考試分數的散佈圖與迴歸線，拉桿選讀書時數，看預測分數"></svg></div>
+        <div class="ctl"><span>讀</span><input type="range" min="0" max="10" step="0.5" value="6" data-c13-x aria-label="讀書時數"><span class="out" data-c13-xv></span></div>
+        <p class="say" style="margin-top:0.2em;color:#333">8 位同學，數字是練習用的。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 最小平方法 -->
+  <section class="slide">
+    <span class="tag">哪一條線最好？</span>
+    <div class="split">
+      <div>
+        <h2>換你畫線：讓誤差最小</h2>
+        <p>粉紅短線是每個點離線的距離。把每段距離<b>平方再加起來</b>，越小越好。</p>
+        <div class="term"><b>普通最小平方法迴歸</b><span class="en">ordinary least squares regression, OLS</span>
+          <span>挑出讓「距離平方和」最小的那條線，答案只有一條。</span></div>
+        <p class="say">為什麼要平方？點有的在線上面（正）、有的在下面（負），不平方會互相抵消。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c13-ols viewBox="0 0 400 230" aria-label="散佈圖，拉桿調整斜率和截距，看距離平方和"></svg></div>
+        <div class="ctl"><span>b</span><input type="range" min="0" max="8" step="0.1" value="2" data-c13-b aria-label="斜率"><span>a</span><input type="range" min="30" max="70" step="0.1" value="60" data-c13-a aria-label="截距"></div>
+        <div class="ctl" style="margin-top:0.3em"><button type="button" data-c13-best>看答案</button><span class="out" data-c13-sse></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 殘差 -->
+  <section class="slide pink">
+    <span class="tag">猜不準的部分</span>
+    <h2>殘差：真的分數減掉猜的分數</h2>
+    <div class="term"><b>殘差</b><span class="en">residuals, e</span><span>e = Y − Ŷ，觀察值減預測值，就是預測的<b>誤差</b>（error）。</span></div>
+    <div class="row" style="--n:2">
+      <div class="card"><b>殘差是正的 → 低估</b><span class="en">underpredicted</span>猜得太低。例：讀 4 小時，線猜 66.2 分，他考 70 分，e = +3.8。</div>
+      <div class="card"><b>殘差是負的 → 高估</b><span class="en">overpredicted</span>猜得太高。例：讀 3 小時，線猜 61.8 分，他考 58 分，e = −3.8。</div>
+    </div>
+    <p style="margin-top:0.6em">把誤差寫進去：<b>Y = bX + a + e</b>，描述的是真的觀察值。</p>
+    <p class="say" style="color:#333">用上一頁 8 位同學的練習數字；迴歸線 Ŷ ≈ 4.42X + 48.5。</p>
+  </section>
+
+  <!-- 6 斜率和相關 -->
+  <section class="slide">
+    <span class="tag">斜率從哪來</span>
+    <div class="split">
+      <div>
+        <h2>斜率 = 相關 × 單位換算</h2>
+        <p class="big" style="margin:0.2em 0">b = r × (s<sub>y</sub> ÷ s<sub>x</sub>)</p>
+        <p style="font-size:0.85em">r 是相關係數；s<sub>y</sub>、s<sub>x</sub> 是 Y 和 X 的標準差。斜率就是把 r <b>換回原本的單位</b>（分、小時）。</p>
+        <p class="big" style="margin:0.4em 0 0.2em">a = Y 平均 − b × X 平均</p>
+        <p style="font-size:0.85em">先算出 b，才能算 a。這樣迴歸線一定會通過（X 平均, Y 平均）這一點。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c13-r viewBox="0 0 400 230" aria-label="散佈圖，拉桿改變相關係數，看斜率和點散開的程度"></svg></div>
+        <div class="ctl"><span>r</span><input type="range" min="0" max="0.95" step="0.05" value="0.6" data-c13-rr aria-label="相關係數"><span class="out" data-c13-rv></span></div>
+        <p style="font-size:0.8em;margin-top:0.2em"><span class="out" data-c13-rout></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 教育年數與收入 -->
+  <section class="slide yellow">
+    <span class="tag">書裡的例子</span>
+    <div class="split">
+      <div>
+        <h2>多讀一年，月收入多多少？</h2>
+        <p>10 名成人，教育年數和月收入的相關 r = 0.83，算出：</p>
+        <p class="big">Ŷ = −3.77 + 0.61X</p>
+        <p style="font-size:0.85em">Ŷ 單位是千美元：多讀一年，預測月收入多 610 美元。</p>
+        <p class="say" style="color:#333">把拉桿拉到 0 年看看：截距只是 X = 0 時的預測值，可能不合理，不必當真。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c13-inc viewBox="0 0 400 240" aria-label="教育年數預測月收入的迴歸線，拉桿選教育年數"></svg></div>
+        <div class="ctl"><span>教育</span><input type="range" min="0" max="20" step="1" value="12" data-c13-edu aria-label="教育年數"><span class="out" data-c13-eduv></span></div>
+        <p style="font-size:0.85em;margin-top:0.2em"><span class="out" data-c13-incout></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 多元迴歸 -->
+  <section class="slide">
+    <span class="tag">真正厲害的地方</span>
+    <h2>不只一個 X：多元迴歸</h2>
+    <p>手搖飲店想猜一天賣幾杯：只看氣溫不夠，再加上「是不是假日」會猜得更準。</p>
+    <div class="term"><b>多元迴歸（複迴歸）</b><span class="en">multiple regression</span>
+      <span>Ŷ = a + b₁X₁ + b₂X₂。每個 b 都是<b>控制另一個變項之後</b>的關係。只有一個 X 的叫<b>簡單線性迴歸</b>（simple linear regression）。</span></div>
+    <div class="row" style="--n:2">
+      <div class="card"><b>多元相關係數 R</b><span class="en">multiple correlation coefficient</span>預測值和觀察值的相關。</div>
+      <div class="card"><b>R²：可解釋變異量</b><span class="en">variance explained</span>模型解釋了依變項多少比例的變異，也是效應量。</div>
+    </div>
+    <p class="say">書中：教育年數再加上工作年資，R = .946、R² = .896，F = 30.095，兩個 β（.676、.485）都顯著。</p>
+  </section>
+
+  <!-- 9 共享變異與共線性 -->
+  <section class="slide pink">
+    <span class="tag">兩個 X 太像的時候</span>
+    <div class="split">
+      <div>
+        <h2>多元共線性：功勞被搶走</h2>
+        <div class="term"><b>獨特變異量</b><span class="en">unique variance</span><span>只有這個 X 能解釋、別人解釋不到的部分。</span></div>
+        <div class="term"><b>多元共線性</b><span class="en">multicollinearity</span><span>預測變項彼此太像，重疊太多，分不出誰的功勞。</span></div>
+        <p style="font-size:0.85em">X₁、X₂ 和 Y 的相關都是 0.5。拉動拉桿，讓 X₁、X₂ 越來越像。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c13-venn viewBox="0 0 400 220" aria-label="Y、X1、X2 三個圓的示意圖，拉桿讓 X1 和 X2 越來越重疊"></svg></div>
+        <div class="ctl"><span>X₁、X₂ 相關</span><input type="range" min="0" max="0.9" step="0.05" value="0.2" data-c13-r12 aria-label="X1 和 X2 的相關"><span class="out" data-c13-r12v></span></div>
+        <p style="font-size:0.8em;margin-top:0.2em"><span class="out" data-c13-vout></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 報表三塊 -->
+  <section class="slide">
+    <span class="tag">看懂報表</span>
+    <h2>多元迴歸的報表分三塊</h2>
+    <table>
+      <tr><th>哪一塊</th><th>看什麼</th><th>回答的問題</th></tr>
+      <tr><td>解釋變異量</td><td>R、R²、調整後 R²</td><td>全部 X 合起來，解釋 Y 多少？</td></tr>
+      <tr><td>變異數分析</td><td>F、p</td><td>整個模型顯著嗎？</td></tr>
+      <tr><td>迴歸係數</td><td>B、β、t、p</td><td>控制其他 X 後，每個 X 還有關係嗎？</td></tr>
+    </table>
+    <div class="card" style="margin-top:0.8em;font-size:0.85em"><b>調整後 R²</b>（adjusted R²）：人少、X 多時，會把 R² 往下修。R² 設為 .30（練習用）：
+      <div class="ctl" style="margin-top:0.2em"><span>人數</span><input type="range" min="20" max="300" step="5" value="40" data-c13-n aria-label="人數"><span>X 個數</span><input type="range" min="1" max="5" step="1" value="2" data-c13-k aria-label="預測變項個數"><span class="out" data-c13-adj></span></div>
+    </div>
+  </section>
+
+  <!-- 11 B 和 β -->
+  <section class="slide yellow">
+    <span class="tag">比誰比較強</span>
+    <h2>比大小，要看 β 不是 B</h2>
+    <p>用身高猜體重：身高用「公分」，B 是 0.5；改用「公尺」，B 就變成 50。關係完全一樣，只是<b>單位</b>換了。</p>
+    <div class="row" style="--n:2">
+      <div class="card"><b>迴歸係數 B</b><span class="en">regression coefficient（未標準化）</span>跟著測量單位走，不同變項的 B 不能直接比。</div>
+      <div class="card"><b>標準化迴歸係數 β</b><span class="en">standardized regression coefficient</span>全部換成標準分數，才能比哪個 X 比較強。</div>
+    </div>
+    <p class="say" style="color:#333">每個係數的 t 檢定，檢驗的是「斜率是不是 0」。數字是練習用的。</p>
+  </section>
+
+  <!-- 12 自我設限研究 -->
+  <section class="slide">
+    <span class="tag">書裡的研究</span>
+    <h2>哪些高中生會「先替失敗找藉口」？</h2>
+    <p style="font-size:0.85em">464 名高中生，同時放入 4 個預測變項預測<b>自我設限</b>。整體模型顯著（F = 15.686，p &lt; .001），解釋約 12% 變異（調整後 11.3%）。</p>
+    <table style="margin-top:0.4em">
+      <tr><th>預測變項</th><th>β</th><th>白話（控制其他三個之後）</th></tr>
+      <tr><td>學業平均成績</td><td>−.21</td><td>成績越好，越少自我設限</td></tr>
+      <tr><td>自我效能</td><td>−.20</td><td>越有信心，越少自我設限</td></tr>
+      <tr><td>逃避目標</td><td>+.13</td><td>逃避目標越強，越多自我設限</td></tr>
+      <tr><td>性別（男 = 1、女 = 0）</td><td>—</td><td>不顯著</td></tr>
+    </table>
+    <p class="say">性別這種二分變項，用 0 和 1 編碼（虛擬編碼）就能放進迴歸。</p>
+  </section>
+
+  <!-- 13 臨床 -->
+  <section class="slide pink">
+    <span class="tag">臨床上的例子</span>
+    <h2>預測病人會住院幾天</h2>
+    <div class="row">
+      <div class="card"><b>年齡</b>預測變項 X₁</div>
+      <div class="card"><b>共病數</b>預測變項 X₂</div>
+      <div class="card"><b>入院時功能分數</b>預測變項 X₃</div>
+    </div>
+    <p style="margin-top:0.8em">依變項：<b>住院天數</b>。多元迴歸會告訴你：</p>
+    <p>① 三個合起來，解釋住院天數多少變異（R²）。</p>
+    <p>② 控制年齡和共病之後，功能分數還有沒有<b>獨立的預測力</b>。</p>
+  </section>
+
+  <!-- 14 一家人與因果 -->
+  <section class="slide yellow">
+    <span class="tag">最後提醒</span>
+    <h2>迴歸、相關、變異數分析是一家人</h2>
+    <div class="row">
+      <div class="card"><b>和相關</b>簡單迴歸的斜率，就是皮爾森 r 的「未標準化版本」，講的是同一種關係。</div>
+      <div class="card"><b>和變異數分析</b>一樣在拆依變項的變異：迴歸均方 ÷ 殘差均方 = F。</div>
+      <div class="card"><b>不能證明因果</b>迴歸建立在相關上：能預測，不代表 X 造成 Y。</div>
+    </div>
+    <p class="say" style="color:#333">還有：書中示範只用 10 個人，真的研究這麼少人不適合跑多元迴歸。</p>
+  </section>
+
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 殘差是正的，代表迴歸線高估還是低估？</summary><p>低估。殘差 = 觀察值 − 預測值，正的代表真的比猜的高。</p></details>
+      <details><summary>2. 多元迴歸裡「某個係數顯著」完整的意思是？</summary><p>控制其他預測變項之後，這個變項和依變項仍有顯著關係，斜率不是 0。</p></details>
+      <details><summary>3. 兩個預測變項彼此相關 0.90，都放進去會怎樣？</summary><p>重疊大多是共享變異，第二個幾乎不增加解釋力，也分不出各自的效果：多元共線性。</p></details>
+      <details><summary>4. 想比較哪個預測變項比較強，要看 B 還是 β？</summary><p>β。B 跟著測量單位走，不能直接比大小。</p></details>
+    </div>
+  </section>
+
+  <!-- 16 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">迴歸用一條線把「有關」變成「可以猜」；多個 X 一起放，能看出每個 X 扣掉別人之後的獨特貢獻，但能預測不等於有因果。</p>
+      <ul class="gloss">
+        <li>迴歸方程式 Ŷ = bX + a</li>
+        <li>斜率 slope・截距 intercept</li>
+        <li>預測值・觀察值・殘差 residual</li>
+        <li>普通最小平方法 OLS</li>
+        <li>多元迴歸 multiple regression</li>
+        <li>R²・調整後 R²</li>
+        <li>標準化迴歸係數 β</li>
+        <li>多元共線性 multicollinearity</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：卡方獨立性檢定，看兩個類別變項有沒有關聯。</p>
+      <div class="links">
+        <a href="ch12.html">← 第 12 章</a>
+        <a class="go" href="ch14.html">第 14 章 →</a>
+        <a href="../index.html#ch13">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 16</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, c = "#111", w = 3, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" ${extra}/>`;
+  const C = (x, y, r, fill) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#111" stroke-width="1.5"/>`;
+  const sgn = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  // 讀書時數（0–10 小時）→ 分數（40–100）
+  const hrs = [1, 2, 3, 4, 5, 6, 7, 8], pts = [52, 60, 58, 70, 68, 78, 75, 86];
+  const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  const mx = mean(hrs), my = mean(pts);
+  const Sxy = hrs.reduce((s, x, i) => s + (x - mx) * (pts[i] - my), 0), Sxx = hrs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  const bHat = Sxy / Sxx, aHat = my - bHat * mx;
+  const PX = (x) => 50 + x / 10 * 330, PY = (y, top = 20, bot = 195) => bot - (y - 40) / 60 * (bot - top);
+  const axes = (bot = 195) => {
+    let g = L(45, bot, 385, bot) + L(45, 12, 45, bot);
+    [40, 70, 100].forEach((v) => g += T(39, PY(v, 20, bot) + 5, v, 13, 'text-anchor="end"'));
+    [0, 2, 4, 6, 8, 10].forEach((v) => g += T(PX(v), bot + 20, v, 13, 'text-anchor="middle"'));
+    return g;
+  };
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 迴歸方程式：選 X 看 Ŷ
+    const svg = el("[data-c13-eq]"), r = el("[data-c13-x]");
+    const draw = () => {
+      const x = +r.value, yh = aHat + bHat * x;
+      let g = axes() + T(385, 232, "讀書時數（小時）", 13, 'text-anchor="end"') + T(52, 22, "分數", 13);
+      g += L(PX(0), PY(aHat), PX(10), PY(aHat + bHat * 10), "#e0379c", 4);
+      hrs.forEach((h, i) => g += C(PX(h), PY(pts[i]), 6, "#7cc7ff"));
+      g += L(PX(x), 195, PX(x), PY(yh), "#111", 2, 'stroke-dasharray="5 4"') + L(45, PY(yh), PX(x), PY(yh), "#111", 2, 'stroke-dasharray="5 4"');
+      g += C(PX(x), PY(yh), 8, "#f7ca45");
+      svg.innerHTML = g;
+      el("[data-c13-xv]").textContent = `${x} 小時 → Ŷ = ${bHat.toFixed(2)} × ${x} + ${aHat.toFixed(1)} ≈ ${yh.toFixed(1)} 分`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 最小平方法：自己調 b、a
+    const svg = el("[data-c13-ols]"), rb = el("[data-c13-b]"), ra = el("[data-c13-a]");
+    const sseOf = (b, a) => hrs.reduce((s, x, i) => s + (pts[i] - (b * x + a)) ** 2, 0);
+    const minSSE = sseOf(bHat, aHat);
+    const draw = () => {
+      const b = +rb.value, a = +ra.value, sse = sseOf(b, a);
+      let g = axes();
+      hrs.forEach((x, i) => g += L(PX(x), PY(pts[i]), PX(x), PY(b * x + a), "#e0379c", 3));
+      g += L(PX(0), PY(a), PX(10), PY(a + b * 10), "#111", 3.5);
+      hrs.forEach((x, i) => g += C(PX(x), PY(pts[i]), 6, "#7cc7ff"));
+      g += T(55, 30, `Ŷ = ${b.toFixed(1)}X + ${a.toFixed(1)}`, 15, 'font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c13-sse]").textContent = `距離平方和 ${sse.toFixed(1)}（最小 ${minSSE.toFixed(1)}）${sse - minSSE < 0.1 ? " 最小了！" : ""}`;
+    };
+    rb.oninput = draw; ra.oninput = draw;
+    el("[data-c13-best]").onclick = () => { rb.value = bHat.toFixed(1); ra.value = (my - +rb.value * mx).toFixed(1); draw(); };
+    draw();
+  }
+  { // 斜率 = r × (sy / sx)
+    const svg = el("[data-c13-r]"), rr = el("[data-c13-rr]");
+    let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const gau = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
+    const N = 30, std = (a) => { const m = mean(a), sd = Math.sqrt(a.reduce((t, v) => t + (v - m) ** 2, 0) / (a.length - 1)); return a.map((v) => (v - m) / sd); };
+    const zx = std(Array.from({ length: N }, gau));
+    let e = Array.from({ length: N }, gau);
+    const k = e.reduce((t, v, i) => t + v * zx[i], 0) / zx.reduce((t, v) => t + v * v, 0);
+    const ze = std(e.map((v, i) => v - k * zx[i]));
+    const draw = () => {
+      const r = +rr.value, b = r * 10 / 2, a = 70 - b * 5;
+      let g = axes() + T(385, 232, "讀書時數", 13, 'text-anchor="end"');
+      zx.forEach((x, i) => { const X = 5 + 2 * x, Y = 70 + 10 * (r * x + Math.sqrt(1 - r * r) * ze[i]); if (X >= 0 && X <= 10 && Y >= 40 && Y <= 100) g += C(PX(X), PY(Y), 4.5, "#7cc7ff"); });
+      g += L(PX(0), PY(a), PX(10), PY(a + b * 10), "#e0379c", 4);
+      svg.innerHTML = g;
+      el("[data-c13-rv]").textContent = r.toFixed(2);
+      el("[data-c13-rout]").textContent = `X 的 SD = 2 小時，Y 的 SD = 10 分：b = ${r.toFixed(2)} × (10 ÷ 2) = ${b.toFixed(2)}，a = 70 − ${b.toFixed(2)} × 5 = ${a.toFixed(2)}。r 越大，點越貼近線，猜得越準。數字是練習用的。`;
+    };
+    rr.oninput = draw; draw();
+  }
+  { // 教育年數 → 月收入
+    const svg = el("[data-c13-inc]"), r = el("[data-c13-edu]");
+    const EX = (x) => 55 + x / 20 * 320, EY = (y) => 200 - (y + 5) / 15 * 180;
+    const draw = () => {
+      const x = +r.value, yh = -3.77 + 0.61 * x;
+      let g = L(50, EY(0), 385, EY(0), "#111", 3) + L(50, 15, 50, 205);
+      [-5, 0, 5, 10].forEach((v) => g += T(44, EY(v) + 5, v, 13, 'text-anchor="end"'));
+      [0, 5, 10, 15, 20].forEach((v) => g += T(EX(v), 228, v, 13, 'text-anchor="middle"'));
+      g += T(385, EY(0) - 8, "教育年數", 13, 'text-anchor="end"') + T(56, 22, "月收入（千美元）", 13);
+      g += L(EX(0), EY(-3.77), EX(20), EY(-3.77 + 12.2), "#e0379c", 4);
+      g += L(EX(x), EY(0), EX(x), EY(yh), "#111", 2, 'stroke-dasharray="5 4"') + C(EX(x), EY(yh), 8, yh < 0 ? "#ff8fe6" : "#f7ca45");
+      svg.innerHTML = g;
+      el("[data-c13-eduv]").textContent = x + " 年";
+      el("[data-c13-incout]").textContent = `Ŷ = −3.77 + 0.61 × ${x} = ${sgn(yh, 2)} 千美元` + (yh < 0 ? (x === 0 ? "：收入是負的？這就是截距不必當真的原因。" : "：收入是負的？離資料太遠時，直線的預測不合理。") : `，約 ${Math.round(yh * 1000).toLocaleString()} 美元。`);
+    };
+    r.oninput = draw; draw();
+  }
+  { // 共享變異與多元共線性
+    const svg = el("[data-c13-venn]"), r = el("[data-c13-r12]"), r1 = 0.5, r2 = 0.5;
+    const draw = () => {
+      const q = +r.value, R2 = (r1 * r1 + r2 * r2 - 2 * r1 * r2 * q) / (1 - q * q), u2 = R2 - r1 * r1;
+      const x2 = 265 - 110 * q;
+      let g = `<circle cx="200" cy="80" r="62" fill="#f7ca45" fill-opacity="0.7" stroke="#111" stroke-width="3"/>`;
+      g += `<circle cx="135" cy="140" r="52" fill="#7cc7ff" fill-opacity="0.6" stroke="#111" stroke-width="3"/>`;
+      g += `<circle cx="${x2}" cy="140" r="52" fill="#ff8fe6" fill-opacity="0.6" stroke="#111" stroke-width="3"/>`;
+      g += T(200, 45, "Y", 18, 'text-anchor="middle" font-weight="900"') + T(105, 165, "X₁", 18, 'text-anchor="middle" font-weight="900"') + T(x2 + 30, 165, "X₂", 18, 'text-anchor="middle" font-weight="900"');
+      g += T(200, 214, "示意圖：圓重疊越多，代表越相關", 13, 'text-anchor="middle"');
+      svg.innerHTML = g;
+      el("[data-c13-r12v]").textContent = q.toFixed(2);
+      el("[data-c13-vout]").textContent = `只用 X₁：R² = .25。兩個一起：R² = ${R2.toFixed(3).replace("0.", ".")}。X₂ 的獨特貢獻只多了 ${u2.toFixed(3).replace("0.", ".")}。數字是練習用的。`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 調整後 R²
+    const rn = el("[data-c13-n]"), rk = el("[data-c13-k]"), R2 = 0.3;
+    const draw = () => {
+      const n = +rn.value, k = +rk.value, adj = 1 - (1 - R2) * (n - 1) / (n - k - 1);
+      el("[data-c13-adj]").textContent = `${n} 人、${k} 個 X → 調整後 R² = ${sgn(adj, 3).replace("0.", ".")}`;
+    };
+    rn.oninput = draw; rk.oninput = draw; draw();
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

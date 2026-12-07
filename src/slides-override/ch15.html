@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH15 因素分析與信度分析 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 15 章</span>
+      <h1>因素分析與信度分析 <span class="en">Factor Analysis and Reliability Analysis</span></h1>
+      <p class="big">問卷問了好幾題，真的都在問同一件事嗎？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 構念 -->
+  <section class="slide">
+    <span class="tag">看不到的東西怎麼量</span>
+    <div class="split">
+      <div>
+        <h2>「多喜歡上學」沒有尺可以量</h2>
+        <div class="term"><b>構念／潛在變項</b><span class="en">construct / latent variable</span><span>看不到、不能直接量的概念，例如價值、工作滿意度。</span></div>
+        <div class="term"><b>觀察變項・題項</b><span class="en">observed variable / item</span><span>可以直接量的東西：問卷上的每一題。</span></div>
+      </div>
+      <div class="chart"><svg data-c15-model viewBox="0 0 400 230" aria-label="一個看不到的構念「喜歡上學」，影響三個可以回答的題目"></svg></div>
+    </div>
+  </section>
+
+  <!-- 3 為什麼要多題 -->
+  <section class="slide yellow">
+    <span class="tag">為什麼不只問一題</span>
+    <h2>只問一題，每個人想的可能不一樣</h2>
+    <div class="row">
+      <div class="card"><b>一題會被各自解讀</b>「你喜歡上學嗎？」有人想到同學，有人想到考試。</div>
+      <div class="card"><b>多題涵蓋不同面向</b>問好幾題，才能把一個概念的不同角度都問到。</div>
+      <div class="card"><b>真的在問同一件事？</b>那這幾題的答案應該<b>高度相關</b>（strongly correlated），而且比和別的概念的題目更相關。</div>
+    </div>
+  </section>
+
+  <!-- 4 相關矩陣 -->
+  <section class="slide">
+    <span class="tag">動手看看</span>
+    <div class="split">
+      <div>
+        <h2>同一組的題目，相關比較高</h2>
+        <p><b>睡1–睡3</b>：問睡眠品質的三題。<br><b>讀1–讀3</b>：問讀書動機的三題。</p>
+        <p>格子越粉紅，兩題的相關越高。同組相關明顯比不同組高，就看得出「兩堆」。</p>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c15-heat viewBox="0 0 400 240" aria-label="六個題目的相關係數表，顏色越粉紅相關越高"></svg></div>
+        <div class="ctl"><span>同組相關</span><input type="range" min="0" max="0.9" step="0.05" value="0.6" data-c15-rin aria-label="同組題目的相關"><span class="out" data-c15-rinv></span></div>
+        <div class="ctl" style="margin-top:0.2em"><span>不同組相關</span><input type="range" min="0" max="0.9" step="0.05" value="0.1" data-c15-rout aria-label="不同組題目的相關"><span class="out" data-c15-routv></span></div>
+        <p class="big" data-c15-heatmsg></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 因素分析、EFA -->
+  <section class="slide pink">
+    <span class="tag">把題目分堆</span>
+    <h2>像整理抽屜：常一起出現的放一格</h2>
+    <div class="split">
+      <div>
+        <div class="term"><b>因素分析</b><span class="en">factor analysis</span><span>依題目之間相關的強弱，把很多題歸成較少的「因素」（factors）。</span></div>
+        <div class="term"><b>探索性因素分析</b><span class="en">exploratory factor analysis, EFA</span><span>不先預設怎麼分，讓資料的相關自己決定。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c15-group viewBox="0 0 400 230" aria-label="六個題目被分成兩個因素"></svg></div>
+      </div>
+    </div>
+    <div class="term"><b>萃取</b><span class="en">extraction</span><span>先找相關最強的一群當第一個因素（解釋最多變異），再找次強的，直到新因素沒多解釋什麼。</span></div>
+  </section>
+
+  <!-- 6 因素負荷量 -->
+  <section class="slide">
+    <span class="tag">每一題和因素有多親</span>
+    <div class="split">
+      <div>
+        <h2>因素負荷量：很像相關係數</h2>
+        <div class="term"><b>因素負荷量</b><span class="en">factor loading</span><span>某一題和某個因素的關聯強度，多在 −1 到 1。越強，這題越能代表這個因素。</span></div>
+        <p>負荷量 <b>低於 0.30</b>：不算這個因素的好指標。</p>
+        <p><b>負的</b>：反向題（例如「我常常睡不好」）。</p>
+        <div class="term"><b>交叉負荷</b><span class="en">cross-loaded</span><span>同一題在兩個因素都有明顯負荷，分不清屬於哪邊。</span></div>
+      </div>
+      <div class="chart"><svg data-c15-load viewBox="0 0 400 240" aria-label="五個題目在「睡眠」因素上的負荷量，虛線是 ±0.30"></svg></div>
+    </div>
+  </section>
+
+  <!-- 7 特徵值 -->
+  <section class="slide yellow">
+    <span class="tag">要留幾個因素</span>
+    <div class="split">
+      <div>
+        <h2>特徵值大於 1，才考慮留下</h2>
+        <div class="term"><b>特徵值</b><span class="en">eigenvalue</span><span>一個因素有多強、解釋多少變異。9 題的總變異是 9，特徵值 ÷ 9 就是解釋的比例。</span></div>
+        <p>保留的經驗法則：<b>特徵值 &gt; 1</b>、解釋變異 <b>≥ 約 10%</b>、而且<b>放在一起說得通</b>。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c15-eig viewBox="0 0 400 230" aria-label="九個因素的特徵值長條圖，虛線是 1"></svg></div>
+        <div class="ctl"><span>保留前</span><input type="range" min="1" max="9" step="1" value="3" data-c15-k aria-label="保留幾個因素"><span class="out" data-c15-kv></span></div>
+        <p data-c15-eigmsg></p>
+        <p class="say" style="margin-top:0">特徵值是練習用的。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 轉軸 -->
+  <section class="slide">
+    <span class="tag">轉一轉，分得更清楚</span>
+    <h2>把座標軸轉一下，每題只靠近一個因素</h2>
+    <div class="split">
+      <div>
+        <div class="chart"><svg data-c15-rot viewBox="0 0 400 240" aria-label="題目的負荷量畫在兩個因素的座標上，拉桿把座標軸轉動"></svg></div>
+        <div class="ctl"><span>轉軸</span><input type="range" min="0" max="60" step="1" value="0" data-c15-ang aria-label="轉動角度"><span class="out" data-c15-angv></span></div>
+        <p class="say" style="margin-top:0.2em" data-c15-rotmsg></p>
+      </div>
+      <div>
+        <div class="term"><b>因素轉軸</b><span class="en">factor rotation</span><span>把座標軸轉一下，讓每一題盡量只靠近一個因素。</span></div>
+        <div class="term"><b>直交轉軸</b><span class="en">orthogonal rotation</span><span>兩軸保持垂直，假設因素彼此無關。最常用：最大變異法（varimax）。</span></div>
+        <div class="term"><b>斜交轉軸</b><span class="en">oblique rotation</span><span>因素可能彼此有關時用，例如直接斜交轉軸（direct oblimin）。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 書中例子 -->
+  <section class="slide pink">
+    <span class="tag">書中的例子</span>
+    <h2>857 名高中生、9 題動機問卷</h2>
+    <p>題目分三組，各三題：<b>精熟目標</b>、<b>表現目標</b>、<b>家庭背景</b>。</p>
+    <div class="row">
+      <div class="card"><b>先看相關</b>精熟題彼此相關都 &gt; 0.40，表現題也是；家庭題彼此相關都 &lt; 0.30。</div>
+      <div class="card"><b>第一次 EFA</b>主成分分析（PCA）萃取＋直交轉軸，得到 4 個特徵值 &gt; 1 的因素，合計解釋約 69%。表現約 22%、精熟約 21%，很乾淨；家庭三題卻拆成兩個互相重疊的因素。</div>
+      <div class="card"><b>限定三個因素</b>家庭題合成一個因素，表現和精熟的負荷量都在 0.72 以上；但「父母幫忙輔導作業」只有 0.353，是具體行為，不是信念。</div>
+    </div>
+  </section>
+
+  <!-- 10 CFA -->
+  <section class="slide">
+    <span class="tag">另一種因素分析</span>
+    <h2>先猜好再驗證：驗證性因素分析</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>探索性</b><span class="en">EFA</span>不預設。讓題目之間的相關決定怎麼分堆。像把一抽屜襪子倒出來，看自然分成幾堆。</div>
+      <div class="card"><b>驗證性</b><span class="en">confirmatory factor analysis, CFA</span>研究者<b>先依理論指定</b>哪幾題屬於哪個因素，再看資料合不合。像先貼好標籤，再檢查放得對不對。</div>
+    </div>
+    <div class="term"><b>適配度統計量</b><span class="en">fit statistics</span><span>CFA 用來判斷「模型和資料合不合」的數字。CFA 是<b>結構方程模式</b>（structural equation modeling）的一部分。</span></div>
+  </section>
+
+  <!-- 11 Cronbach's α -->
+  <section class="slide yellow">
+    <span class="tag">分好堆之後</span>
+    <div class="split">
+      <div>
+        <h2>同一堆的題目，答得一致嗎？</h2>
+        <div class="term"><b>信度分析</b><span class="en">reliability analysis</span><span>檢查同一個量表（scale）的題目，能不能可靠地代表同一個構念。</span></div>
+        <div class="term"><b>Cronbach's α 係數</b><span class="en">Cronbach's alpha</span><span>內部一致性的指標，最大 1.0。經驗法則：<b>大於 0.70</b> 可以接受。</span></div>
+        <p class="say">α 受兩件事影響：<b>題數</b>和<b>題目之間的相關</b>。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c15-alpha viewBox="0 0 400 230" aria-label="題數和 α 的關係曲線，虛線是 0.70"></svg></div>
+        <div class="ctl"><span>題數</span><input type="range" min="2" max="12" step="1" value="3" data-c15-ak aria-label="題數"><span class="out" data-c15-akv></span></div>
+        <div class="ctl" style="margin-top:0.2em"><span>平均相關</span><input type="range" min="0.05" max="0.8" step="0.05" value="0.5" data-c15-ar aria-label="題目之間的平均相關"><span class="out" data-c15-arv></span></div>
+        <p>α = <span class="out" data-c15-av></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 刪題 -->
+  <section class="slide">
+    <span class="tag">哪一題不合群</span>
+    <h2>刪掉一題，α 會變高還是變低？</h2>
+    <div class="row" style="--n:2">
+      <div class="card">
+        <b>點題目，放進或拿出量表</b>
+        <p style="font-size:0.85em">題 1–3 彼此相關 0.5；題 4 和其他題只有 0.1（練習用）。</p>
+        <div class="ctl" style="margin-top:0.2em"><button type="button" class="on" data-c15-item="0">題 1</button><button type="button" class="on" data-c15-item="1">題 2</button><button type="button" class="on" data-c15-item="2">題 3</button><button type="button" class="on" data-c15-item="3">題 4</button></div>
+        <p>平均相關 <span class="out" data-c15-dr></span>　α = <span class="out" data-c15-da></span></p>
+        <p class="say" style="margin-top:0" data-c15-dmsg></p>
+      </div>
+      <div class="card">
+        <b>書中的結果</b>
+        <p>表現題 α = <b>0.73</b>：可接受</p>
+        <p>精熟題 α = <b>0.70</b>：可接受</p>
+        <p>家庭題 α = <b>0.265</b>：太低，刪掉任何一題也不超過 0.36</p>
+        <p class="say" style="margin-top:0">統計軟體會列出「刪除這題後的 α」，幫你找不合群的題。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 注意 -->
+  <section class="slide pink">
+    <span class="tag">容易搞錯的地方</span>
+    <h2>通過因素分析，不代表量表可靠</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>特徵值 &gt; 1 ≠ 可信</b>家庭題在因素分析裡合成一個因素，卻沒通過信度分析（α = 0.27）。兩關都要過。</div>
+      <div class="card"><b>α 會隨題數變高</b>題數少時，一題不合就會把 α 拉很低；題數多時，α 本來就容易高。</div>
+      <div class="card"><b>α 不是再測信度</b><span class="en">test-retest reliability</span>α 看「同一次作答，題目之間一致嗎」；再測信度看「隔一段時間再測，結果一樣嗎」。</div>
+      <div class="card"><b>直交轉軸的前提</b>假設因素彼此無關。但很多概念本來就有關，這時要考慮斜交轉軸。</div>
+    </div>
+  </section>
+
+  <!-- 14 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">回到臨床</span>
+    <h2>自己編一份「護理人員職場疲勞量表」</h2>
+    <div class="row">
+      <div class="card"><b>1. 因素分析</b>看題目是不是照預期分成「情緒耗竭」「工作負荷」等面向。</div>
+      <div class="card"><b>2. 每個面向算 α</b>某個面向 α 低於 0.70，就要回頭檢討那幾題。</div>
+      <div class="card"><b>3. 人數要夠</b>經驗法則：30 + 10 ×（題數 − 1）。10 題至少 30 + 90 = <b>120 人</b>。</div>
+    </div>
+    <p class="say">報告順序：萃取和轉軸方法 → 留幾個因素、特徵值 → 每個因素有哪些題、解釋多少變異 → 每個量表的 α。</p>
+  </section>
+
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 探索性和驗證性因素分析，出發點有什麼不同？</summary><p>探索性不預設，讓相關決定怎麼分；驗證性先依理論指定，再用適配度統計量檢查合不合。</p></details>
+      <details><summary>2. 家庭三題已經合成一個因素，為什麼作者說它們不算一個量表？</summary><p>α 只有 0.27，刪掉任何一題也最多 0.36，三題彼此相關都弱，內部一致性不夠。</p></details>
+      <details><summary>3. 平均相關都是 0.5，為什麼 8 題的 α 比 3 題高？</summary><p>α 由題數和題間相關一起決定：8 題約 0.89、3 題約 0.75。題多時一題不合也比較不會拉低整體。</p></details>
+      <details><summary>4. 20 題的問卷要做因素分析，大約需要多少人？</summary><p>30 + 10 × (20 − 1) = 220 人。</p></details>
+    </div>
+  </section>
+
+  <!-- 16 帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">因素分析把相關高的題目分成一堆，信度分析再檢查這一堆答得一不一致；兩關都過，才是可靠的量表。</p>
+      <ul class="gloss">
+        <li>構念・潛在變項 latent variable</li>
+        <li>觀察變項・題項 item</li>
+        <li>因素分析 EFA・CFA</li>
+        <li>因素負荷量 factor loading</li>
+        <li>特徵值 eigenvalue &gt; 1</li>
+        <li>轉軸：直交・斜交</li>
+        <li>信度分析 reliability analysis</li>
+        <li>Cronbach's α &gt; 0.70</li>
+      </ul>
+      <p class="say" style="color:#333">這是全書最後一章。這本書是起點：真的要用這些方法時，再去讀專書。</p>
+      <div class="links">
+        <a href="ch14.html">← 第 14 章</a>
+        <a class="go" href="../slides.html">回全書簡報</a>
+        <a href="../index.html#ch15">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 16</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 15, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const f2 = (v) => v.toFixed(2);
+  const alpha = (k, r) => k * r / (1 + (k - 1) * r);
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 構念 → 題目
+    const box = (x, y, s) => `<rect x="${x - 58}" y="${y}" width="116" height="44" fill="#fff" stroke="#111" stroke-width="2.5"/>` + T(x, y + 28, s, 14, 'text-anchor="middle"');
+    let g = `<ellipse cx="200" cy="50" rx="95" ry="36" fill="#ff8fe6" stroke="#111" stroke-width="3"/>` + T(200, 47, "喜歡上學", 17, 'text-anchor="middle" font-weight="900"') + T(200, 68, "看不到", 13, 'text-anchor="middle"');
+    [70, 200, 330].forEach((x) => {
+      const L = Math.hypot(x - 200, 60), ux = (x - 200) / L, uy = 60 / L, bx = x - ux * 12, by = 148 - uy * 12;
+      g += `<line x1="200" y1="86" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#111" stroke-width="2.5"/>`;
+      g += `<path d="M${x} 148L${(bx - uy * 6).toFixed(1)} ${(by + ux * 6).toFixed(1)}L${(bx + uy * 6).toFixed(1)} ${(by - ux * 6).toFixed(1)}Z" fill="#111"/>`;
+    });
+    g += box(70, 150, "期待上學") + box(200, 150, "下課不想走") + box(330, 150, "常聊學校");
+    g += T(200, 220, "題目：可以回答、可以量", 14, 'text-anchor="middle"');
+    el("[data-c15-model]").innerHTML = g;
+  }
+  { // 相關矩陣
+    const svg = el("[data-c15-heat]"), ri = el("[data-c15-rin]"), ro = el("[data-c15-rout]");
+    const names = ["睡1", "睡2", "睡3", "讀1", "讀2", "讀3"];
+    const draw = () => {
+      const a = +ri.value, b = +ro.value, s = 32, x0 = 100, y0 = 30;
+      let g = "";
+      names.forEach((n, i) => { g += T(x0 - 8, y0 + i * s + 21, n, 13, 'text-anchor="end"') + T(x0 + i * s + s / 2, y0 - 8, n, 13, 'text-anchor="middle"'); });
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+        const v = i === j ? 1 : (i < 3) === (j < 3) ? a : b;
+        const c = Math.round(255 - v * (255 - 224)), gg = Math.round(255 - v * (255 - 55)), bb = Math.round(255 - v * (255 - 156));
+        g += `<rect x="${x0 + j * s}" y="${y0 + i * s}" width="${s}" height="${s}" fill="rgb(${c},${gg},${bb})" stroke="#111" stroke-width="1.5"/>`;
+        g += T(x0 + j * s + s / 2, y0 + i * s + 21, i === j ? "1" : v.toFixed(1), 13, `text-anchor="middle" fill="${v > 0.65 ? "#fff" : "#111"}"`);
+      }
+      g += `<rect x="${x0}" y="${y0}" width="${3 * s}" height="${3 * s}" fill="none" stroke="#111" stroke-width="4"/><rect x="${x0 + 3 * s}" y="${y0 + 3 * s}" width="${3 * s}" height="${3 * s}" fill="none" stroke="#111" stroke-width="4"/>`;
+      svg.innerHTML = g;
+      el("[data-c15-rinv]").textContent = f2(a); el("[data-c15-routv]").textContent = f2(b);
+      el("[data-c15-heatmsg]").textContent = a - b >= 0.299 ? "看得出兩堆 → 兩個因素" : a - b > 0 ? "有點分得出來，但不明顯" : "分不出來 → 看不出兩堆";
+    };
+    ri.oninput = draw; ro.oninput = draw; draw();
+  }
+  { // 分堆示意
+    let g = "";
+    [[110, "因素一：睡眠", "#7cc7ff", ["睡1", "睡2", "睡3"]], [290, "因素二：讀書", "#f7ca45", ["讀1", "讀2", "讀3"]]].forEach(([cx, lab, col, items]) => {
+      g += `<ellipse cx="${cx}" cy="130" rx="85" ry="88" fill="${col}" fill-opacity="0.45" stroke="#111" stroke-width="3"/>`;
+      g += T(cx, 30, lab, 15, 'text-anchor="middle" font-weight="900"');
+      items.forEach((s, k) => g += `<rect x="${cx - 35}" y="${66 + k * 46}" width="70" height="34" fill="#fff" stroke="#111" stroke-width="2"/>` + T(cx, 89 + k * 46, s, 14, 'text-anchor="middle"'));
+    });
+    el("[data-c15-group]").innerHTML = g;
+  }
+  { // 負荷量長條
+    const items = [["睡得飽", 0.82], ["早上有精神", 0.76], ["很少打瞌睡", 0.45], ["喜歡數學", 0.12], ["常常睡不好", -0.68]];
+    const X = (v) => 240 + v * 130;
+    let g = `<line x1="${X(0)}" y1="15" x2="${X(0)}" y2="205" stroke="#111" stroke-width="2.5"/>`;
+    [-0.3, 0.3].forEach((v) => g += `<line x1="${X(v)}" y1="15" x2="${X(v)}" y2="205" stroke="#e0379c" stroke-width="2" stroke-dasharray="6 5"/>`);
+    items.forEach(([n, v], k) => {
+      const y = 22 + k * 37, weak = Math.abs(v) < 0.3;
+      g += T(100, y + 21, n, 13, 'text-anchor="end"');
+      g += `<rect x="${Math.min(X(0), X(v))}" y="${y}" width="${Math.abs(X(v) - X(0))}" height="28" fill="${weak ? "#d9d9d9" : v < 0 ? "#7cc7ff" : "#ff8fe6"}" stroke="#111" stroke-width="2"/>`;
+      g += T(v < 0 ? X(v) - 6 : Math.max(X(v), X(0.3)) + 6, y + 20, v.toFixed(2), 13, `font-weight="700" ${v < 0 ? 'text-anchor="end"' : ""}`);
+    });
+    [-1, -0.3, 0, 0.3, 1].forEach((v) => g += T(X(v), 228, v, 13, 'text-anchor="middle"'));
+    el("[data-c15-load]").innerHTML = g;
+  }
+  { // 特徵值
+    const svg = el("[data-c15-eig]"), r = el("[data-c15-k]");
+    const ev = [2.6, 1.9, 1.1, 0.95, 0.7, 0.6, 0.5, 0.4, 0.25], base = 190, Y = (v) => base - v / 3 * 160;
+    const draw = () => {
+      const k = +r.value;
+      let g = `<line x1="30" y1="${base}" x2="385" y2="${base}" stroke="#111" stroke-width="3"/>`;
+      ev.forEach((v, i) => {
+        const x = 40 + i * 38;
+        g += `<rect x="${x}" y="${Y(v).toFixed(1)}" width="30" height="${(base - Y(v)).toFixed(1)}" fill="${i < k ? "#ff8fe6" : "#d9d9d9"}" stroke="#111" stroke-width="2"/>`;
+        g += T(x + 15, Y(v) - 6, v, 13, 'text-anchor="middle"') + T(x + 15, base + 18, i + 1, 13, 'text-anchor="middle"');
+      });
+      g += `<line x1="30" y1="${Y(1)}" x2="385" y2="${Y(1)}" stroke="#2a7fd4" stroke-width="2.5" stroke-dasharray="7 5"/>` + T(380, Y(1) - 6, "特徵值 = 1", 13, 'text-anchor="end" fill="#2a7fd4" font-weight="700"');
+      g += T(30, base + 36, "第幾個因素", 13);
+      svg.innerHTML = g;
+      const cum = ev.slice(0, k).reduce((a, v) => a + v, 0) / 9 * 100, last = ev[k - 1], lp = last / 9 * 100;
+      el("[data-c15-kv]").textContent = k + " 個";
+      el("[data-c15-eigmsg]").innerHTML = `合計解釋 <span class="out">${cum.toFixed(1)}%</span>。第 ${k} 個：特徵值 ${last}、解釋 ${lp.toFixed(1)}% → <b>${last > 1 && lp >= 10 ? "可以留" : "太弱，不留"}</b>`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 轉軸
+    const svg = el("[data-c15-rot]"), r = el("[data-c15-ang]");
+    const deg = Math.PI / 180, cx = 200, cy = 120, S = 92;
+    const pts = [[0.82, 50, 0], [0.62, 43, 0], [0.72, 58, 0], [0.8, -40, 1], [0.6, -47, 1], [0.7, -32, 1]].map(([rad, a, grp]) => [rad * Math.cos(a * deg), rad * Math.sin(a * deg), grp]);
+    const P = (x, y) => [cx + x * S, cy - y * S];
+    const draw = () => {
+      const s = +r.value, th = -s * deg, c = Math.cos(th), sn = Math.sin(th);
+      let g = `<line x1="${cx - S}" y1="${cy}" x2="${cx + S}" y2="${cy}" stroke="#bbb" stroke-width="1.5"/><line x1="${cx}" y1="${cy - S}" x2="${cx}" y2="${cy + S}" stroke="#bbb" stroke-width="1.5"/>`;
+      const ax = (dx, dy, lab) => { const [x1, y1] = P(-dx * 1.05, -dy * 1.05), [x2, y2] = P(dx * 1.05, dy * 1.05); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="3"/>` + T(x2 + (dx >= 0 ? 6 : -6), y2 + (dy > 0 ? -4 : 16), lab, 14, `font-weight="900" ${dx < 0 ? 'text-anchor="end"' : ""}`); };
+      g += ax(c, sn, "因素一") + ax(-sn, c, "因素二");
+      pts.forEach(([x, y, grp]) => { const [px, py] = P(x, y); g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="${grp ? "#f7ca45" : "#7cc7ff"}" stroke="#111" stroke-width="2"/>`; });
+      g += `<circle cx="20" cy="218" r="7" fill="#7cc7ff" stroke="#111" stroke-width="2"/>` + T(32, 223, "睡眠題", 13) + `<circle cx="100" cy="218" r="7" fill="#f7ca45" stroke="#111" stroke-width="2"/>` + T(112, 223, "讀書題", 13);
+      svg.innerHTML = g;
+      const avg = (grp) => { const q = pts.filter((p) => p[2] === grp); return [q.reduce((a, [x, y]) => a + x * c + y * sn, 0) / 3, q.reduce((a, [x, y]) => a - x * sn + y * c, 0) / 3]; };
+      const A = avg(0), B = avg(1);
+      el("[data-c15-angv]").textContent = s + "°";
+      el("[data-c15-rotmsg]").textContent = `平均負荷量：睡眠題 因素一 ${f2(A[0])}／因素二 ${f2(A[1])}；讀書題 因素一 ${f2(B[0])}／因素二 ${f2(B[1])}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // α 計算機
+    const svg = el("[data-c15-alpha]"), rk = el("[data-c15-ak]"), rr = el("[data-c15-ar]"), base = 190;
+    const X = (k) => 50 + (k - 2) / 10 * 320, Y = (a) => base - a * 170;
+    const draw = () => {
+      const k = +rk.value, r = +rr.value, a = alpha(k, r);
+      let g = `<line x1="45" y1="${base}" x2="380" y2="${base}" stroke="#111" stroke-width="3"/><line x1="45" y1="${Y(1)}" x2="45" y2="${base}" stroke="#111" stroke-width="3"/>`;
+      g += `<line x1="45" y1="${Y(0.7)}" x2="380" y2="${Y(0.7)}" stroke="#2a7fd4" stroke-width="2.5" stroke-dasharray="7 5"/>` + T(375, Y(0.7) + 18, "0.70", 13, 'text-anchor="end" fill="#2a7fd4" font-weight="700"');
+      let d = ""; for (let kk = 2; kk <= 12; kk += 0.25) d += (d ? "L" : "M") + X(kk).toFixed(1) + " " + Y(alpha(kk, r)).toFixed(1);
+      g += `<path d="${d}" fill="none" stroke="#e0379c" stroke-width="3.5"/>`;
+      g += `<circle cx="${X(k)}" cy="${Y(a).toFixed(1)}" r="8" fill="#f7ca45" stroke="#111" stroke-width="2.5"/>`;
+      [2, 4, 6, 8, 10, 12].forEach((v) => g += T(X(v), base + 18, v, 13, 'text-anchor="middle"'));
+      [0, 0.5, 1].forEach((v) => g += T(38, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(380, base + 36, "題數", 13, 'text-anchor="end"') + T(52, Y(1) + 2, "α", 15, 'font-weight="900"');
+      svg.innerHTML = g;
+      el("[data-c15-akv]").textContent = k + " 題"; el("[data-c15-arv]").textContent = f2(r);
+      el("[data-c15-av]").textContent = `${f2(a)}（${a > 0.7 ? "可以接受" : "偏低"}）`;
+    };
+    rk.oninput = draw; rr.oninput = draw; draw();
+  }
+  { // 刪題
+    const on = [true, true, true, true], btns = [...document.querySelectorAll("[data-c15-item]")];
+    const rr = (i, j) => (i === 3 || j === 3 ? 0.1 : 0.5);
+    const draw = () => {
+      const idx = [0, 1, 2, 3].filter((i) => on[i]), k = idx.length;
+      btns.forEach((b, i) => b.classList.toggle("on", on[i]));
+      if (k < 2) { el("[data-c15-dr]").textContent = "—"; el("[data-c15-da]").textContent = "—"; el("[data-c15-dmsg]").textContent = "至少要 2 題才能算 α。"; return; }
+      let s = 0, n = 0;
+      for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) { s += rr(idx[a], idx[b]); n++; }
+      const r = s / n, a = alpha(k, r);
+      el("[data-c15-dr]").textContent = f2(r);
+      el("[data-c15-da]").textContent = f2(a);
+      el("[data-c15-dmsg]").textContent = `${k} 題：${a > 0.7 ? "大於 0.70，可以接受" : "低於 0.70，要檢討題目"}（標準化 α 公式）`;
+    };
+    btns.forEach((b, i) => b.onclick = () => { on[i] = !on[i]; draw(); });
+    draw();
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

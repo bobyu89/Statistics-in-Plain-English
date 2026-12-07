@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH01 引介社會科學研究的原則與術語 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 1 章</span>
+      <h1>引介社會科學研究的原則與術語 <span class="en">Introduction to Social Science Research Principles and Terminology</span></h1>
+      <p class="big">算統計之前，要先聽得懂研究在說什麼？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 母體與樣本 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <h2>手搖飲店想知道：全校最愛哪一種口味？</h2>
+    <p>全校 1,000 人一個一個問太累，店長只問了 50 個人。</p>
+    <div class="row" style="--n:2">
+      <div class="term"><b>母體</b><span class="en">population</span>
+        <span>你真正關心的「那一整群」：全校 1,000 人。人數寫成 <b>N</b>。</span></div>
+      <div class="term"><b>樣本</b><span class="en">sample</span>
+        <span>真的被你問到、量到的那一小群：50 人。人數寫成 <b>n</b>。</span></div>
+    </div>
+    <p class="say">母體不一定很大，也不一定是人：班上 5 位同學、獸醫院看診的狗、某一年組裝的汽車，都可以是母體。</p>
+  </section>
+
+  <!-- 3 母數與統計量（互動） -->
+  <section class="slide">
+    <span class="tag">從母體算的、從樣本算的</span>
+    <div class="split">
+      <div>
+        <h2>全校 vs. 抽到的這幾個人</h2>
+        <div class="term"><b>母數</b><span class="en">parameter</span>
+          <span>用<b>母體</b>算出來的數字。假設全校只有 100 人，其中 40% 愛喝珍奶。</span></div>
+        <div class="term"><b>統計量</b><span class="en">statistic</span>
+          <span>用<b>樣本</b>算出來的數字，拿來猜母數。每抽一次都可能不一樣。</span></div>
+        <p class="say">按「抽一次」，看統計量怎麼跳。數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c01-pop viewBox="0 0 400 230" aria-label="100 個圓點代表全校學生，粉紅色的愛喝珍奶，按按鈕抽出樣本"></svg></div>
+        <div class="ctl"><span>n =</span><input type="range" min="5" max="50" step="5" value="10" data-c01-n aria-label="樣本人數"><span class="out" data-c01-nv>10</span><button type="button" data-c01-draw>抽一次</button></div>
+        <p style="font-size:0.85em">統計量：<span class="out" data-c01-stat>—</span>　母數：<span class="out">40%</span></p>
+        <p class="soft" style="font-size:0.75em">最近幾次：<span data-c01-hist>—</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 概化、描述 vs 推論 -->
+  <section class="slide yellow">
+    <span class="tag">樣本能代表誰？</span>
+    <h2>只問了一家機構的 15 歲個案，能說「青少年」嗎？</h2>
+    <div class="row">
+      <div class="card"><b>概化（類推）</b><span class="en">generalize / generalizability</span>把樣本的結果推到母體。能推多遠，看樣本像不像母體。</div>
+      <div class="card"><b>描述統計</b><span class="en">descriptive statistics</span>只說手上這批資料：「我們班這次考試平均 75 分」。</div>
+      <div class="card"><b>推論統計</b><span class="en">inferential statistics</span>用樣本對母體下結論：「所以全校大概也差不多」。</div>
+    </div>
+    <p class="say" style="color:#333">書中例子：只收一家心理衛生機構的 15 歲個案，實際代表的是「這家機構的 15 歲個案」，而且來求診的人本來就比較可能憂鬱。<b>第一步永遠是：把母體講清楚。</b></p>
+  </section>
+
+  <!-- 5 三種抽樣 -->
+  <section class="slide">
+    <span class="tag">怎麼挑樣本</span>
+    <h2>三種抽樣方法</h2>
+    <div class="row">
+      <div class="card"><b>隨機抽樣</b><span class="en">random sampling</span>母體裡<b>每個人被抽到的機會一樣</b>。不是「隨便抽」！樣本和母體的差別只來自運氣。</div>
+      <div class="card"><b>代表性抽樣</b><span class="en">representative sampling</span>故意讓樣本的組成和母體一樣。例：母體 55% 男性、15% 退休，樣本也照這個比例。比較費工。</div>
+      <div class="card"><b>便利抽樣</b><span class="en">convenience sampling</span>誰近、誰找得到、誰願意，就問誰。例：附近國中的家長，當天到校的那些人。</div>
+    </div>
+    <p class="say">便利樣本不一定不好：只要它和母體的差別不會影響你要的答案，就可以接受。</p>
+  </section>
+
+  <!-- 6 隨機 vs 便利（互動） -->
+  <section class="slide pink">
+    <span class="tag">動手比比看</span>
+    <div class="split">
+      <div>
+        <h2>站在福利社門口問，準嗎？</h2>
+        <p>全校 100 人，<b>30%</b> 每天喝手搖飲（母數）。常喝的人大多坐在福利社旁邊。</p>
+        <p>多按幾次兩個按鈕：</p>
+        <p><b>隨機抽</b>：忽高忽低，但繞著 30% 跳。</p>
+        <p><b>福利社門口</b>：每次都偏高，這叫<b>有偏誤</b>（biased）。</p>
+        <p class="say" style="color:#333">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c01-samp viewBox="0 0 400 240" aria-label="100 個圓點代表全校學生，左邊三排靠近福利社，深色的是每天喝手搖飲的人"></svg></div>
+        <div class="ctl"><button type="button" data-c01-rand>隨機抽 10 人</button><button type="button" data-c01-conv>福利社門口問 10 人</button></div>
+        <p style="font-size:0.8em">隨機：<span class="out" data-c01-rh>—</span><br>門口：<span class="out" data-c01-ch>—</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 變項 -->
+  <section class="slide">
+    <span class="tag">會變的東西</span>
+    <h2>身高會變、口味會變：這些都是變項</h2>
+    <div class="row" style="--n:2">
+      <div class="term"><b>變項（變數）</b><span class="en">variable</span>
+        <span>有兩個以上的可能值、可以記錄下來的東西：身高、睡眠時間、血型。</span></div>
+      <div class="term"><b>常數</b><span class="en">constant</span>
+        <span>樣本裡每個人都一樣，就不會變了。例：全班都是女生，「性別」在這班就是常數。</span></div>
+      <div class="term"><b>量性（連續）變項</b><span class="en">quantitative or continuous variable</span>
+        <span>數字代表「多少」：身高 160 比 150 高。</span></div>
+      <div class="term"><b>質性（類別）變項</b><span class="en">qualitative or categorical variable</span>
+        <span>數字只是標籤：A 型記 1、B 型記 2，1 和 2 沒有誰大。</span></div>
+    </div>
+    <p class="say">只有兩類的（例如是／否），叫<b>二分變項</b>（dichotomous variable）。</p>
+  </section>
+
+  <!-- 8 四種尺度 -->
+  <section class="slide yellow">
+    <span class="tag">數字裡藏了多少資訊</span>
+    <h2>測量尺度 <span class="en">scales of measurement</span>：四個等級</h2>
+    <table>
+      <tr><th>尺度</th><th>數字代表</th><th>生活例子</th></tr>
+      <tr><td><b>名義</b> <span class="en">nominal</span></td><td>只是名字，不能排大小</td><td>血型、手搖飲口味</td></tr>
+      <tr><td><b>次序</b> <span class="en">ordinal</span></td><td>有先後，但不知道差多少</td><td>賽跑名次、富豪排行</td></tr>
+      <tr><td><b>等距</b> <span class="en">interval</span></td><td>間隔一樣大，知道差多少</td><td>考試分數、溫度（°C）</td></tr>
+      <tr><td><b>比率</b> <span class="en">ratio</span></td><td>間隔一樣大，<b>而且有真正的 0</b></td><td>身高、跑步秒數</td></tr>
+    </table>
+    <p class="say" style="color:#333">越往下，數字帶的資訊越多。等距和比率常合在一起，叫<b>等距或比率變項</b>（interval or ratio variable）。</p>
+  </section>
+
+  <!-- 9 名次 vs 秒數（互動） -->
+  <section class="slide">
+    <span class="tag">次序 vs. 比率</span>
+    <div class="split">
+      <div>
+        <h2>名次只告訴你誰先到</h2>
+        <p>三個人賽跑。拉動第 2 名的秒數：</p>
+        <p><b>名次</b>永遠是 1、2、3，看不出差多少（次序尺度）。</p>
+        <p><b>秒數</b>才知道是險勝還是遙遙領先（比率尺度）。</p>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c01-race viewBox="0 0 400 210" aria-label="三位跑者在時間軸上的位置，拉桿改變第二名的秒數"></svg></div>
+        <div class="ctl"><span>第 2 名</span><input type="range" min="12.1" max="14.9" step="0.1" value="12.3" data-c01-t2 aria-label="第二名的秒數"><span class="out" data-c01-t2v></span></div>
+        <p style="font-size:0.85em">名次差：<span class="out">1 名、1 名</span><br>秒差：<span class="out" data-c01-gap></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 臨床分類（互動） -->
+  <section class="slide">
+    <span class="tag">回到病房</span>
+    <h2>護理記錄裡的變項，是哪一種尺度？</h2>
+    <p>點一個猜猜看：</p>
+    <div class="ctl" data-c01-items>
+      <button type="button" data-c01-item="0">血型</button>
+      <button type="button" data-c01-item="1">病房別</button>
+      <button type="button" data-c01-item="2">壓力性損傷分級</button>
+      <button type="button" data-c01-item="3">疼痛分數 0–10</button>
+      <button type="button" data-c01-item="4">住院天數</button>
+      <button type="button" data-c01-item="5">有沒有跌倒</button>
+    </div>
+    <div class="card" style="margin-top:0.8em"><span class="out" data-c01-ans>先點上面一個變項。</span></div>
+    <p class="say">另外：只在一家醫院某個病房收案，樣本代表的是「這家醫院這個病房的病人」，不是「所有住院病人」。</p>
+  </section>
+
+  <!-- 11 研究設計 -->
+  <section class="slide pink">
+    <span class="tag">兩種研究設計</span>
+    <h2>動手分組比較，還是只看「有沒有一起變」？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>實驗研究設計</b><span class="en">experimental research design</span>40 位學生<b>隨機分派</b>（random assignment）成兩組，20 人用新數學課程、20 人用舊的，再比成績。可以談<b>因果</b>。</div>
+      <div class="card"><b>相關性研究設計</b><span class="en">correlational research design</span>不分組、不操弄，只量 100 位員工的睡眠時數和工作效率，看兩者關係多強。只能說<b>有關聯</b>。</div>
+    </div>
+    <div class="term"><b>自變項 → 依變項</b><span class="en">independent → dependent variable</span>
+      <span>自變項被認為會影響依變項。上例：課程（自變項）→ 數學成績（依變項）。</span></div>
+  </section>
+
+  <!-- 12 隨機分派（互動） -->
+  <section class="slide">
+    <span class="tag">為什麼要隨機分派</span>
+    <div class="split">
+      <div>
+        <h2>讓兩組一開始就差不多</h2>
+        <p>40 位學生原本的數學程度不一樣。</p>
+        <p><b>讓學生自己選</b>：程度好的多半選新課程，兩組一開始就不公平。</p>
+        <p><b>隨機分派</b>：好學生、弱學生平均分到兩組，其他差異互相抵銷。</p>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c01-asg viewBox="0 0 400 220" aria-label="兩排圓點分別是新課程組和舊課程組，位置代表原本的數學分數，直線是組平均"></svg></div>
+        <div class="ctl"><button type="button" data-c01-ra>隨機分派</button><button type="button" data-c01-self>讓學生自己選</button></div>
+        <p style="font-size:0.85em">兩組原本平均差：<span class="out" data-c01-diff>—</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 相關不等於因果 -->
+  <section class="slide yellow">
+    <span class="tag">最常見的誤會</span>
+    <h2>睡得多的人效率高，是「睡覺讓人有效率」嗎？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>可能 A</b>睡得多 → 白天精神好 → 工作有效率。</div>
+      <div class="card"><b>可能 B</b>工作順利、壓力小 → 晚上睡得好。</div>
+    </div>
+    <p class="big" style="margin-top:0.8em">相關不等於因果。</p>
+    <p class="say" style="color:#333">實驗：能分開看自變項的影響，但很難排除所有干擾，也不一定能推到真實生活。相關研究：好做、可同時看很多變項，但沒有控制。</p>
+  </section>
+
+  <!-- 14 分布與圖 -->
+  <section class="slide">
+    <span class="tag">把資料畫出來</span>
+    <div class="split">
+      <div>
+        <h2>一組數值，就是一個分布</h2>
+        <div class="term"><b>分布（分配）</b><span class="en">distribution</span>
+          <span>某個變項所有取值的集合。後面的常態、t、F、卡方分布都從這裡開始。</span></div>
+        <p>書中例子：500 位選民，民主黨 45%、共和黨 40%、無黨派 15%。名義變項沒有高低，<b>長條圖</b>（bar graph）或<b>圓餅圖</b>（pie chart）都可以。</p>
+      </div>
+      <div class="chart"><svg data-c01-vote viewBox="0 0 400 230" aria-label="500 位選民的政黨比例，左邊長條圖，右邊圓餅圖"></svg></div>
+    </div>
+  </section>
+
+  <!-- 15 y 軸刻度（互動） -->
+  <section class="slide pink">
+    <span class="tag">讀圖先看刻度</span>
+    <div class="split">
+      <div>
+        <h2>同一份資料，換個 y 軸就看不出來</h2>
+        <p>小明 8 週來每週喝幾杯手搖飲。把 y 軸最大值拉大，下降的趨勢就被壓扁了。</p>
+        <p class="say" style="color:#333">書中例子：美國暴力犯罪率約由每十萬人 800 件降到 500 件，y 軸用到 6,000 時幾乎看不出來，改成 0–800 才看清楚。這頁的數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c01-axis viewBox="0 0 400 230" aria-label="折線圖，拉桿改變 y 軸最大值"></svg></div>
+        <div class="ctl"><span>y 軸最大</span><input type="range" min="10" max="60" step="5" value="10" data-c01-ymax aria-label="y 軸最大值"><span class="out" data-c01-ymaxv>10 杯</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 16 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 只在一家心理衛生機構收 15 歲個案，卻說在研究「青少年憂鬱」，問題在哪？</summary><p>樣本代表的母體太窄（該機構的 15 歲個案），而且求診者本來就比較可能憂鬱，結果很難類推到所有青少年。</p></details>
+      <details><summary>2. 賽跑名次和用公分量的身高，尺度差在哪？</summary><p>名次是次序尺度，只知道先後；身高間隔一樣大，是比率尺度，還能說差多少。</p></details>
+      <details><summary>3. 睡眠時數和工作效率高度相關，能說「多睡讓人更有效率」嗎？</summary><p>不能。這是相關性設計，沒有隨機分派；也可能是工作順利才睡得好。</p></details>
+      <details><summary>4. 「隨機抽樣」就是隨便抽嗎？</summary><p>不是。隨機是母體裡每個人被抽到的機會一樣；站在門口隨便問是便利抽樣。</p></details>
+    </div>
+  </section>
+
+  <!-- 17 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">先講清楚母體是誰、樣本怎麼來、變項是哪種尺度、研究怎麼設計，數字才有意義。</p>
+      <ul class="gloss">
+        <li>母體・樣本 population / sample</li>
+        <li>母數・統計量 parameter / statistic</li>
+        <li>描述統計・推論統計</li>
+        <li>隨機・代表性・便利抽樣</li>
+        <li>變項・常數 variable / constant</li>
+        <li>名義・次序・等距・比率</li>
+        <li>自變項・依變項</li>
+        <li>實驗設計・相關性設計</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：集中趨勢，用一個數字代表一整群人。</p>
+      <div class="links">
+        <a class="go" href="ch02.html">第 2 章 →</a>
+        <a href="../index.html#ch1">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 17</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const seeded = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const shuffle = (arr, rnd = Math.random) => { const a = [...arr]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  const gx = (k) => 38 + (k % 10) * 36, gy = (k) => 20 + Math.floor(k / 10) * 20; // 10×10 圓點
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 母數 vs 統計量：100 人，40 人愛喝珍奶
+    const svg = el("[data-c01-pop]"), r = el("[data-c01-n]"), hist = [];
+    const like = new Set(shuffle([...Array(100).keys()], seeded(7)).slice(0, 40));
+    let picked = new Set();
+    const draw = () => {
+      let g = "";
+      for (let k = 0; k < 100; k++) {
+        const on = picked.has(k), dim = picked.size && !on;
+        g += `<circle cx="${gx(k)}" cy="${gy(k)}" r="${on ? 8 : 6.5}" fill="${like.has(k) ? "#e0379c" : "#fff"}" stroke="#111" stroke-width="${on ? 3 : 1.5}" opacity="${dim ? 0.3 : 1}"/>`;
+      }
+      g += `<circle cx="40" cy="218" r="6.5" fill="#e0379c" stroke="#111" stroke-width="1.5"/>` + T(52, 223, "愛喝珍奶", 14) +
+        `<circle cx="150" cy="218" r="6.5" fill="#fff" stroke="#111" stroke-width="1.5"/>` + T(162, 223, "不愛", 14) +
+        T(230, 223, picked.size ? `粗框 = 抽到的 ${picked.size} 人` : "N = 100", 14, 'font-weight="700"');
+      svg.innerHTML = g;
+    };
+    r.oninput = () => { el("[data-c01-nv]").textContent = r.value; };
+    el("[data-c01-draw]").onclick = () => {
+      const n = +r.value;
+      picked = new Set(shuffle([...Array(100).keys()]).slice(0, n));
+      const k = [...picked].filter((v) => like.has(v)).length, p = Math.round(k / n * 100) + "%";
+      el("[data-c01-stat]").textContent = `${k} / ${n} = ${p}`;
+      hist.unshift(p); hist.length = Math.min(hist.length, 6);
+      el("[data-c01-hist]").textContent = hist.join("、");
+      draw();
+    };
+    draw();
+  }
+  { // 隨機 vs 便利：左邊三排靠近福利社
+    const svg = el("[data-c01-samp]"), rnd = seeded(11);
+    const near = [...Array(100).keys()].filter((k) => k % 10 < 3), far = [...Array(100).keys()].filter((k) => k % 10 >= 3);
+    const drink = new Set([...shuffle(near, rnd).slice(0, 24), ...shuffle(far, rnd).slice(0, 6)]); // 共 30 人
+    let picked = new Set(); const H = { r: [], c: [] };
+    const draw = () => {
+      let g = `<rect x="18" y="6" width="112" height="200" fill="#f7ca45" stroke="#111" stroke-width="2"/>`;
+      for (let k = 0; k < 100; k++) {
+        const on = picked.has(k), dim = picked.size && !on;
+        g += `<circle cx="${gx(k)}" cy="${gy(k)}" r="${on ? 8 : 6.5}" fill="${drink.has(k) ? "#111" : "#fff"}" stroke="#111" stroke-width="${on ? 3.5 : 1.5}" opacity="${dim ? 0.3 : 1}"/>`;
+        if (on) g += `<circle cx="${gx(k)}" cy="${gy(k)}" r="12" fill="none" stroke="#e0379c" stroke-width="3"/>`;
+      }
+      g += T(20, 230, "↑ 福利社旁", 14, 'font-weight="700"') + `<circle cx="160" cy="225" r="6.5" fill="#111"/>` + T(172, 230, "每天喝", 14) + `<circle cx="250" cy="225" r="6.5" fill="#fff" stroke="#111" stroke-width="1.5"/>` + T(262, 230, "不常喝", 14);
+      svg.innerHTML = g;
+    };
+    const take = (pool, key, out) => {
+      picked = new Set(shuffle(pool).slice(0, 10));
+      const k = [...picked].filter((v) => drink.has(v)).length;
+      H[key].unshift(k * 10 + "%"); H[key].length = Math.min(H[key].length, 6);
+      el(out).textContent = H[key].join("、"); draw();
+    };
+    el("[data-c01-rand]").onclick = () => take([...Array(100).keys()], "r", "[data-c01-rh]");
+    el("[data-c01-conv]").onclick = () => take(near, "c", "[data-c01-ch]");
+    draw();
+  }
+  { // 名次 vs 秒數
+    const svg = el("[data-c01-race]"), r = el("[data-c01-t2]");
+    const X = (s) => 30 + (s - 11.5) / 4 * 340;
+    const draw = () => {
+      const t = [12.0, +r.value, 15.0];
+      let g = `<line x1="20" y1="160" x2="385" y2="160" stroke="#111" stroke-width="3"/>`;
+      [12, 13, 14, 15].forEach((s) => g += `<line x1="${X(s)}" y1="160" x2="${X(s)}" y2="168" stroke="#111" stroke-width="2"/>` + T(X(s), 188, s + " 秒", 14, 'text-anchor="middle"'));
+      const col = ["#f7ca45", "#ff8fe6", "#7cc7ff"];
+      t.forEach((s, k) => {
+        const y = 40 + k * 38;
+        g += `<line x1="${X(s)}" y1="${y}" x2="${X(s)}" y2="160" stroke="#999" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+        g += `<circle cx="${X(s)}" cy="${y}" r="13" fill="${col[k]}" stroke="#111" stroke-width="2.5"/>` + T(X(s), y + 5, k + 1, 15, 'text-anchor="middle" font-weight="900"');
+        g += T(X(s) + 20, y + 5, s.toFixed(1) + " 秒", 14);
+      });
+      svg.innerHTML = g;
+      el("[data-c01-t2v]").textContent = t[1].toFixed(1) + " 秒";
+      el("[data-c01-gap]").textContent = `${(t[1] - t[0]).toFixed(1)} 秒、${(t[2] - t[1]).toFixed(1)} 秒`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 臨床變項分類
+    const A = [
+      "血型：<b>名義尺度</b>。A、B、O、AB 只是名字，不能排大小。",
+      "病房別：<b>名義尺度</b>。內科、外科只是分類。",
+      "壓力性損傷分級：<b>次序尺度</b>。第 3 級比第 2 級嚴重，但「差多少」不一定一樣。",
+      "疼痛分數 0–10：本書把它當<b>等距／比率</b>來分析，可以算平均。",
+      "住院天數：<b>比率尺度</b>。間隔一樣，0 天就是沒住，4 天是 2 天的兩倍。",
+      "有沒有跌倒：<b>名義尺度</b>，而且只有兩類，是<b>二分變項</b>。",
+    ];
+    const bs = document.querySelectorAll("[data-c01-item]");
+    bs.forEach((b) => b.onclick = () => {
+      bs.forEach((x) => x.classList.toggle("on", x === b));
+      el("[data-c01-ans]").innerHTML = A[+b.dataset.c01Item];
+    });
+  }
+  { // 隨機分派 vs 自己選
+    const rnd = seeded(23), svg = el("[data-c01-asg]");
+    const score = Array.from({ length: 40 }, () => { let u = 0; while (!u) u = rnd(); const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); return Math.max(42, Math.min(98, Math.round(70 + 12 * z))); });
+    const X = (s) => 30 + (s - 40) / 60 * 340;
+    const mean = (a) => a.reduce((s, k) => s + score[k], 0) / a.length;
+    let grp = null;
+    const draw = () => {
+      let g = `<line x1="20" y1="185" x2="385" y2="185" stroke="#111" stroke-width="3"/>`;
+      [40, 60, 80, 100].forEach((s) => g += T(X(s), 207, s, 14, 'text-anchor="middle"'));
+      const rows = grp ? [["新課程", grp[0], 55, "#ff8fe6"], ["舊課程", grp[1], 130, "#7cc7ff"]] : [["還沒分組", [...Array(40).keys()], 95, "#fff"]];
+      rows.forEach(([name, ks, y, c]) => {
+        const seen = {};
+        ks.forEach((k) => { const s = score[k]; seen[s] = (seen[s] || 0) + 1; g += `<circle cx="${X(s)}" cy="${y + 12 - seen[s] * 11}" r="5.5" fill="${c}" stroke="#111" stroke-width="1.5"/>`; });
+        if (grp) { const m = mean(ks); g += `<line x1="${X(m)}" y1="${y - 38}" x2="${X(m)}" y2="${y + 18}" stroke="#111" stroke-width="3.5"/>` + T(X(m) + 6, y - 26, `${name} 平均 ${m.toFixed(1)}`, 14, 'font-weight="700"'); }
+        else g += T(30, 30, "40 位學生原本的數學分數", 14, 'font-weight="700"');
+      });
+      svg.innerHTML = g;
+      if (grp) el("[data-c01-diff]").textContent = Math.abs(mean(grp[0]) - mean(grp[1])).toFixed(1) + " 分";
+    };
+    el("[data-c01-ra]").onclick = () => { const s = shuffle([...Array(40).keys()]); grp = [s.slice(0, 20), s.slice(20)]; draw(); };
+    el("[data-c01-self]").onclick = () => { // 程度好的比較想選新課程（再加一點個人喜好）
+      const s = [...Array(40).keys()].map((k) => [k, score[k] + (Math.random() - 0.5) * 20]).sort((a, b) => b[1] - a[1]).map((v) => v[0]);
+      grp = [s.slice(0, 20), s.slice(20)]; draw();
+    };
+    draw();
+  }
+  { // 500 位選民：長條圖＋圓餅圖
+    const d = [["民主黨", 45, "#7cc7ff"], ["共和黨", 40, "#ff8fe6"], ["無黨派", 15, "#f7ca45"]];
+    let g = `<line x1="20" y1="175" x2="200" y2="175" stroke="#111" stroke-width="3"/>`;
+    d.forEach(([n, v, c], k) => {
+      const h = v / 50 * 140, x = 30 + k * 58;
+      g += `<rect x="${x}" y="${175 - h}" width="44" height="${h}" fill="${c}" stroke="#111" stroke-width="2"/>` + T(x + 22, 168 - h, v + "%", 14, 'text-anchor="middle" font-weight="700"') + T(x + 22, 195, n, 14, 'text-anchor="middle"');
+    });
+    let a0 = -Math.PI / 2; const cx = 305, cy = 110, R = 72;
+    d.forEach(([n, v, c]) => {
+      const a1 = a0 + v / 100 * 2 * Math.PI, big = v > 50 ? 1 : 0;
+      g += `<path d="M${cx} ${cy}L${(cx + R * Math.cos(a0)).toFixed(1)} ${(cy + R * Math.sin(a0)).toFixed(1)}A${R} ${R} 0 ${big} 1 ${(cx + R * Math.cos(a1)).toFixed(1)} ${(cy + R * Math.sin(a1)).toFixed(1)}Z" fill="${c}" stroke="#111" stroke-width="2"/>`;
+      const am = (a0 + a1) / 2; g += T((cx + R * 0.6 * Math.cos(am)).toFixed(1), (cy + R * 0.6 * Math.sin(am) + 5).toFixed(1), v + "%", 14, 'text-anchor="middle" font-weight="700"');
+      a0 = a1;
+    });
+    g += T(110, 225, "長條圖", 14, 'text-anchor="middle" font-weight="700"') + T(305, 225, "圓餅圖", 14, 'text-anchor="middle" font-weight="700"');
+    el("[data-c01-vote]").innerHTML = g;
+  }
+  { // y 軸刻度
+    const svg = el("[data-c01-axis]"), r = el("[data-c01-ymax]");
+    const v = [8, 7.5, 7, 7, 6.5, 6, 5.5, 5];
+    const draw = () => {
+      const mx = +r.value, Y = (c) => 190 - c / mx * 170, X = (w) => 60 + w * 45;
+      let g = `<line x1="50" y1="190" x2="385" y2="190" stroke="#111" stroke-width="3"/><line x1="50" y1="15" x2="50" y2="190" stroke="#111" stroke-width="3"/>`;
+      [0, mx / 2, mx].forEach((t) => g += `<line x1="44" y1="${Y(t)}" x2="50" y2="${Y(t)}" stroke="#111" stroke-width="2"/>` + T(40, Y(t) + 5, t, 14, 'text-anchor="end"'));
+      g += `<path d="${v.map((c, w) => (w ? "L" : "M") + X(w) + " " + Y(c).toFixed(1)).join("")}" fill="none" stroke="#e0379c" stroke-width="4"/>`;
+      v.forEach((c, w) => g += `<circle cx="${X(w)}" cy="${Y(c).toFixed(1)}" r="5" fill="#fff" stroke="#111" stroke-width="2"/>`);
+      [0, 3, 7].forEach((w) => g += T(X(w), 212, `第${w + 1}週`, 14, 'text-anchor="middle"'));
+      g += T(58, 30, "杯", 14);
+      svg.innerHTML = g;
+      el("[data-c01-ymaxv]").textContent = mx + " 杯";
+    };
+    r.oninput = draw; draw();
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
