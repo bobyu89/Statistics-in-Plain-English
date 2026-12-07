@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH02 集中趨勢之測量 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 2 章</span>
+      <h1>集中趨勢之測量 <span class="en">Measures of Central Tendency</span></h1>
+      <p class="big">一個數字，能代表一整群人嗎？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 集中趨勢 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <h2>「我們班每天睡多久？」只能回答一個數字</h2>
+    <div class="term"><b>集中趨勢</b><span class="en">central tendency</span>
+      <span>用一個數字說出一組資料的「中心」在哪裡。有三種常用的方法：</span></div>
+    <div class="row">
+      <div class="card"><b>平均數</b><span class="en">mean</span>全部加起來再平分。最常用。</div>
+      <div class="card"><b>中位數</b><span class="en">median</span>排好隊，站正中間的那個。</div>
+      <div class="card"><b>眾數</b><span class="en">mode</span>出現最多次的那個。</div>
+    </div>
+    <p class="say">三個各說一件事。資料歪一邊時，三個會分家。</p>
+  </section>
+
+  <!-- 3 平均數（互動） -->
+  <section class="slide yellow">
+    <span class="tag">平均數</span>
+    <div class="split">
+      <div>
+        <h2>把大家的杯數倒在一起，再平分</h2>
+        <p>5 個朋友這週喝的手搖飲杯數。拉最後一個人的杯數，按「平分」看看。</p>
+        <p class="big">X̄ = ΣX / n</p>
+        <p style="font-size:0.85em"><b>X</b>：每個人的值　<b>Σ</b>：全部加起來<br><b>n</b>：人數　<b>X̄</b>（念 X bar）：樣本平均數</p>
+        <p class="say" style="color:#333">數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c02-cups viewBox="0 0 400 230" aria-label="五個人的手搖飲杯數長條圖，可以切換成平分後的樣子"></svg></div>
+        <div class="ctl"><span>小E</span><input type="range" min="0" max="20" step="1" value="2" data-c02-e aria-label="小E 的杯數"><span class="out" data-c02-ev>2 杯</span><button type="button" data-c02-share>平分</button></div>
+        <p style="font-size:0.85em"><span class="out" data-c02-calc></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 母數與統計量 -->
+  <section class="slide">
+    <span class="tag">同一種算法，兩種符號</span>
+    <h2>樣本平均數 X̄、母體平均數 μ</h2>
+    <table>
+      <tr><th></th><th>平均數</th><th>人數</th><th>叫做</th></tr>
+      <tr><td><b>樣本</b> <span class="en">sample</span></td><td><b>X̄ = ΣX / n</b></td><td>n</td><td>統計量 <span class="en">statistic</span></td></tr>
+      <tr><td><b>母體</b> <span class="en">population</span></td><td><b>μ = ΣX / N</b></td><td>N</td><td>母數 <span class="en">parameter</span></td></tr>
+    </table>
+    <p style="margin-top:0.8em">樣本是真的量到的那群人，母體是關心的全部的人。算法完全一樣，只是對象不同。我們通常拿 X̄ 去<b>估計</b> μ。</p>
+    <p class="say">μ 念 mu。平均數很方便，但它<b>不會告訴你大家散得多開</b>，也不保證真的有很多人落在平均數附近。</p>
+  </section>
+
+  <!-- 5 中位數（互動） -->
+  <section class="slide">
+    <span class="tag">中位數</span>
+    <div class="split">
+      <div>
+        <h2>照身高排隊，找站正中間的人</h2>
+        <div class="term"><b>中位數</b><span class="en">median, P₅₀</span>
+          <span>排好隊後正中間的值：一半的人比它小、一半比它大，也叫第 50 百分位數。</span></div>
+        <p><b>奇數</b>個人：正中間那一個。<br><b>偶數</b>個人：中間兩個的平均。</p>
+        <p class="say">用中位數把人切成人數一樣的高、低兩組，叫<b>中位數分割</b>（median split）。數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c02-med viewBox="0 0 400 230" aria-label="由矮到高排好的身高長條，中間的一或兩根會標出來"></svg></div>
+        <div class="ctl"><span>人數</span><input type="range" min="5" max="12" step="1" value="7" data-c02-n aria-label="人數"><span class="out" data-c02-nv>7 人</span></div>
+        <p style="font-size:0.85em"><span class="out" data-c02-medv></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 眾數、雙峰（互動） -->
+  <section class="slide pink">
+    <span class="tag">眾數</span>
+    <div class="split">
+      <div>
+        <h2>最多人選的那一個</h2>
+        <div class="term"><b>眾數</b><span class="en">mode</span>
+          <span>出現最多次的值，不用算。例：10 位學生的智商分數裡 100 出現三次，眾數就是 100。</span></div>
+        <div class="term"><b>雙峰／多峰</b><span class="en">bimodal / multimodal</span>
+          <span>最多次的值有兩個（或更多）。常見於意見兩極的題目。</span></div>
+        <p class="say" style="color:#333">30 人給「要不要換座位」打 1–5 分，數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c02-mode viewBox="0 0 400 230" aria-label="1 到 5 分的人數長條圖，標出平均數和眾數"></svg></div>
+        <div class="ctl"><button type="button" data-c02-m="0" class="on">意見差不多</button><button type="button" data-c02-m="1">意見兩極</button></div>
+        <p style="font-size:0.85em"><span class="out" data-c02-modev></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 離群值（互動） -->
+  <section class="slide">
+    <span class="tag">一個特別的數字</span>
+    <div class="split">
+      <div>
+        <h2>一個離群值，能把平均數拉多遠？</h2>
+        <div class="term"><b>離群值（極端值）</b><span class="en">outliers</span>
+          <span>特別大或特別小的值。平均數會被它拉走，中位數幾乎不動。</span></div>
+        <p>人越少，一個離群值的影響越大：把「人數」拉小看看。</p>
+        <p class="say">書中例子：日、英、美 3 國預期壽命平均 79.75 歲，加入烏干達（約 52 歲）掉到 72.99 歲；13 國時只從 78.17 掉到 76.21 歲。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c02-out viewBox="0 0 400 200" aria-label="一群考 80 分的同學和一位離群值，標出平均數和中位數"></svg></div>
+        <div class="ctl"><span>考 80 分的人數</span><input type="range" min="3" max="30" step="1" value="3" data-c02-m80 aria-label="考 80 分的人數"><span class="out" data-c02-m80v></span></div>
+        <div class="ctl" style="margin-top:0.2em"><span>另一人考</span><input type="range" min="0" max="100" step="5" value="20" data-c02-x aria-label="離群值的分數"><span class="out" data-c02-xv></span></div>
+        <p style="font-size:0.85em"><span class="out" data-c02-outv></span></p>
+        <p class="say" style="margin-top:0">小考分數是練習用的。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 偏態（互動） -->
+  <section class="slide yellow">
+    <span class="tag">尾巴拖向哪邊</span>
+    <div class="split">
+      <div>
+        <h2>偏態時，三個量數分家</h2>
+        <div class="term"><b>偏態</b><span class="en">skew</span>
+          <span>大部分人擠在一邊，另一邊拖出長尾巴。看<b>尾巴</b>在哪邊。</span></div>
+        <div class="term"><b>負偏態</b><span class="en">negative skew</span><span>尾巴在低分那邊：平均數 &lt; 中位數。</span></div>
+        <div class="term"><b>正偏態</b><span class="en">positive skew</span><span>尾巴在高分那邊：平均數 &gt; 中位數。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c02-skew viewBox="0 0 400 240" aria-label="100 人的分數長條圖，拉桿改變偏態，標出平均數、中位數、眾數"></svg></div>
+        <div class="ctl"><span>尾巴往左</span><input type="range" min="-1" max="1" step="0.5" value="0" data-c02-s aria-label="偏態方向"><span>往右</span></div>
+        <p style="font-size:0.8em"><span class="out" data-c02-skewv></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 書中例子 -->
+  <section class="slide">
+    <span class="tag">書中例子</span>
+    <h2>30 位五年級生：「成績有多重要？」1–5 分</h2>
+    <p>多數人選 4 或 5，少數選 1、2，尾巴拖向低分。</p>
+    <div class="row">
+      <div class="card"><b>眾數 = 5</b>最多人選 5 分。</div>
+      <div class="card"><b>中位數 = 4</b>30 人排好，第 15、16 個都是 4：(4 + 4) / 2 = 4。</div>
+      <div class="card"><b>平均數 = 3.77</b>總和 113 ÷ 30 人 = 3.77。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">3.77 &lt; 4：平均數被低分尾巴拉低 → 負偏態。</p>
+    <p class="say">報告這樣寫：此分布的平均數（X̄ = 3.77）略低於中位數（P₅₀ = 4.00），顯示分布呈負偏態。</p>
+  </section>
+
+  <!-- 10 臨床 -->
+  <section class="slide pink">
+    <span class="tag">回到病房</span>
+    <h2>病房的「平均住院天數」，代表典型病人嗎？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>住院天數通常是正偏態</b>大多數病人住幾天，少數病人住上好幾個月，把平均數往上拉。</div>
+      <div class="card"><b>所以常報中位數</b>中位數比較能代表「典型的病人」。臨床報告常寫中位數，加上四分位距（下一章會學）。</div>
+    </div>
+    <p class="say" style="color:#333">看到「平均」時先想一想：資料會不會偏一邊？有沒有極端值？</p>
+  </section>
+
+  <!-- 11 怎麼選（互動） -->
+  <section class="slide">
+    <span class="tag">換你選</span>
+    <h2>這個情況，用哪一個量數最好？</h2>
+    <div class="ctl" style="font-size:0.8em">
+      <button type="button" data-c02-pick="0">病房裡最多人是哪種血型</button>
+      <button type="button" data-c02-pick="1">病房病人的住院天數</button>
+      <button type="button" data-c02-pick="2">全班的身高（接近鐘形）</button>
+      <button type="button" data-c02-pick="3">對新排班制度的滿意度，兩派吵翻天</button>
+      <button type="button" data-c02-pick="4">一小群人裡有一個極端值</button>
+    </div>
+    <div class="card" style="margin-top:0.8em"><span class="out" data-c02-pickv>先點上面一個情況。</span></div>
+  </section>
+
+  <!-- 12 只看平均數的陷阱 -->
+  <section class="slide yellow">
+    <span class="tag">小心</span>
+    <h2>平均數很方便，但會把每個人的差別抹掉</h2>
+    <div class="row">
+      <div class="card"><b>不一定有人在平均數上</b>兩極的資料，平均數落在中間，中間卻幾乎沒人。</div>
+      <div class="card"><b>一個數字代表幾百萬人</b>書中例子：美國男性平均身高 5 呎 9 吋。但有人高很多，也有人矮很多。</div>
+      <div class="card"><b>只看平均容易變成刻板印象</b>「病人都是這樣」，忘了每個人不一樣。</div>
+    </div>
+    <p class="big" style="margin-top:0.8em">所以還要看：大家散得多開。這就是下一章。</p>
+  </section>
+
+  <!-- 13 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 平均數 3.77、中位數 4.00，不看圖能猜出形狀嗎？</summary><p>平均數比中位數小，被少數低分拉低，尾巴在低分端：負偏態。</p></details>
+      <details><summary>2. 同一個離群值，為什麼 4 國時讓平均掉近 7 歲，13 國時只掉約 2 歲？</summary><p>人數越少，每個值占的份量越大；人數多，影響就被稀釋了。</p></details>
+      <details><summary>3. 100 人對死刑的態度，平均數在量表中間，能說「大家都中立」嗎？</summary><p>不能。書中例子兩端各 45 人，是雙峰分布，中間幾乎沒人；要看眾數和次數分布。</p></details>
+      <details><summary>4. 報告病房的住院天數，平均數和中位數哪個比較能代表典型病人？</summary><p>中位數。住院天數通常正偏，平均數會被少數住很久的人拉高。</p></details>
+    </div>
+  </section>
+
+  <!-- 14 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">平均數最常用但怕極端值，中位數不怕離群值，眾數看得出雙峰；三個分家時，就是資料偏一邊了。</p>
+      <ul class="gloss">
+        <li>集中趨勢 central tendency</li>
+        <li>平均數 mean（X̄、μ）</li>
+        <li>中位數 median（P₅₀）</li>
+        <li>眾數 mode</li>
+        <li>雙峰・多峰 bimodal / multimodal</li>
+        <li>離群值 outliers</li>
+        <li>負偏態・正偏態 skew</li>
+        <li>中位數分割 median split</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：變異性，量大家散得多開。</p>
+      <div class="links">
+        <a href="ch01.html">← 第 1 章</a>
+        <a class="go" href="ch03.html">第 3 章 →</a>
+        <a href="../index.html#ch2">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 14</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const fmt = (v) => (Math.round(v * 100) / 100).toString();
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 平均數：手搖飲平分
+    const svg = el("[data-c02-cups]"), r = el("[data-c02-e]"), btn = el("[data-c02-share]");
+    const names = ["小A", "小B", "小C", "小D", "小E"]; let share = false;
+    const draw = () => {
+      const v = [2, 5, 3, 8, +r.value], sum = v.reduce((a, b) => a + b, 0), m = sum / 5, Y = (c) => 190 - c / 20 * 170;
+      let g = `<line x1="20" y1="190" x2="385" y2="190" stroke="#111" stroke-width="3"/>`;
+      v.forEach((c, k) => {
+        const h = share ? m : c, x = 35 + k * 72;
+        g += `<rect x="${x}" y="${Y(h).toFixed(1)}" width="50" height="${(190 - Y(h)).toFixed(1)}" fill="${k === 4 ? "#7cc7ff" : "#ff8fe6"}" stroke="#111" stroke-width="2"/>`;
+        g += T(x + 25, Y(h) - 6, share ? fmt(m) : c, 14, 'text-anchor="middle" font-weight="700"') + T(x + 25, 212, names[k], 14, 'text-anchor="middle"');
+      });
+      g += `<line x1="25" y1="${Y(m).toFixed(1)}" x2="385" y2="${Y(m).toFixed(1)}" stroke="#e0379c" stroke-width="2.5" stroke-dasharray="7 5"/>` + T(380, Y(m) + (Y(m) > 60 ? -26 : 18), "平均", 14, 'text-anchor="end" fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c02-ev]").textContent = v[4] + " 杯";
+      el("[data-c02-calc]").textContent = `ΣX = ${v.join(" + ")} = ${sum}；X̄ = ${sum} / 5 = ${fmt(m)} 杯`;
+      btn.textContent = share ? "還原" : "平分"; btn.classList.toggle("on", share);
+    };
+    r.oninput = draw; btn.onclick = () => { share = !share; draw(); }; draw();
+  }
+  { // 中位數：身高排隊
+    const svg = el("[data-c02-med]"), r = el("[data-c02-n]");
+    const all = [158, 165, 151, 172, 160, 148, 163, 155, 168, 153, 161, 156];
+    const draw = () => {
+      const n = +r.value, v = all.slice(0, n).sort((a, b) => a - b), w = 340 / n;
+      const mid = n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2];
+      let g = `<line x1="20" y1="190" x2="385" y2="190" stroke="#111" stroke-width="3"/>`;
+      v.forEach((h, k) => {
+        const H = (h - 130) / 45 * 160, x = 30 + k * w, on = mid.includes(k);
+        g += `<rect x="${(x + 3).toFixed(1)}" y="${(190 - H).toFixed(1)}" width="${(w - 6).toFixed(1)}" height="${H.toFixed(1)}" fill="${on ? "#f7ca45" : "#fff"}" stroke="#111" stroke-width="${on ? 3 : 2}"/>`;
+        g += T((x + w / 2).toFixed(1), 183 - H, h, 13, `text-anchor="middle" ${on ? 'font-weight="900"' : ""}`) + T((x + w / 2).toFixed(1), 210, k + 1, 13, 'text-anchor="middle"');
+      });
+      g += T(30, 228, "第幾個（由矮到高）", 13);
+      svg.innerHTML = g;
+      el("[data-c02-nv]").textContent = n + " 人";
+      el("[data-c02-medv]").textContent = n % 2
+        ? `奇數：第 ${mid[0] + 1} 個，中位數 = ${v[mid[0]]} 公分`
+        : `偶數：(第 ${mid[0] + 1} 個 ${v[mid[0]]} + 第 ${mid[1] + 1} 個 ${v[mid[1]]}) / 2 = ${fmt((v[mid[0]] + v[mid[1]]) / 2)} 公分`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 眾數：意見差不多 vs 兩極（30 人）
+    const svg = el("[data-c02-mode]"), D = [[2, 6, 14, 6, 2], [13, 2, 0, 2, 13]];
+    const draw = (k) => {
+      const c = D[k], n = 30, mean = c.reduce((s, f, i) => s + f * (i + 1), 0) / n, mx = Math.max(...c), X = (s) => 60 + (s - 1) * 70;
+      let g = `<line x1="20" y1="185" x2="385" y2="185" stroke="#111" stroke-width="3"/>`;
+      c.forEach((f, i) => {
+        const h = f / 15 * 125, top = f === mx;
+        g += `<rect x="${X(i + 1) - 24}" y="${185 - h}" width="48" height="${h}" fill="${top ? "#f7ca45" : "#ff8fe6"}" stroke="#111" stroke-width="2"/>` + T(X(i + 1) + (f ? 0 : 20), 179 - h, f + "人", 13, 'text-anchor="middle"') + T(X(i + 1), 205, (i + 1) + "分", 14, 'text-anchor="middle"');
+      });
+      g += `<line x1="${X(mean)}" y1="8" x2="${X(mean)}" y2="185" stroke="#e0379c" stroke-width="3" stroke-dasharray="7 5"/>` + T(X(mean) + 6, 18, "平均數 " + fmt(mean), 14, 'fill="#e0379c" font-weight="700"');
+      g += `<rect x="40" y="214" width="14" height="12" fill="#f7ca45" stroke="#111" stroke-width="1.5"/>` + T(60, 225, "眾數", 13);
+      svg.innerHTML = g;
+      const modes = c.map((f, i) => f === mx ? i + 1 : 0).filter(Boolean);
+      el("[data-c02-modev]").textContent = `平均數 ${fmt(mean)} 分；眾數 ${modes.join(" 和 ")} 分` + (modes.length > 1 ? "（雙峰！中間沒人）" : "");
+      document.querySelectorAll("[data-c02-m]").forEach((b) => b.classList.toggle("on", +b.dataset.c02M === k));
+    };
+    document.querySelectorAll("[data-c02-m]").forEach((b) => b.onclick = () => draw(+b.dataset.c02M));
+    draw(0);
+  }
+  { // 離群值：m 人都考 80，另一人考 x
+    const svg = el("[data-c02-out]"), rm = el("[data-c02-m80]"), rx = el("[data-c02-x]");
+    const X = (s) => 30 + s / 100 * 340;
+    const draw = () => {
+      const m = +rm.value, x = +rx.value, n = m + 1, mean = (80 * m + x) / n, med = x >= 80 || m >= 2 ? 80 : x;
+      let g = `<line x1="20" y1="150" x2="385" y2="150" stroke="#111" stroke-width="3"/>`;
+      [0, 20, 40, 60, 80, 100].forEach((s) => g += `<line x1="${X(s)}" y1="150" x2="${X(s)}" y2="157" stroke="#111" stroke-width="2"/>` + T(X(s), 175, s, 13, 'text-anchor="middle"'));
+      for (let k = 0; k < m; k++) g += `<circle cx="${X(80) - 15 + (k % 3) * 15}" cy="${140 - Math.floor(k / 3) * 11}" r="5" fill="#ff8fe6" stroke="#111" stroke-width="1.3"/>`;
+      g += `<circle cx="${X(x)}" cy="140" r="7" fill="#7cc7ff" stroke="#111" stroke-width="2"/>`;
+      g += `<line x1="${X(mean)}" y1="20" x2="${X(mean)}" y2="150" stroke="#e0379c" stroke-width="3"/>` + T(X(mean) - 6, 20, "平均數", 14, 'text-anchor="end" fill="#e0379c" font-weight="700"');
+      g += `<line x1="${X(med)}" y1="38" x2="${X(med)}" y2="150" stroke="#111" stroke-width="2.5" stroke-dasharray="6 4"/>` + T(X(med) + 6, 40, "中位數", 14, 'font-weight="700"');
+      g += T(20, 195, "粉紅：考 80 分的人　藍：離群值", 13);
+      svg.innerHTML = g;
+      el("[data-c02-m80v]").textContent = m + " 人";
+      el("[data-c02-xv]").textContent = x + " 分";
+      el("[data-c02-outv]").textContent = `平均數 ${fmt(mean)}（比 80 少 ${fmt(80 - mean)}）；中位數 ${med}`;
+    };
+    rm.oninput = draw; rx.oninput = draw; draw();
+  }
+  { // 偏態：100 人，1–9 分
+    const svg = el("[data-c02-skew]"), r = el("[data-c02-s]");
+    const draw = () => {
+      const s = +r.value, c0 = 5 - 3 * s;
+      const sdL = 1.4 * (s < 0 ? 1 + 2 * -s : 1 - 0.35 * s), sdR = 1.4 * (s > 0 ? 1 + 2 * s : 1 - 0.35 * -s);
+      const w = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => Math.exp(-0.5 * ((k - c0) / (k < c0 ? sdL : sdR)) ** 2));
+      const W = w.reduce((a, b) => a + b, 0);
+      let f = w.map((v) => Math.round(v / W * 100)); f[f.indexOf(Math.max(...f))] += 100 - f.reduce((a, b) => a + b, 0); // 湊滿 100 人
+      const mean = f.reduce((a, v, i) => a + v * (i + 1), 0) / 100;
+      const at = (pos) => { let acc = 0; for (let i = 0; i < 9; i++) { acc += f[i]; if (acc >= pos) return i + 1; } };
+      const med = (at(50) + at(51)) / 2, mode = f.indexOf(Math.max(...f)) + 1, mx = Math.max(...f);
+      const X = (k) => 40 + (k - 1) * 40;
+      let g = `<line x1="15" y1="180" x2="385" y2="180" stroke="#111" stroke-width="3"/>`;
+      f.forEach((v, i) => { const h = v / mx * 105; g += `<rect x="${X(i + 1) - 17}" y="${(180 - h).toFixed(1)}" width="34" height="${h.toFixed(1)}" fill="#ff8fe6" stroke="#111" stroke-width="2"/>` + T(X(i + 1), 198, i + 1, 13, 'text-anchor="middle"'); });
+      const mk = [["眾數", mode, "#111", 22], ["中位數", med, "#2a7fd4", 42], ["平均數", mean, "#e0379c", 62]];
+      mk.forEach(([nm, v, col, y]) => {
+        g += `<line x1="${X(v).toFixed(1)}" y1="${y + 4}" x2="${X(v).toFixed(1)}" y2="180" stroke="${col}" stroke-width="3"/>`;
+        const right = s >= 0;
+        g += T((X(v) + (right ? 6 : -6)).toFixed(1), y, `${nm} ${fmt(v)}`, 14, `fill="${col}" font-weight="700" text-anchor="${right ? "start" : "end"}"`);
+      });
+      g += T(200, 225, "分數（100 人）", 13, 'text-anchor="middle"');
+      svg.innerHTML = g;
+      const shape = s < 0 ? "負偏態：平均數 < 中位數" : s > 0 ? "正偏態：平均數 > 中位數" : "對稱：三個疊在一起";
+      el("[data-c02-skewv]").textContent = `${shape}（數字是練習用的）`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 怎麼選
+    const A = [
+      "<b>眾數</b>。血型是名義尺度，不能平均、也不能排隊，只能看哪一型最多。",
+      "<b>中位數</b>。住院天數通常正偏，少數住很久的人會把平均數拉高。",
+      "<b>平均數</b>。資料接近鐘形時三個差不多，平均數最常用。",
+      "<b>眾數，加上整個次數分布</b>。兩極時是雙峰，平均數落在中間，卻沒什麼人在那裡。",
+      "<b>中位數</b>。人少時一個極端值就能大幅拉動平均數，中位數幾乎不動。",
+    ];
+    const bs = document.querySelectorAll("[data-c02-pick]");
+    bs.forEach((b) => b.onclick = () => { bs.forEach((x) => x.classList.toggle("on", x === b)); el("[data-c02-pickv]").innerHTML = A[+b.dataset.c02Pick]; });
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH11 多因子變異數分析 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 11 章</span>
+      <h1>多因子變異數分析 <span class="en">Factorial Analysis of Variance</span></h1>
+      <p class="big">兩個原因一起看，會多看到什麼？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 兩個自變項 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <h2>讀書方式和年級，一起影響考試分數嗎？</h2>
+    <div class="split">
+      <div>
+        <div class="term"><b>多因子變異數分析</b><span class="en">factorial ANOVA</span>
+          <span>一個連續的依變項（分數），加上<b>兩個以上</b>類別自變項（讀書方式、年級）。</span></div>
+        <div class="term"><b>次群體（細格）</b><span class="en">subgroup / cell</span>
+          <span>自變項交叉出來的每一個小組，右邊表格的每一格。</span></div>
+      </div>
+      <div>
+        <table>
+          <tr><th></th><th>看影片</th><th>讀課本</th></tr>
+          <tr><td><b>國一</b></td><td>細格 1</td><td>細格 2</td></tr>
+          <tr><td><b>國三</b></td><td>細格 3</td><td>細格 4</td></tr>
+        </table>
+        <p class="say">兩個自變項各有 2 個水準，叫 <b>2 × 2 設計</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 細格人數 -->
+  <section class="slide yellow">
+    <span class="tag">切得越細，每格越少人</span>
+    <div class="split">
+      <div>
+        <h2>每一格要有幾個人？</h2>
+        <p>書上的例子：性別（2）× 地區（4）看每週看電視時數，是 <b>2 × 4 設計</b>，共 8 格。</p>
+        <div class="term"><b>細格人數（細格樣本數）</b><span class="en">cell size</span>
+          <span>每一格的人數。經驗法則：<b>至少 10 人</b>，最好超過 20 人。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-cells viewBox="0 0 400 210" aria-label="自變項交叉出的細格，每格標出人數"></svg></div>
+        <div class="ctl"><span>A 水準</span><input type="range" min="2" max="4" step="1" value="2" data-c11-a aria-label="自變項 A 的水準數"><span>B 水準</span><input type="range" min="2" max="4" step="1" value="4" data-c11-b aria-label="自變項 B 的水準數"></div>
+        <div class="ctl"><span>總人數</span><input type="range" min="40" max="400" step="20" value="160" data-c11-n aria-label="總人數"><span class="out" data-c11-nout></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 有幾個效果 -->
+  <section class="slide">
+    <span class="tag">一次得到好幾個答案</span>
+    <div class="split">
+      <div>
+        <h2>自變項越多，效果越多</h2>
+        <div class="term"><b>主要效果</b><span class="en">main effects</span>
+          <span>每個自變項自己的效果，一個自變項一個。</span></div>
+        <div class="term"><b>交互作用</b><span class="en">interaction effect</span>
+          <span>自變項之間「搭在一起」的效果：<b>二因子交互作用</b>（two-way interaction）、<b>三因子交互作用</b>（three-way interaction）。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-eff viewBox="0 0 400 230" aria-label="兩個或三個自變項時，各有哪些效果"></svg></div>
+        <div class="ctl"><button type="button" data-c11-iv="2" class="on">2 個自變項</button><button type="button" data-c11-iv="3">3 個自變項</button><span>共 <span class="out" data-c11-effn></span> 個效果</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 統計控制 -->
+  <section class="slide pink">
+    <span class="tag">主要效果有什麼特別？</span>
+    <h2>北部的人比較愛看電視？先看男女比例</h2>
+    <div class="split">
+      <div>
+        <p>假設男生每週看 20 小時、女生 15 小時，<b>南北其實一樣</b>。如果北部樣本男生比較多……</p>
+        <div class="term"><b>淨效果、控制效果</b><span class="en">partial and controlled effects</span>
+          <span>先把性別能解釋的差異排除，再看地區還剩多少差異。</span></div>
+        <p class="say" style="color:#333">數字是練習用的；南部男生固定 50%。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-conf viewBox="0 0 400 230" aria-label="直接比較南北，和同性別比較南北的看電視時數"></svg></div>
+        <div class="ctl"><span>北部男生</span><input type="range" min="20" max="90" step="5" value="80" data-c11-p aria-label="北部樣本的男生比例"><span class="out" data-c11-pout></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 主要效果、型 III -->
+  <section class="slide">
+    <span class="tag">電腦怎麼做控制？</span>
+    <div class="split">
+      <div>
+        <h2>先移走別人的，再看自己的</h2>
+        <div class="term"><b>主要效果</b><span class="en">main effects</span>
+          <span>控制（排除）其他自變項後，這個自變項各組的平均差異。</span></div>
+        <div class="term"><b>型 III 平方和</b><span class="en">Type III sum of squares</span>
+          <span>SPSS 的預設：算每個效果時，都已經把模型裡其他效果考慮進去。</span></div>
+      </div>
+      <div class="chart"><svg data-c11-part viewBox="0 0 400 230" aria-label="總變異先移走性別能解釋的部分，再看地區能解釋剩下的多少"></svg></div>
+    </div>
+  </section>
+
+  <!-- 7 交互作用：表 11-1 -->
+  <section class="slide yellow">
+    <span class="tag">本章最重要的概念</span>
+    <div class="split">
+      <div>
+        <h2>男女差距，每個地區都一樣嗎？</h2>
+        <p>書上表 11-1：北、東、西部男生都比女生多看 5 小時電視，南部卻多 <b>15 小時</b>。</p>
+        <div class="term"><b>交互作用</b><span class="en">interaction effect</span>
+          <span>一個自變項（性別）的效果，會隨另一個自變項（地區）而改變。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-gap viewBox="0 0 400 220" aria-label="四個地區男生比女生多看的小時數"></svg></div>
+        <div class="ctl"><span>南部差距</span><input type="range" min="5" max="15" step="1" value="15" data-c11-south aria-label="南部男生比女生多看的小時數"><span class="out" data-c11-sout></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 調節＋臨床 -->
+  <section class="slide">
+    <span class="tag">臨床上的例子</span>
+    <h2>影片衛教比較好？要看是對誰</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>衛教方式 × 年齡層</b><span class="en">→ 服藥遵從度</span>如果影片衛教只對<b>青壯</b>病人有效，對<b>高齡</b>病人沒效，這就是交互作用。這時不能籠統說「影片衛教比較好」。</div>
+      <div class="card"><b>調節變項</b><span class="en">moderator</span>會改變另一個自變項效果的變項；這裡的「年齡層」就是。交互作用也叫<b>調節效果</b>（moderator effects）。</div>
+    </div>
+  </section>
+
+  <!-- 9 四種圖形 -->
+  <section class="slide pink">
+    <span class="tag">畫成折線圖最容易看懂</span>
+    <div class="split">
+      <div>
+        <h2>線平行：沒有交互作用<br>線不平行：有</h2>
+        <div class="card" style="font-size:0.85em" data-c11-pat-out></div>
+        <p class="say" style="color:#333">數字是練習用的。主要效果看「兩格平均」有沒有差。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-pat viewBox="0 0 400 240" aria-label="讀書方式和年級的四格平均分數折線圖"></svg></div>
+        <div class="ctl"><button type="button" data-c11-pt="0" class="on">平行</button><button type="button" data-c11-pt="1">只對一組有效</button><button type="button" data-c11-pt="2">交叉</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 主要效果怎麼解讀 -->
+  <section class="slide">
+    <span class="tag">交互作用顯著時</span>
+    <h2>主要效果要小心解讀</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>書上的數學課程例子</b>實驗課程整體平均比較高，但其實<b>只有女生大幅進步</b>，男生沒有差異。只說「實驗課程比較好」會誤導。</div>
+      <div class="card"><b>那要怎麼報告？</b>學界沒有共識：有人主張只談交互作用；作者主張<b>全部都報告</b>，並說明主要效果和交互作用的關係。</div>
+    </div>
+    <p class="say">即使沒有任何主要效果，也可能有交互作用（兩條線交叉）。</p>
+  </section>
+
+  <!-- 11 Burger 例子 -->
+  <section class="slide yellow">
+    <span class="tag">書上的研究：Burger（1987）</span>
+    <div class="split">
+      <div>
+        <h2>可以自己選 × 會被公開評分</h2>
+        <p>55 名大學生隨機分到 2 × 2 四組，看兩分鐘內解出幾個字謎。</p>
+        <p>兩個主要效果、交互作用<b>都顯著</b>，但高分全來自<b>「公開＋有選擇」</b>這一格。</p>
+        <p class="say" style="color:#333">F(1, 51)：選擇 12.72、評價情境 14.10、交互作用 17.62，p 都 &lt; .001。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-bg viewBox="0 0 400 240" aria-label="四組解出字謎的平均數"></svg></div>
+        <div class="ctl"><button type="button" data-c11-bv="0" class="on">四格</button><button type="button" data-c11-bv="1">有無選擇</button><button type="button" data-c11-bv="2">公開或私密</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 單純主要效果 -->
+  <section class="slide">
+    <span class="tag">找出交互作用發生在哪裡</span>
+    <h2>單純主要效果：直接比某幾格</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>單純主要效果</b><span class="en">simple effects</span>像事後比較一樣，檢驗<b>特定細格</b>的平均數有沒有差，用來拆解顯著的交互作用。</div>
+      <div class="card"><b>以 Burger 為例</b>「公開＋有選擇」19.50，其他三格 14.86、14.92、15.36。單純主要效果就是去確認：這一格是不是真的比另外三格高。</div>
+    </div>
+  </section>
+
+  <!-- 13 共變數分析 -->
+  <section class="slide pink">
+    <span class="tag">再多控制一個連續變項</span>
+    <h2>共變數分析：起跑點不同，先扣掉再比</h2>
+    <p>比三家補習班的成績，但各班學生<b>原本程度</b>就不一樣：先把原本程度能解釋的部分扣掉，再比各班。</p>
+    <div class="row" style="--n:2">
+      <div class="card"><b>共變數分析</b><span class="en">analysis of covariance (ANCOVA)</span>加入共變項，排除它能解釋的變異後，再看各組平均數還有沒有差。</div>
+      <div class="card"><b>共變項（共變量）</b><span class="en">covariate(s)</span>不必是類別，可以是<b>連續變項</b>。例：先控制家庭社經地位，再比較各地區孩子看電視的時數。</div>
+    </div>
+  </section>
+
+  <!-- 14 效應量 -->
+  <section class="slide">
+    <span class="tag">顯著了，然後呢？</span>
+    <div class="split">
+      <div>
+        <h2>樣本大，小差異也會顯著</h2>
+        <p>468 名高中生：性別 × 學業成績（高／低）→ 英文課自我效能（1–5 分）。</p>
+        <p>整體模型 F = 5.854，p = .001，但 η² 只有 <b>.036</b>。</p>
+        <div class="term"><b>實務顯著性</b><span class="en">practical significance</span>
+          <span>差異在實際上重不重要。效應量（η²）比 p 值更適合判斷。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c11-eta viewBox="0 0 400 220" aria-label="整體模型、性別、成績各自解釋的變異比例"></svg></div>
+        <p class="say">交互作用不顯著（p = .209）。校正後的模式（corrected model）：MS = SS ÷ df = 11.402 ÷ 3 = 3.801。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15 陷阱 -->
+  <section class="slide yellow">
+    <span class="tag">常見的誤會</span>
+    <h2>這四件事要記得</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>交互作用顯著時</b>只報「某組比較高」會誤導，要說明在哪些條件下才成立。</div>
+      <div class="card"><b>細格不能太少人</b>自變項越多格子越多，每格少於 10 人就沒有意義。</div>
+      <div class="card"><b>顯著 ≠ 重要</b>樣本大時小差異也會顯著；η² 只有 .01–.04 時，實務上的重要性有限。</div>
+      <div class="card"><b>變異數同質性</b><span class="en">homogeneity of variance</span>各組變異要大致相等。人數不等時，先檢查各組標準差。</div>
+    </div>
+  </section>
+
+  <!-- 16 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 性別（2）× 年級（3）的設計，有幾個細格？有哪些效果？</summary><p>6 格。兩個主要效果（性別、年級）和一個二因子交互作用。</p></details>
+      <details><summary>2. 多因子分析的地區主要效果，和只做地區的單因子分析差在哪？</summary><p>多因子的主要效果已排除其他自變項（如性別）的影響，能分辨地區差異是不是只因為各地男女比例不同。</p></details>
+      <details><summary>3. 表 11-1 哪個現象暗示性別和地區有交互作用？</summary><p>北、東、西部男生都多看 5 小時，南部卻多 15 小時；性別差距隨地區改變。</p></details>
+      <details><summary>4. p = .001 但 η² = .036，作者為什麼說不具實務顯著性？</summary><p>468 人的大樣本讓小差異也容易顯著；全部效果合起來只解釋 3.6% 的變異。</p></details>
+    </div>
+  </section>
+
+  <!-- 17 帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">兩個自變項一起看：主要效果已經控制了彼此；如果一個的效果會隨另一個改變，那就是交互作用，這時不能只講「哪一組比較好」。</p>
+      <ul class="gloss">
+        <li>多因子變異數分析 factorial ANOVA</li>
+        <li>細格・細格人數 cell size</li>
+        <li>主要效果 main effects</li>
+        <li>淨效果・控制效果</li>
+        <li>交互作用 interaction effect</li>
+        <li>調節變項 moderator</li>
+        <li>單純主要效果 simple effects</li>
+        <li>共變數分析 ANCOVA</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：重複測量變異數分析，同一群人量好幾次，平均數有沒有變？</p>
+      <div class="links">
+        <a href="ch10.html">← 第 10 章</a>
+        <a class="go" href="ch12.html">第 12 章 →</a>
+        <a href="../index.html#ch11">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 17</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, extra = 'stroke="#111" stroke-width="3"') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
+  const R = (x, y, w, h, fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#111" stroke-width="2"/>`;
+  const fmt = (v) => (Math.round(v * 10) / 10).toString();
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 細格人數
+    const svg = el("[data-c11-cells]"), ra = el("[data-c11-a]"), rb = el("[data-c11-b]"), rn = el("[data-c11-n]");
+    const draw = () => {
+      const A = +ra.value, B = +rb.value, N = +rn.value, k = A * B, per = N / k;
+      const fill = per < 10 ? "#ff8fe6" : per <= 20 ? "#f7ca45" : "#9be38f";
+      const w = 330 / B, h = 160 / A;
+      let g = "";
+      for (let j = 0; j < B; j++) g += T(60 + (j + 0.5) * w, 22, "B" + (j + 1), 14, 'text-anchor="middle" font-weight="700"');
+      for (let i = 0; i < A; i++) {
+        g += T(28, 32 + (i + 0.5) * h + 5, "A" + (i + 1), 14, 'text-anchor="middle" font-weight="700"');
+        for (let j = 0; j < B; j++) {
+          g += R(60 + j * w, 32 + i * h, w, h, fill);
+          g += T(60 + (j + 0.5) * w, 32 + (i + 0.5) * h + 6, fmt(per) + " 人", 16, 'text-anchor="middle" font-weight="700"');
+        }
+      }
+      svg.innerHTML = g;
+      const v = per < 10 ? "太少" : per <= 20 ? "可以，再多更好" : "很好";
+      el("[data-c11-nout]").textContent = `${N} 人 ÷ ${k} 格 = 每格 ${fmt(per)} 人：${v}`;
+    };
+    [ra, rb, rn].forEach((r) => r.oninput = draw); draw();
+  }
+  { // 有幾個效果
+    const svg = el("[data-c11-eff]");
+    const chip = (x, y, s, fill) => { const w = s.length * 15 + 22; return `<rect x="${x}" y="${y}" width="${w}" height="32" rx="6" fill="${fill}" stroke="#111" stroke-width="2"/>` + T(x + w / 2, y + 22, s, 15, 'text-anchor="middle" font-weight="700"'); };
+    const row = (y, label, items, fill) => { let g = T(14, y - 8, label, 14, 'fill="#555"'), x = 14; items.forEach((s) => { g += chip(x, y, s, fill); x += s.length * 15 + 32; }); return g; };
+    const draw = (n) => {
+      const main = n === 2 ? ["性別", "地區"] : ["性別", "地區", "年級"];
+      const two = n === 2 ? ["性別×地區"] : ["性別×地區", "性別×年級", "地區×年級"];
+      let g = row(40, "主要效果", main, "#7cc7ff") + row(115, "二因子交互作用", two, "#ff8fe6");
+      if (n === 3) g += row(190, "三因子交互作用", ["性別×地區×年級"], "#f7ca45");
+      svg.innerHTML = g;
+      el("[data-c11-effn]").textContent = n === 2 ? "2 + 1 = 3" : "3 + 3 + 1 = 7";
+      document.querySelectorAll("[data-c11-iv]").forEach((b) => b.classList.toggle("on", +b.dataset.c11Iv === n));
+    };
+    document.querySelectorAll("[data-c11-iv]").forEach((b) => b.onclick = () => draw(+b.dataset.c11Iv));
+    draw(2);
+  }
+  { // 統計控制：男女比例
+    const svg = el("[data-c11-conf]"), r = el("[data-c11-p]");
+    const Y = (h) => 180 - h / 22 * 150;
+    const bar = (x, v, fill, lab) => R(x, Y(v), 40, 180 - Y(v), fill) + T(x + 20, Y(v) - 6, fmt(v), 13, 'text-anchor="middle" font-weight="700"') + T(x + 20, 198, lab, 13, 'text-anchor="middle"');
+    const draw = () => {
+      const p = +r.value / 100, north = 15 + 5 * p, south = 17.5;
+      let g = L(10, 180, 390, 180);
+      g += bar(30, north, "#7cc7ff", "北") + bar(80, south, "#f7ca45", "南");
+      g += T(80, 222, "直接比", 14, 'text-anchor="middle" font-weight="700"');
+      g += L(150, 30, 150, 205, 'stroke="#999" stroke-width="2" stroke-dasharray="5 4"');
+      g += bar(175, 20, "#7cc7ff", "北") + bar(220, 20, "#f7ca45", "南") + T(220, 222, "男生", 14, 'text-anchor="middle" font-weight="700"');
+      g += bar(290, 15, "#7cc7ff", "北") + bar(335, 15, "#f7ca45", "南") + T(335, 222, "女生", 14, 'text-anchor="middle" font-weight="700"');
+      g += T(275, 22, "控制性別後（同性別比）", 14, 'text-anchor="middle" font-weight="700"');
+      svg.innerHTML = g;
+      const d = north - south;
+      el("[data-c11-pout]").textContent = `${r.value}%：直接比，${d === 0 ? "南北一樣" : "北部" + (d > 0 ? "多 " : "少 ") + fmt(Math.abs(d)) + " 小時"}；同性別比，差 0`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 型 III：先移走別人的
+    let g = T(20, 28, "依變項的總變異", 15, 'font-weight="700"') + R(20, 38, 360, 40, "#fff");
+    g += R(20, 38, 110, 40, "#ff8fe6") + T(75, 64, "性別", 15, 'text-anchor="middle" font-weight="700"');
+    g += `<path d="M75 90 l0 24" stroke="#111" stroke-width="3"/><path d="M75 122 l-7 -10 h14z" fill="#111"/>` + T(95, 112, "① 先移走性別能解釋的", 14);
+    g += T(20, 148, "② 剩下的裡面，地區還能解釋多少？", 15, 'font-weight="700"');
+    g += R(130, 160, 250, 40, "#fff") + R(130, 160, 80, 40, "#7cc7ff") + T(170, 186, "地區", 15, 'text-anchor="middle" font-weight="700"');
+    g += T(295, 186, "其他", 15, 'text-anchor="middle" fill="#555"');
+    g += T(20, 222, "圖只是示意，沒有實際比例", 13, 'fill="#555"');
+    el("[data-c11-part]").innerHTML = g;
+  }
+  { // 交互作用：各地區男女差距
+    const svg = el("[data-c11-gap]"), r = el("[data-c11-south]");
+    const Y = (v) => 180 - v / 16 * 145;
+    const draw = () => {
+      const s = +r.value, gaps = [["北部", 5], ["東部", 5], ["西部", 5], ["南部", s]];
+      let g = L(15, 180, 385, 180) + T(15, 20, "男生比女生多看幾小時", 14, 'font-weight="700"');
+      gaps.forEach(([n, v], j) => {
+        const x = 40 + j * 88;
+        g += R(x, Y(v), 60, 180 - Y(v), j === 3 && v !== 5 ? "#e0379c" : "#7cc7ff");
+        g += T(x + 30, Y(v) - 7, v, 15, 'text-anchor="middle" font-weight="700"') + T(x + 30, 202, n, 14, 'text-anchor="middle"');
+      });
+      g += L(30, Y(5), 385, Y(5), 'stroke="#111" stroke-width="2" stroke-dasharray="6 5"');
+      svg.innerHTML = g;
+      el("[data-c11-sout]").textContent = s === 5 ? "5 小時：每區一樣，沒有交互作用" : `${s} 小時：差距隨地區變，有交互作用`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 三種折線圖
+    const svg = el("[data-c11-pat]"), out = el("[data-c11-pat-out]");
+    const P = [[[60, 70], [70, 80], "平行"], [[60, 80], [60, 60], "只對一組有效"], [[60, 80], [80, 60], "交叉"]];
+    const X = [100, 300], Y = (v) => 190 - (v - 50) / 40 * 160;
+    const yn = (b) => b ? "<b>有</b>" : "沒有";
+    const draw = (k) => {
+      const [a, b] = P[k];
+      let g = L(30, 190, 385, 190) + L(30, 20, 30, 190);
+      [50, 60, 70, 80, 90].forEach((v) => g += T(24, Y(v) + 5, v, 13, 'text-anchor="end"'));
+      g += T(X[0], 212, "看影片", 14, 'text-anchor="middle"') + T(X[1], 212, "讀課本", 14, 'text-anchor="middle"');
+      [[a, "#e0379c", "國一"], [b, "#2a7fd4", "國三"]].forEach(([d, c, n], j) => {
+        g += L(X[0], Y(d[0]), X[1], Y(d[1]), `stroke="${c}" stroke-width="5"`);
+        d.forEach((v, i) => g += `<circle cx="${X[i]}" cy="${Y(v)}" r="7" fill="${c}" stroke="#111" stroke-width="2"/>`);
+        const crossing = k === 2;
+        g += T(X[1] + 14, Y(d[1]) + 5 + (crossing ? 0 : 0), n, 15, `fill="${c}" font-weight="700"`);
+      });
+      svg.innerHTML = g;
+      const method = Math.abs((a[0] + b[0]) / 2 - (a[1] + b[1]) / 2), grade = Math.abs((a[0] + a[1]) / 2 - (b[0] + b[1]) / 2);
+      const inter = (a[1] - a[0]) !== (b[1] - b[0]);
+      out.innerHTML = `讀書方式的主要效果：${yn(method > 0)}（${(a[0] + b[0]) / 2} vs ${(a[1] + b[1]) / 2}）<br>年級的主要效果：${yn(grade > 0)}（${(a[0] + a[1]) / 2} vs ${(b[0] + b[1]) / 2}）<br>交互作用：${yn(inter)}`;
+      document.querySelectorAll("[data-c11-pt]").forEach((bt) => bt.classList.toggle("on", +bt.dataset.c11Pt === k));
+    };
+    document.querySelectorAll("[data-c11-pt]").forEach((bt) => bt.onclick = () => draw(+bt.dataset.c11Pt));
+    draw(0);
+  }
+  { // Burger（1987）
+    const svg = el("[data-c11-bg]");
+    const C = [["公開", "有選擇", 19.50], ["公開", "無選擇", 14.86], ["私密", "有選擇", 14.92], ["私密", "無選擇", 15.36]];
+    const Y = (v) => 180 - v / 22 * 150;
+    const draw = (k) => {
+      let g = L(15, 180, 385, 180);
+      if (k === 0) {
+        C.forEach(([e, c, v], j) => {
+          const x = 30 + j * 90;
+          g += R(x, Y(v), 64, 180 - Y(v), j === 0 ? "#e0379c" : "#ffd6f5");
+          g += T(x + 32, Y(v) - 7, v.toFixed(2), 15, 'text-anchor="middle" font-weight="700"') + T(x + 32, 200, e, 14, 'text-anchor="middle"') + T(x + 32, 220, c, 14, 'text-anchor="middle"');
+        });
+      } else {
+        const pairs = k === 1 ? [["有選擇", [0, 2]], ["無選擇", [1, 3]]] : [["公開", [0, 1]], ["私密", [2, 3]]];
+        pairs.forEach(([n, idx], j) => {
+          const v = (C[idx[0]][2] + C[idx[1]][2]) / 2, x = 60 + j * 170;
+          g += R(x, Y(v), 110, 180 - Y(v), j === 0 ? "#f7ca45" : "#7cc7ff");
+          idx.forEach((i, m) => g += `<circle cx="${x + 30 + m * 50}" cy="${Y(C[i][2])}" r="6" fill="${i === 0 ? "#e0379c" : "#fff"}" stroke="#111" stroke-width="2"/>`);
+          g += T(x + 55, 168, v.toFixed(2), 15, 'text-anchor="middle" font-weight="700"') + T(x + 55, 202, n, 15, 'text-anchor="middle" font-weight="700"');
+        });
+        g += T(20, 230, "長條 = 兩格直接平均；圓點 = 原本的兩格", 13, 'fill="#555"');
+      }
+      svg.innerHTML = g;
+      document.querySelectorAll("[data-c11-bv]").forEach((b) => b.classList.toggle("on", +b.dataset.c11Bv === k));
+    };
+    document.querySelectorAll("[data-c11-bv]").forEach((b) => b.onclick = () => draw(+b.dataset.c11Bv));
+    draw(0);
+  }
+  { // η²
+    const X = (v) => 130 + v / 0.05 * 240;
+    let g = "";
+    [["整體模型", 0.036, "#e0379c"], ["性別", 0.011, "#7cc7ff"], ["學業成績", 0.022, "#f7ca45"]].forEach(([n, v, c], j) => {
+      const y = 25 + j * 50;
+      g += T(120, y + 22, n, 15, 'text-anchor="end" font-weight="700"') + R(130, y, X(v) - 130, 32, c) + T(X(v) + 8, y + 22, v.toFixed(3).replace(/^0/, "") + "（" + (v * 100).toFixed(1) + "%）", 14);
+    });
+    g += L(130, 175, 370, 175);
+    [0, 0.01, 0.02, 0.03, 0.04, 0.05].forEach((v) => g += T(X(v), 196, (v * 100) + "%", 13, 'text-anchor="middle"'));
+    g += T(250, 216, "注意：橫軸只到 5%", 13, 'text-anchor="middle" fill="#555"');
+    el("[data-c11-eta]").innerHTML = g;
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

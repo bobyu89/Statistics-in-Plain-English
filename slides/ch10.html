@@ -1,1575 +1,547 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CH10 單因子變異數分析 · 白話統計學</title>
-  <!-- Built by scripts/build.mjs from content/. Template: BlockFrame (github.com/zarazhangrui/beautiful-html-templates, MIT). -->
-  <style>
-/* BlockFrame — from github.com/zarazhangrui/beautiful-html-templates (MIT, © 2026 Zara Zhang). Unmodified. */
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
-
-    :root {
-      --pink: #FE90E8;
-      --blue: #C0F7FE;
-      --green: #99E885;
-      --yellow: #F7CB46;
-      --cream: #FFDC8B;
-      --black: #000000;
-      --white: #FFFFFF;
-      --offwhite: #FFFDF5;
-      --border: 4px solid var(--black);
-      --shadow: 8px 8px 0px var(--black);
-      --shadow-sm: 4px 4px 0px var(--black);
-      --radius: 0px;
-      --radius-sm: 4px;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background: var(--offwhite);
-      color: var(--black);
-    }
-
-    /* Slide container */
-    .slides-container {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    .slide {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      display: none;
-      padding: 60px;
-      overflow: hidden;
-    }
-
-    .slide.active {
-      display: flex;
-    }
-
-    /* Dot grid background pattern */
-    .dot-grid {
-      background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-    }
-
-    /* Navigation */
-    .nav-controls {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      gap: 12px;
-      z-index: 1000;
-    }
-
-    .nav-btn {
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--white);
-      cursor: pointer;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nav-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px var(--black);
-    }
-
-    .slide-counter {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 1000;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: 3px solid var(--black);
-      background: var(--white);
-      padding: 10px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* ============ UTILITY COMPONENTS ============ */
-
-    .nb-card {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-    }
-
-    .nb-card-flat {
-      border: var(--border);
-      background: var(--white);
-    }
-
-    .nb-label {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 6px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: var(--white);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nb-label-pink { background: var(--pink); }
-    .nb-label-blue { background: var(--blue); }
-    .nb-label-green { background: var(--green); }
-    .nb-label-yellow { background: var(--yellow); }
-    .nb-label-cream { background: var(--cream); }
-
-    .nb-btn {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 14px 32px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .nb-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nb-heading-xl {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(48px, 6vw, 96px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-lg {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 800;
-      font-size: clamp(32px, 4vw, 64px);
-      line-height: 1.0;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-md {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: clamp(24px, 2.5vw, 40px);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-    }
-
-    .nb-body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-size: clamp(16px, 1.2vw, 20px);
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .nb-mono {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 500;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-
-    /* Decorative elements */
-    .deco-circle {
-      border-radius: 50%;
-      border: var(--border);
-    }
-
-    .deco-square {
-      border: var(--border);
-    }
-
-    .tilt-left { transform: rotate(-8deg); }
-    .tilt-right { transform: rotate(8deg); }
-
-    .corner-bracket {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border: 3px solid var(--black);
-    }
-    .corner-bracket.tl { border-right: none; border-bottom: none; top: 0; left: 0; }
-    .corner-bracket.tr { border-left: none; border-bottom: none; top: 0; right: 0; }
-    .corner-bracket.bl { border-right: none; border-top: none; bottom: 0; left: 0; }
-    .corner-bracket.br { border-left: none; border-top: none; bottom: 0; right: 0; }
-
-    /* ============ SLIDE 1: TITLE HERO ============ */
-    .slide-1 {
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: var(--cream);
-      position: relative;
-    }
-
-    .slide-1 .hero-frame {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      border: var(--border);
-      background: var(--offwhite);
-      padding: 60px;
-      box-shadow: var(--shadow);
-    }
-
-    .slide-1 .hero-label {
-      margin-bottom: 24px;
-    }
-
-    .slide-1 .hero-title {
-      margin-bottom: 32px;
-    }
-
-    .slide-1 .hero-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      max-width: 500px;
-    }
-
-    .slide-1 .deco-pink-rect {
-      position: absolute;
-      top: -30px;
-      right: 80px;
-      width: 100px;
-      height: 100px;
-      background: var(--pink);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(12deg);
-    }
-
-    .slide-1 .deco-green-circle {
-      position: absolute;
-      bottom: 60px;
-      right: 120px;
-      width: 60px;
-      height: 60px;
-      background: var(--green);
-      border: var(--border);
-      border-radius: 50%;
-    }
-
-    .slide-1 .deco-yellow-bar {
-      /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
-         the content area so it never collides with the subtitle. */
-      position: absolute;
-      bottom: -18px;
-      left: 80px;
-      width: 140px;
-      height: 36px;
-      background: var(--yellow);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(-3deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 5;
-    }
-
-    .slide-1 .deco-dots {
-      position: absolute;
-      top: 60px;
-      left: 60px;
-      width: 120px;
-      height: 80px;
-      background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
-      background-size: 20px 20px;
-      opacity: 0.4;
-    }
-
-    /* ============ SLIDE 2: TWO COLUMN INTRO ============ */
-    .slide-2 {
-      background: var(--blue);
-      flex-direction: row;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .slide-2 .col-left {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .slide-2 .col-right {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .slide-2 .intro-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .slide-2 .intro-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-
-    .slide-2 .intro-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-2 .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 3px solid var(--black);
-      padding: 10px 20px;
-      background: var(--yellow);
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* ============ SLIDE 3: THREE FEATURE CARDS ============ */
-    .slide-3 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-3 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-3 .cards-row {
-      display: flex;
-      gap: 32px;
-      width: 100%;
-    }
-
-    .slide-3 .feature-card {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 36px;
-      box-shadow: var(--shadow);
-      position: relative;
-    }
-
-    .slide-3 .feature-icon {
-      width: 64px;
-      height: 64px;
-      border: 3px solid var(--black);
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 700;
-    }
-
-    .slide-3 .icon-pink { background: var(--pink); }
-    .slide-3 .icon-blue { background: var(--blue); }
-    .slide-3 .icon-green { background: var(--green); }
-
-    .slide-3 .feature-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 22px;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .slide-3 .feature-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-3 .card-deco {
-      position: absolute;
-      top: -12px;
-      right: 24px;
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-    }
-
-    /* ============ SLIDE 4: CHART / DATA ============ */
-    .slide-4 {
-      background: var(--green);
-      flex-direction: column;
-      justify-content: center;
-      /* Reserve space for the shadow + the bottom-fixed nav chrome
-         so the chart-frame never butts up against the slide edge. */
-      padding-bottom: 110px;
-    }
-
-    .slide-4 .chart-frame {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-      padding: 32px 40px;
-      width: calc(100% - 16px);
-      max-width: 1200px;
-      margin: 0 auto;
-      /* Cap the frame so it always fits inside the slide content area
-         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
-      max-height: 70vh;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow: hidden;
-    }
-
-    .slide-4 .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-shrink: 0;
-    }
-
-    .slide-4 .chart-legend {
-      display: flex;
-      gap: 16px;
-    }
-
-    .slide-4 .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .slide-4 .legend-swatch {
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--black);
-    }
-
-    /* Chart body — chart on the left, stat boxes stacked on the right.
-       This is a flex row that fills the remaining space below the header. */
-    .slide-4 .chart-body {
-      display: flex;
-      gap: 32px;
-      flex: 1 1 auto;
-      min-height: 0;
-      align-items: stretch;
-      width: 100%;
-    }
-
-    /* SVG Chart — fills the left side of chart-body. Width auto-derives
-       from viewBox aspect; flex-1 lets it claim available width. */
-    .chart-svg {
-      display: block;
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: 0;
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-    }
-
-    /* Data column — vertical stack of stat boxes on the right. */
-    .slide-4 .data-column {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 0 0 240px;
-      width: 240px;
-      min-width: 0;
-    }
-
-    .slide-4 .data-box {
-      flex: 1 1 0;
-      min-height: 0;
-      border: 3px solid var(--black);
-      background: var(--cream);
-      padding: 18px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .slide-4 .data-box .data-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 36px;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .slide-4 .data-box .data-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    /* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
-    .slide-5 {
-      background: var(--pink);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-5 .quote-frame {
-      border: var(--border);
-      background: var(--white);
-      padding: 60px 80px;
-      box-shadow: var(--shadow);
-      max-width: 1000px;
-      position: relative;
-    }
-
-    .slide-5 .quote-text {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(28px, 3.5vw, 52px);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      margin-bottom: 32px;
-    }
-
-    .slide-5 .quote-author {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .slide-5 .deco-quote-marks {
-      position: absolute;
-      top: -30px;
-      left: 40px;
-      font-size: 120px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--yellow);
-      -webkit-text-stroke: 3px var(--black);
-    }
-
-    .slide-5 .deco-stripes {
-      position: absolute;
-      bottom: 60px;
-      right: 60px;
-      width: 80px;
-      height: 80px;
-      background: repeating-linear-gradient(
-        45deg,
-        var(--black),
-        var(--black) 4px,
-        var(--green) 4px,
-        var(--green) 12px
-      );
-      border: 3px solid var(--black);
-    }
-
-    /* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
-    .slide-6 {
-      background: var(--yellow);
-      flex-direction: row;
-      gap: 0;
-      padding: 0;
-    }
-
-    .slide-6 .split-visual {
-      flex: 1;
-      background: var(--black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 60px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .slide-6 .split-visual .visual-box {
-      width: 100%;
-      max-width: 400px;
-      aspect-ratio: 1;
-      border: 4px solid var(--white);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .slide-6 .split-visual .visual-box::after {
-      content: '';
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      width: 100%;
-      height: 100%;
-      background: var(--blue);
-      border: 4px solid var(--white);
-      z-index: -1;
-    }
-
-    .slide-6 .split-visual .visual-label {
-      /* Top-right of the dark panel so it never collides with the
-         fixed slide-counter pill at bottom-left of the viewport. */
-      position: absolute;
-      top: 40px;
-      right: 40px;
-      border: 3px solid var(--white);
-      background: var(--green);
-      color: var(--black);
-      padding: 8px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      transform: rotate(-4deg);
-    }
-
-    .slide-6 .split-content {
-      flex: 1;
-      padding: 60px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 28px;
-      background: var(--offwhite);
-      border-left: var(--border);
-    }
-
-    .slide-6 .content-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .slide-6 .content-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      font-size: 16px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-6 .content-list .list-num {
-      flex-shrink: 0;
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    /* ============ SLIDE 7: TIMELINE / PROCESS ============ */
-    .slide-7 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-7 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-7 .timeline {
-      display: flex;
-      gap: 0;
-      width: 100%;
-    }
-
-    .slide-7 .timeline-step {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      margin-right: -4px;
-    }
-
-    .slide-7 .timeline-step:first-child {
-      background: var(--blue);
-    }
-
-    .slide-7 .timeline-step:nth-child(2) {
-      background: var(--pink);
-    }
-
-    .slide-7 .timeline-step:nth-child(3) {
-      background: var(--green);
-    }
-
-    .slide-7 .timeline-step:nth-child(4) {
-      background: var(--yellow);
-      margin-right: 0;
-    }
-
-    .slide-7 .step-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 48px;
-      line-height: 1;
-      margin-bottom: 16px;
-      opacity: 0.6;
-    }
-
-    .slide-7 .step-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .slide-7 .step-desc {
-      font-size: 14px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-7 .step-connector {
-      position: absolute;
-      top: 50%;
-      right: -28px;
-      width: 28px;
-      height: 4px;
-      background: var(--black);
-      z-index: 10;
-      transform: translateY(-50%);
-    }
-
-    /* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
-    .slide-8 {
-      background: var(--blue);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-8 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-8 .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-      width: 100%;
-    }
-
-    .slide-8 .stat-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-8 .stat-card:nth-child(odd) {
-      transform: rotate(-2deg);
-    }
-
-    .slide-8 .stat-card:nth-child(even) {
-      transform: rotate(2deg);
-    }
-
-    .slide-8 .stat-number {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(36px, 4vw, 64px);
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .slide-8 .stat-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-8 .stat-deco {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid var(--black);
-    }
-
-    /* ============ SLIDE 9: TEAM / GRID ============ */
-    .slide-9 {
-      background: var(--cream);
-      flex-direction: column;
-      justify-content: center;
-      /* Extra bottom padding so the second card row clears the fixed
-         slide-counter (bottom-left) and nav-controls (bottom-right). */
-      padding-bottom: 110px;
-    }
-
-    .slide-9 .slide-header {
-      margin-bottom: 32px;
-    }
-
-    .slide-9 .team-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      width: 100%;
-    }
-
-    .slide-9 .team-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .slide-9 .team-avatar {
-      width: 72px;
-      height: 72px;
-      border: 3px solid var(--black);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 28px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-card:nth-child(2) .team-avatar { background: var(--blue); }
-    .slide-9 .team-card:nth-child(3) .team-avatar { background: var(--green); }
-    .slide-9 .team-card:nth-child(4) .team-avatar { background: var(--yellow); }
-    .slide-9 .team-card:nth-child(5) .team-avatar { background: var(--pink); }
-    .slide-9 .team-card:nth-child(6) .team-avatar { background: var(--blue); }
-
-    .slide-9 .team-name {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-role {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-9 .team-bio {
-      font-size: 13px;
-      line-height: 1.45;
-      font-weight: 500;
-    }
-
-    /* ============ SLIDE 10: CLOSING ============ */
-    .slide-10 {
-      background: var(--black);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      color: var(--white);
-    }
-
-    .slide-10 .close-frame {
-      border: 4px solid var(--white);
-      background: var(--black);
-      padding: 60px 80px;
-      box-shadow: 12px 12px 0px var(--yellow);
-      position: relative;
-    }
-
-    .slide-10 .close-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(40px, 5vw, 80px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      color: var(--white);
-      margin-bottom: 24px;
-    }
-
-    .slide-10 .close-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--cream);
-      margin-bottom: 40px;
-    }
-
-    .slide-10 .close-btn {
-      display: inline-block;
-      border: 3px solid var(--white);
-      padding: 16px 40px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: 6px 6px 0px var(--white);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .slide-10 .close-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0px var(--white);
-    }
-
-    .slide-10 .deco-star {
-      position: absolute;
-      top: -20px;
-      right: 60px;
-      width: 50px;
-      height: 50px;
-      background: var(--pink);
-      border: 3px solid var(--white);
-      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    }
-
-    .slide-10 .deco-dots-bottom {
-      position: absolute;
-      bottom: 40px;
-      left: 40px;
-      width: 100px;
-      height: 100px;
-      background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
-      background-size: 16px 16px;
-      opacity: 0.3;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 1024px) {
-      .slide {
-        padding: 40px;
-      }
-      .slide-2 {
-        flex-direction: column;
-      }
-      .slide-6 {
-        flex-direction: column;
-      }
-      .slide-6 .split-content {
-        border-left: none;
-        border-top: var(--border);
-      }
-      .slide-3 .cards-row {
-        flex-direction: column;
-      }
-      .slide-7 .timeline {
-        flex-direction: column;
-      }
-      .slide-7 .timeline-step {
-        margin-right: 0;
-        margin-bottom: -4px;
-      }
-      .slide-7 .step-connector {
-        display: none;
-      }
-      .slide-8 .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      .slide-8 .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-1 .hero-frame {
-        padding: 32px;
-      }
-      .slide-5 .quote-frame {
-        padding: 32px;
-      }
-    }
-
-/* ---- Additions for this deck. Same tokens, borders, shadows and type as BlockFrame. ---- */
-
-/* CJK glyphs are taller than Latin caps: loosen the tightest display leading. */
-.nb-heading-xl { line-height: 1.08; }
-.nb-heading-lg { line-height: 1.12; }
-.nb-heading-md { line-height: 1.2; }
-.slide-5 .quote-text { line-height: 1.3; }
-.slide-10 .close-title { line-height: 1.1; }
-
-.home-link {
-  position: fixed; top: 20px; right: 24px; z-index: 1000;
-  text-decoration: none; color: var(--black);
-}
-.home-link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-
-/* background modifiers so repeated layouts can cycle the palette */
-.slide.bg-pink { background: var(--pink); }
-.slide.bg-blue { background: var(--blue); }
-.slide.bg-green { background: var(--green); }
-.slide.bg-yellow { background: var(--yellow); }
-.slide.bg-cream { background: var(--cream); }
-.slide.bg-offwhite { background: var(--offwhite); }
-
-/* chapter slides reuse .slide-6 (split) and .slide-2 (two column) */
-.slide-6 .visual-box { flex-direction: column; gap: 14px; padding: 24px; text-align: center; }
-.slide-6 .visual-box .big {
-  font-family: 'Inter', 'Noto Sans TC', sans-serif; font-weight: 900; line-height: 1.05;
-  letter-spacing: -0.02em; color: var(--black); overflow-wrap: anywhere;
-}
-.slide-6 .visual-box .cap {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 15px;
-  border: 3px solid var(--black); background: var(--white); padding: 6px 12px; color: var(--black);
-}
-.slide-6 .split-content { gap: 22px; padding-bottom: 96px; }
-.slide-6 .ch-no {
-  position: absolute; left: 40px; bottom: 96px; color: var(--white);
-  font-family: 'Inter', sans-serif; font-weight: 900; font-size: 120px; line-height: 1; opacity: .16;
-}
-.slide-2 { padding-bottom: 100px; }
-.slide-2 .intro-card h3 { text-transform: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.slide-2 .intro-card h3 small {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 13px; letter-spacing: .02em;
-}
-.slide-2 .stat-pill { max-width: 100%; white-space: normal; line-height: 1.4; }
-.slide-2 .warn {
-  border: 3px solid var(--black); background: var(--white); padding: 12px 16px;
-  font-size: 15px; line-height: 1.5; font-weight: 500; max-width: 480px; box-shadow: var(--shadow-sm);
-}
-.slide-2 .warn b { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 13px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
-
-/* comparison table (new layout, built from nb-card + label grammar) */
-.slide-cmp { background: var(--offwhite); flex-direction: column; justify-content: center; padding-bottom: 100px; }
-.slide-cmp .slide-header { margin-bottom: 28px; }
-.cmp { border: var(--border); background: var(--white); box-shadow: var(--shadow); width: 100%; border-collapse: collapse; }
-.cmp th, .cmp td { border: 3px solid var(--black); padding: 11px 16px; text-align: left; font-size: 16px; line-height: 1.4; font-weight: 500; vertical-align: top; }
-.cmp thead th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.cmp thead th:nth-child(2) { background: var(--blue); }
-.cmp thead th:nth-child(3) { background: var(--pink); }
-.cmp thead th:nth-child(4) { background: var(--green); }
-.cmp tbody th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; background: var(--cream); white-space: nowrap; }
-.cmp td.hl { background: var(--yellow); font-weight: 700; }
-.cmp.dense th, .cmp.dense td { padding: 7px 14px; font-size: 15px; }
-
-/* five-step timeline */
-.slide-7 { padding-bottom: 100px; }
-.slide-7 .timeline-step:nth-child(4) { margin-right: -4px; }
-.slide-7 .timeline-step:nth-child(5) { background: var(--cream); margin-right: 0; }
-.slide-7 .timeline-step:last-child { margin-right: 0; }
-.slide-7 .step-title { text-transform: none; }
-.slide-9 .team-name { text-transform: none; }
-.slide-9 .team-avatar { font-size: 22px; }
-.slide-9 .team-grid.g5 { grid-template-columns: repeat(5, 1fr); gap: 16px; }
-.slide-9 .team-grid.g5 .team-card { padding: 16px; gap: 8px; }
-.slide-9 .team-grid.g5 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-.slide-9 .team-grid.g5 .team-name { font-size: 17px; }
-.slide-9 .team-grid.g5 .team-card:nth-child(7) .team-avatar { background: var(--green); }
-.slide-9 .team-grid.g5 .team-card:nth-child(8) .team-avatar { background: var(--yellow); }
-.slide-9 .team-grid.g5 .team-card:nth-child(9) .team-avatar { background: var(--pink); }
-.slide-9 .team-grid.g5 .team-card:nth-child(10) .team-avatar { background: var(--blue); }
-.slide-8 { padding-bottom: 100px; }
-.slide-8 .stat-sub { font-size: 14px; line-height: 1.45; font-weight: 500; margin-top: 10px; }
-
-@media (max-width: 1024px) {
-  html, body { overflow: auto; }
-  .slide { position: relative; height: auto; min-height: 100vh; }
-  .slide-9 .team-grid.g5 { grid-template-columns: repeat(2, 1fr); }
-  .cmp th, .cmp td { font-size: 13px; padding: 8px; }
-  .slide-6 .split-visual { min-height: 46vh; }
-}
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide { padding: 44px 60px; }
-  .slide-6 { padding: 0; }
-  .slide-6 .split-content { padding: 44px 60px 90px; gap: 16px; }
-  .slide-3 .slide-header, .slide-7 .slide-header, .slide-8 .slide-header { margin-bottom: 28px; }
-  .slide-9 .slide-header { margin-bottom: 20px; }
-  .slide-9 .team-card { padding: 16px; gap: 6px; }
-  .slide-9 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-  .cmp th, .cmp td { padding: 8px 14px; font-size: 15px; }
-  .cmp.dense th, .cmp.dense td { padding: 5px 12px; font-size: 14px; }
-}
-
-/* chapter slides: larger reading size (the demo copy is shorter than study notes) */
-.slide-6 .content-list { gap: 18px; }
-.slide-6 .content-list li { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.45; align-items: center; }
-.slide-2 .intro-card h3 { font-size: clamp(20px, 1.7vw, 26px); }
-.slide-2 .intro-card p { font-size: clamp(15px, 1.25vw, 19px); }
-.slide-9 .team-grid.g5 .team-bio { font-size: clamp(13px, 1.05vw, 16px); }
-
-/* statistical symbols are case-sensitive (t, z, r, n vs N): don't uppercase chapter text */
-.keepcase, .slide-2 .intro-card h3, .slide-2 .stat-pill, .cmp td, .slide-9 .team-role { text-transform: none; }
-
-/* chapter figure inside the split panel */
-.slide-6 .visual-box.figure { background: var(--white); aspect-ratio: auto; max-width: 560px; padding: 14px; display: block; }
-.slide-6 .visual-box.figure svg { display: block; width: 100%; height: auto; }
-.slide-6 .fig-cap { margin-top: 44px; max-width: 560px; color: var(--white); font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; font-weight: 500; text-align: center; position: relative; z-index: 1; }
-.slide-2 .warn { font-size: clamp(14px, 1.1vw, 17px); }
-
-/* ---- chapter structure: TOC, chapter opener, table slide, chapter menu ---- */
-.slide-toc a.team-card { text-decoration: none; color: var(--black); transition: all .15s ease; }
-.slide-toc a.team-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.slide-toc .team-grid.g5 { gap: 12px; }
-.slide-toc .team-grid.g5 .team-card { padding: 12px 14px; gap: 6px; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.slide-toc .team-grid.g5 .team-avatar { width: 40px; height: 40px; font-size: 16px; flex: none; }
-.slide-toc .team-grid.g5 .team-name { font-size: clamp(14px, 1.15vw, 18px); flex: 1; min-width: 0; line-height: 1.25; }
-.slide-toc .team-role { font-size: 12px; width: 100%; }
-.slide-open .hero-frame { max-width: 1000px; }
-.slide-open .hero-title { margin-bottom: 24px; max-width: 78%; }
-.slide-open .hero-subtitle { max-width: 620px; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.55; }
-.slide-open .open-no { position: absolute; right: 48px; bottom: 28px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: clamp(90px, 11vw, 170px); line-height: 1; opacity: .12; }
-.cmp.gen thead th { background: var(--yellow); }
-.cmp.gen thead th:nth-child(2), .cmp.gen thead th:nth-child(3), .cmp.gen thead th:nth-child(4) { background: var(--yellow); }
-.cmp.gen td, .cmp.gen th { font-size: clamp(14px, 1.2vw, 18px); }
-.take-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-.take-row .take { display: flex; gap: 12px; align-items: center; border: 3px solid var(--black); background: var(--white); padding: 10px 14px; box-shadow: var(--shadow-sm); font-size: clamp(13px, 1.05vw, 16px); line-height: 1.4; font-weight: 500; }
-.take-row .list-num { flex: none; width: 32px; height: 32px; border: 3px solid var(--black); background: var(--yellow); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-btn { position: fixed; top: 20px; right: 150px; z-index: 1001; cursor: pointer; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; background: var(--yellow); }
-.ch-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.ch-menu { position: fixed; top: 64px; right: 24px; z-index: 1001; width: min(340px, calc(100vw - 48px)); max-height: calc(100vh - 150px); overflow-y: auto; border: var(--border); background: var(--white); box-shadow: var(--shadow); padding: 8px; }
-.ch-menu[hidden] { display: none; }
-.ch-menu a { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; text-decoration: none; color: var(--black); font-size: 15px; font-weight: 500; line-height: 1.35; }
-.ch-menu a:hover, .ch-menu a.on { background: var(--offwhite); outline: 3px solid var(--black); }
-.ch-menu a b { font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-menu .ch-part { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 12px; font-weight: 700; letter-spacing: .08em; padding: 4px 10px; margin-top: 8px; border: 3px solid var(--black); }
-@media (max-width: 1024px) { .take-row { grid-template-columns: 1fr; } }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-toc .team-grid.g5 .team-card { padding: 9px 12px; }
-  .slide-cmp .slide-header { margin-bottom: 18px; }
-  .take-row { margin-top: 16px; }
-}
-.slide-open .deco-green-circle { display: none; }
-.cmp.gen td, .cmp.gen th { font-size: clamp(15px, 1.35vw, 20px); padding: 12px 16px; }
-.take-row .take { font-size: clamp(14px, 1.15vw, 17px); }
-
-.ch-menu a.here { background: var(--yellow); outline: 3px solid var(--black); }
-.slide-10 .close-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.slide-10 .close-btn.alt { background: var(--white); }
-
-/* ---- extra chapter slides ---- */
-.slide-9 .team-card .team-role { text-transform: none; }
-.slide-9 .team-bio { font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; }
-.fx-grid .fx-expr { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(15px, 1.35vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; background: var(--cream); border: 3px solid var(--black); padding: 8px 12px; }
-.slide-7 .step-title { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.3; }
-.slide-7 .step-desc { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.55; }
-.slide-3 .feature-card p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.55; }
-.slide-3 .feature-card { padding: 28px; }
-.slide-3 { padding-bottom: 100px; }
-.slide-quiz .team-name { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.4; font-weight: 700; }
-.slide-quiz details { margin-top: auto; }
-.slide-quiz summary { cursor: pointer; display: inline-block; border: 3px solid var(--black); background: var(--yellow); padding: 6px 14px; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 700; font-size: 13px; box-shadow: var(--shadow-sm); list-style: none; }
-.slide-quiz summary::-webkit-details-marker { display: none; }
-.slide-quiz details[open] summary { margin-bottom: 10px; }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-3 .feature-card { padding: 20px; }
-  .slide-3 .feature-icon { width: 48px; height: 48px; margin-bottom: 14px; font-size: 22px; }
-  .slide-7 .timeline-step { padding: 20px; }
-  .slide-7 .step-num { font-size: 36px; margin-bottom: 10px; }
-}
-
-/* ================= phones and small tablets: each slide becomes a scrolling page ================= */
-@media (max-width: 820px), (max-height: 520px) {
-  html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
-  .slides-container { width: 100%; height: auto; }
-  .slide { position: relative; width: 100%; height: auto; min-height: 100vh; min-height: 100dvh; padding: 76px 18px 100px; overflow: visible; }
-  .slide.active { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
-  .nb-heading-xl { font-size: 44px; }
-  .nb-heading-lg { font-size: 30px; }
-  .nb-heading-md { font-size: 23px; }
-  .nb-body { font-size: 16px; }
-  .nb-label { font-size: 12px; padding: 5px 10px; white-space: normal; line-height: 1.3; }
-  .slide .slide-header { margin-bottom: 20px !important; }
-  /* chrome */
-  .home-link { top: 12px; right: 12px; }
-  .ch-btn { top: 12px; right: auto; left: 12px; }
-  .ch-menu { top: 52px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 140px); }
-  .slide-counter { left: 12px; bottom: 12px; font-size: 12px; padding: 8px 12px; }
-  .nav-controls { right: 12px; bottom: 12px; gap: 8px; }
-  .nav-btn { width: 44px; height: 44px; }
-  /* decorations that only make sense on a wide canvas */
-  .slide-1 .deco-dots, .slide-1 .deco-pink-rect, .slide-1 .deco-green-circle, .slide-5 .deco-stripes, .slide-10 .deco-dots-bottom, .slide-6 .ch-no, .slide-open .open-no, .slide-3 .card-deco, .step-connector { display: none !important; }
-  .corner-bracket { width: 16px; height: 16px; }
-  /* cover / chapter opener */
-  .slide-1 { justify-content: center !important; }
-  .slide-1 .hero-frame { padding: 28px 20px 40px; max-width: none; box-shadow: var(--shadow-sm); }
-  .slide-open .hero-title { max-width: 100%; margin-bottom: 16px; }
-  .slide-1 .hero-subtitle, .slide-open .hero-subtitle { font-size: 16px; max-width: none; }
-  .slide-1 .deco-yellow-bar { left: 20px; width: auto; padding: 0 14px; }
-  /* split (figure) slide */
-  .slide-6 { padding: 0; }
-  .slide-6 .split-visual { flex: none; padding: 70px 18px 22px; overflow: visible; }
-  .slide-6 .split-visual .visual-label { display: none; }
-  .slide-6 .visual-box.figure { max-width: none; padding: 8px; border-width: 3px; }
-  .slide-6 .fig-cap { margin-top: 14px; font-size: 14px; }
-  .slide-6 .split-content { flex: none; padding: 24px 18px 100px; border-left: none; border-top: var(--border); gap: 16px; }
-  .slide-6 .content-list li { font-size: 16px; align-items: flex-start; }
-  /* two-column slides */
-  .slide-2 { gap: 20px; }
-  .slide-2 .col-left, .slide-2 .col-right { flex: none; gap: 16px; }
-  .slide-2 .intro-card { padding: 18px; }
-  .slide-2 .intro-card h3 { font-size: 19px; }
-  .slide-2 .intro-card p, .slide-2 .warn { font-size: 15px; max-width: none; }
-  /* grids */
-  .slide-9 .team-grid, .slide-9 .team-grid.g5, .slide-8 .stats-grid, .take-row { grid-template-columns: 1fr !important; gap: 12px; }
-  .slide-9 .team-card { padding: 16px; }
-  .slide-9 .team-name { font-size: 18px; }
-  .slide-9 .team-bio { font-size: 15px; }
-  .slide-8 .stat-card { transform: none !important; padding: 20px; }
-  .slide-3 .cards-row { flex-direction: column; gap: 14px; }
-  .slide-3 .feature-card { padding: 18px; box-shadow: var(--shadow-sm); display: flex; gap: 14px; align-items: flex-start; }
-  .slide-3 .feature-icon { width: 40px; height: 40px; font-size: 20px; margin: 0; flex: none; }
-  .slide-3 .feature-card p { font-size: 15px; }
-  .slide-7 .timeline { flex-direction: column; }
-  .slide-7 .timeline-step { margin: 0 0 -4px 0 !important; padding: 18px; }
-  .slide-7 .step-num { font-size: 30px; margin-bottom: 6px; }
-  .fx-grid .fx-expr { font-size: 16px; }
-  /* tables: one card per row */
-  .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: 100%; }
-  .cmp { border: none; box-shadow: none; background: none; }
-  .cmp thead { display: none; }
-  .cmp tr { border: var(--border); background: var(--white); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
-  .cmp th, .cmp td, .cmp.dense th, .cmp.dense td, .cmp.gen th, .cmp.gen td { border: none; border-bottom: 2px solid var(--black); padding: 9px 14px; font-size: 15px; white-space: normal; }
-  .cmp tr > :last-child { border-bottom: none; }
-  .cmp tbody th { font-size: 16px; background: var(--yellow); }
-  .cmp td[data-label]::before { content: attr(data-label); display: block; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 11px; font-weight: 700; letter-spacing: .06em; opacity: .6; margin-bottom: 2px; }
-  .take-row { margin-top: 6px; }
-  /* chart */
-  .slide-4 .chart-frame { max-height: none; width: 100%; padding: 16px; overflow: visible; }
-  .slide-4 .chart-header { flex-direction: column; gap: 10px; }
-  .slide-4 .chart-legend { flex-wrap: wrap; gap: 8px 12px; }
-  .slide-4 .chart-body { flex-direction: column; gap: 14px; }
-  .chart-svg { height: auto; }
-  .slide-4 .data-column { flex: none; width: 100%; flex-direction: row; gap: 8px; }
-  .slide-4 .data-box { padding: 10px 6px; }
-  .slide-4 .data-box .data-num { font-size: 20px; }
-  .slide-4 .data-box .data-label { font-size: 10px; }
-  /* quote + closing */
-  .slide-5 { justify-content: center !important; }
-  .slide-5 .quote-frame { padding: 36px 22px 26px; }
-  .slide-5 .quote-text { font-size: 26px; }
-  .slide-10 { justify-content: center !important; }
-  .slide-10 .close-frame { padding: 32px 20px; box-shadow: 8px 8px 0 var(--yellow); }
-  .slide-10 .close-title { font-size: 34px; }
-  .slide-10 .close-row { flex-direction: column; align-items: stretch; }
-  .slide-10 .close-btn { padding: 14px 20px; }
-}
-.slide-7[data-ch] .step-connector { display: none; }
-
-.slide-fig2 .fig2-body { font-size: clamp(14px, 1.2vw, 18px); line-height: 1.7; font-weight: 500; }
-@media (max-width: 820px), (max-height: 520px) { .slide-fig2 .fig2-body { font-size: 15px; } }
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH10 單因子變異數分析 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
 </head>
 <body>
+<main class="deck">
 
-  <div class="slide-counter" id="slideCounter">01 / 12</div>
-  <a class="nb-label home-link" href="../index.html">← 學習計畫</a>
-  <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
-  <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
-    <a href="../slides.html">全書簡報(目錄與版本比對)</a>
-    <div class="ch-part" style="background:var(--blue);">描述資料</div>
-    <a href="ch01.html"><b>01</b>引介社會科學研究的原則與術語</a>
-    <a href="ch02.html"><b>02</b>集中趨勢之測量</a>
-    <a href="ch03.html"><b>03</b>變異性之測量</a>
-    <div class="ch-part" style="background:var(--pink);">推論的地基</div>
-    <a href="ch04.html"><b>04</b>常態分布</a>
-    <a href="ch05.html"><b>05</b>標準化與 z 分數</a>
-    <a href="ch06.html"><b>06</b>標準誤</a>
-    <a href="ch07.html"><b>07</b>統計顯著性、效應量與信賴區間</a>
-    <div class="ch-part" style="background:var(--yellow);">關係與預測</div>
-    <a href="ch08.html"><b>08</b>相關</a>
-    <a href="ch13.html"><b>13</b>迴歸</a>
-    <div class="ch-part" style="background:var(--green);">比較平均數</div>
-    <a href="ch09.html"><b>09</b>t 檢定</a>
-    <a href="ch10.html" class="here"><b>10</b>單因子變異數分析</a>
-    <a href="ch11.html"><b>11</b>多因子變異數分析</a>
-    <a href="ch12.html"><b>12</b>重複測量變異數分析</a>
-    <div class="ch-part" style="background:var(--cream);">類別與量表</div>
-    <a href="ch14.html"><b>14</b>卡方獨立性檢定</a>
-    <a href="ch15.html"><b>15</b>資料化約的技術──因素分析與信度分析</a>
-  </nav>
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 10 章</span>
+      <h1>單因子變異數分析 <span class="en">One-Way Analysis of Variance</span></h1>
+      <p class="big">三組以上的平均數，怎麼一次比完？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
 
-  <div class="nav-controls">
-    <button class="nav-btn" onclick="prevSlide()" aria-label="上一頁">&#8592;</button>
-    <button class="nav-btn" onclick="nextSlide()" aria-label="下一頁">&#8594;</button>
-  </div>
+  <!-- 2 三種洋芋片 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <h2>三種口味的洋芋片，哪一種最好吃？</h2>
+    <div class="split">
+      <div>
+        <p>找一群人，<b>每人只吃一種</b>口味，給 1–7 分。</p>
+        <div class="term"><b>自變項</b><span class="en">independent variable</span>
+          <span>用來分組的類別：這裡是「口味」。</span></div>
+        <div class="term"><b>依變項</b><span class="en">dependent variable</span>
+          <span>量出來的連續分數：這裡是「喜好分數」。</span></div>
+      </div>
+      <div>
+        <div class="term"><b>單因子變異數分析</b><span class="en">one-way ANOVA</span>
+          <span>只有<b>一個</b>自變項，分成兩組以上，比各組依變項的<b>平均數</b>有沒有不同。</span></div>
+        <p class="say">只比兩組時，它和 t 檢定的結論一樣：F 值就是 t 值的平方。所以通常三組以上才用它。</p>
+      </div>
+    </div>
+  </section>
 
-  <div class="slides-container">
+  <!-- 3 型一錯誤膨脹 -->
+  <section class="slide yellow">
+    <span class="tag">為什麼不做好幾次 t 檢定？</span>
+    <div class="split">
+      <div>
+        <h2>比越多次，越容易冤枉</h2>
+        <p>三組要兩兩比 <b>3 次</b>。每一次都有一點機會把「其實沒差」說成「有差」。</p>
+        <div class="term"><b>型一錯誤</b><span class="en">Type I error</span>
+          <span>其實沒有差異，卻判定有顯著差異。</span></div>
+        <p>次數一多，機會會累積，叫<b>型一錯誤膨脹</b>。ANOVA 用<b>一個 F 檢定</b>一次比完。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-infl viewBox="0 0 400 240" aria-label="組數越多，至少誤判一次的機會越高"></svg></div>
+        <div class="ctl"><span>組數</span><input type="range" min="2" max="7" step="1" value="3" data-c10-k aria-label="組數"><span class="out" data-c10-kout></span></div>
+        <p class="say" style="margin-top:0.3em">粗略估算：每次都用 .05，而且假設彼此無關。</p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-1 slide-open" data-ch="10" style="background:var(--green);">
-  <div class="deco-dots"></div>
-  <div class="hero-frame"><div class="corner-bracket tl"></div><div class="corner-bracket tr"></div><div class="corner-bracket bl"></div><div class="corner-bracket br"></div>
-    <div class="nb-label hero-label keepcase">第 10 章 · 比較平均數</div>
-    <h1 class="nb-heading-lg hero-title keepcase">單因子變異數分析</h1>
-    <p class="hero-subtitle">比三組以上平均數時,用組間對組內變異的 F 比率一次檢定,再靠事後比較找出誰不同。</p>
-    <div class="open-no">10</div>
-    <div class="deco-pink-rect"></div><div class="deco-green-circle"></div><div class="deco-yellow-bar">p.118–133</div>
-  </div></section>
+  <!-- 4 組間 vs 組內 -->
+  <section class="slide">
+    <span class="tag">ANOVA 的核心想法</span>
+    <div class="split">
+      <div>
+        <h2>差距是真的，還是雜訊？</h2>
+        <div class="term"><b>組間</b><span class="en">between group</span>
+          <span>各組<b>平均數</b>彼此差多少。</span></div>
+        <div class="term"><b>組內</b><span class="en">within-group</span>
+          <span>同一組的人彼此差多少，當作<b>隨機誤差</b>（random error）。</span></div>
+        <p><b>F 值</b> ≈ 組間 ÷ 組內。組和組差很多、組裡又很整齊，F 就大。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-bw viewBox="0 0 400 250" aria-label="三組的點圖，拉桿改變組間差距和組內散開程度"></svg></div>
+        <div class="ctl"><span>組間</span><input type="range" min="0" max="2.5" step="0.1" value="1.5" data-c10-d aria-label="組平均數拉開的距離"><span>組內</span><input type="range" min="0.2" max="1.2" step="0.1" value="1" data-c10-s aria-label="組內散開的程度"></div>
+        <p style="font-size:0.85em">F = <span class="out" data-c10-f></span>　<span data-c10-fv></span></p>
+      </div>
+    </div>
+    <p class="say">每組 5 人、共 3 組，數字是練習用的。</p>
+  </section>
 
-<section class="slide slide-6" data-ch="10">
-  <div class="split-visual"><div class="ch-no">10</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="組間變異與組內變異" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><path d="M-4 150 L-4.0 148.9 L0.0 148.6 L4.0 148.1 L8.0 147.5 L12.0 146.7 L16.0 145.8 L20.0 144.6 L24.0 143.2 L28.0 141.5 L32.0 139.4 L36.0 137.0 L40.0 134.2 L44.0 131.0 L48.0 127.4 L52.0 123.3 L56.0 118.8 L60.0 114.0 L64.0 108.8 L68.0 103.3 L72.0 97.6 L76.0 91.8 L80.0 86.0 L84.0 80.3 L88.0 74.9 L92.0 69.8 L96.0 65.3 L100.0 61.4 L104.0 58.2 L108.0 55.9 L112.0 54.5 L116.0 54.0 L120.0 54.5 L124.0 55.9 L128.0 58.2 L132.0 61.4 L136.0 65.3 L140.0 69.8 L144.0 74.9 L148.0 80.3 L152.0 86.0 L156.0 91.8 L160.0 97.6 L164.0 103.3 L168.0 108.8 L172.0 114.0 L176.0 118.8 L180.0 123.3 L184.0 127.4 L188.0 131.0 L192.0 134.2 L196.0 137.0 L200.0 139.4 L204.0 141.5 L208.0 143.2 L212.0 144.6 L216.0 145.8 L220.0 146.7 L224.0 147.5 L228.0 148.1 L232.0 148.6 L236.0 148.9 L236 150 Z" fill="#bfe6ff" stroke="#111" stroke-width="1.6" opacity=".9"/><path d="M140 150 L140.0 148.9 L144.0 148.6 L148.0 148.1 L152.0 147.5 L156.0 146.7 L160.0 145.8 L164.0 144.6 L168.0 143.2 L172.0 141.5 L176.0 139.4 L180.0 137.0 L184.0 134.2 L188.0 131.0 L192.0 127.4 L196.0 123.3 L200.0 118.8 L204.0 114.0 L208.0 108.8 L212.0 103.3 L216.0 97.6 L220.0 91.8 L224.0 86.0 L228.0 80.3 L232.0 74.9 L236.0 69.8 L240.0 65.3 L244.0 61.4 L248.0 58.2 L252.0 55.9 L256.0 54.5 L260.0 54.0 L264.0 54.5 L268.0 55.9 L272.0 58.2 L276.0 61.4 L280.0 65.3 L284.0 69.8 L288.0 74.9 L292.0 80.3 L296.0 86.0 L300.0 91.8 L304.0 97.6 L308.0 103.3 L312.0 108.8 L316.0 114.0 L320.0 118.8 L324.0 123.3 L328.0 127.4 L332.0 131.0 L336.0 134.2 L340.0 137.0 L344.0 139.4 L348.0 141.5 L352.0 143.2 L356.0 144.6 L360.0 145.8 L364.0 146.7 L368.0 147.5 L372.0 148.1 L376.0 148.6 L380.0 148.9 L380 150 Z" fill="#ffe08a" stroke="#111" stroke-width="1.6" opacity=".9"/><path d="M284 150 L284.0 148.9 L288.0 148.6 L292.0 148.1 L296.0 147.5 L300.0 146.7 L304.0 145.8 L308.0 144.6 L312.0 143.2 L316.0 141.5 L320.0 139.4 L324.0 137.0 L328.0 134.2 L332.0 131.0 L336.0 127.4 L340.0 123.3 L344.0 118.8 L348.0 114.0 L352.0 108.8 L356.0 103.3 L360.0 97.6 L364.0 91.8 L368.0 86.0 L372.0 80.3 L376.0 74.9 L380.0 69.8 L384.0 65.3 L388.0 61.4 L392.0 58.2 L396.0 55.9 L400.0 54.5 L404.0 54.0 L408.0 54.5 L412.0 55.9 L416.0 58.2 L420.0 61.4 L424.0 65.3 L428.0 69.8 L432.0 74.9 L436.0 80.3 L440.0 86.0 L444.0 91.8 L448.0 97.6 L452.0 103.3 L456.0 108.8 L460.0 114.0 L464.0 118.8 L468.0 123.3 L472.0 127.4 L476.0 131.0 L480.0 134.2 L484.0 137.0 L488.0 139.4 L492.0 141.5 L496.0 143.2 L500.0 144.6 L504.0 145.8 L508.0 146.7 L512.0 147.5 L516.0 148.1 L520.0 148.6 L524.0 148.9 L524 150 Z" fill="#ffc2d6" stroke="#111" stroke-width="1.6" opacity=".9"/><line x1="20" y1="150" x2="500" y2="150" stroke="#111" stroke-width="1.6"/>
-      <line x1="116" y1="150" x2="116" y2="40" stroke="#111" stroke-width="1.6" stroke-dasharray="4 3"/><text x="116" y="168" font-size="13" font-weight="500" text-anchor="middle" fill="#111">第 1 組</text><line x1="260" y1="150" x2="260" y2="40" stroke="#111" stroke-width="1.6" stroke-dasharray="4 3"/><text x="260" y="168" font-size="13" font-weight="500" text-anchor="middle" fill="#111">第 2 組</text><line x1="404" y1="150" x2="404" y2="40" stroke="#111" stroke-width="1.6" stroke-dasharray="4 3"/><text x="404" y="168" font-size="13" font-weight="500" text-anchor="middle" fill="#111">第 3 組</text>
-      <line x1="116" y1="30" x2="404" y2="30" stroke="#111" stroke-width="1.6" marker-start="url(#fa)" marker-end="url(#fa)"/><text x="260" y="22" font-size="13" font-weight="700" text-anchor="middle" fill="#111">組間:各組平均數彼此差多遠</text>
-      <line x1="220" y1="120" x2="300" y2="120" stroke="#111" stroke-width="1.6" marker-start="url(#fa)" marker-end="url(#fa)"/><text x="260" y="112" font-size="12" font-weight="700" text-anchor="middle" fill="#111">組內</text>
-      <rect x="120" y="186" width="280" height="40" rx="20" fill="#b9f0b4" stroke="#111" stroke-width="1.6"/><text x="260" y="211" font-size="15" font-weight="700" text-anchor="middle" fill="#111">F = 組間均方 ÷ 組內均方</text></svg></div>
-    <div class="fig-cap">F 值比較組與組之間的差異,和各組內部的差異。</div>
-    <div class="visual-label">CH 10 · p.118–133</div></div>
-  <div class="split-content">
-    <div><div class="nb-label keepcase nb-label-yellow">比較平均數 · 單因子變異數分析</div></div>
-    <h2 class="nb-heading-md keepcase">ANOVA:一個 F 比多組</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>三組以上不做多次 t 檢定,避免型一錯誤膨脹</span></li><li><span class="list-num">02</span><span>總變異 = 組間 + 組內,SST = SSb + SSe</span></li><li><span class="list-num">03</span><span>平方和除以自由度得均方,F = MSb / MSe</span></li><li><span class="list-num">04</span><span>F 顯著後用 Tukey HSD 找差異,並報告 η²</span></li></ul>
-    <div><a class="nb-btn" href="../whiteboard.html#ch10">在白板打開這一章</a></div>
-  </div></section>
+  <!-- 5 拆一個人的分數 -->
+  <section class="slide pink">
+    <span class="tag">把差距拆成兩段</span>
+    <h2>小明比全校高 15 分，是哪裡來的？</h2>
+    <div class="split">
+      <div>
+        <p>全校平均 70，班平均 80，小明考 85。</p>
+        <p><b>15</b> = 班級比全校高 <b>10</b> ＋ 小明比自己班高 <b>5</b></p>
+        <div class="term"><b>總平均數</b><span class="en">grand mean</span>
+          <span>所有組的人合起來的平均，符號 <u style="text-decoration:overline">X</u><sub>T</sub>。</span></div>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div class="chart"><svg data-c10-dev viewBox="0 0 400 240" aria-label="總離差等於組間離差加組內離差"></svg></div>
+    </div>
+  </section>
 
-<section class="slide slide-2 bg-yellow" data-ch="10">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow">CH 10 · 關鍵術語</div></div>
-    <h2 class="nb-heading-lg keepcase">單因子變異數分析</h2>
-    <p class="nb-body" style="max-width:480px;">比三組以上平均數時,用組間對組內變異的 F 比率一次檢定,再靠事後比較找出誰不同。</p>
-    <div class="warn"><b>比喻 · 三個班的成績</b>班與班之間的差距(組間),如果遠大於同班同學彼此的差距(組內),才能說這三個班真的不一樣。</div>
-    <div><span class="stat-pill">F 值:F = MSb / MSe</span></div>
-  </div>
-  <div class="col-right"><div class="intro-card"><h3>F 值<small>F value / F ratio</small></h3><p>組間均方除以誤差均方;組間差異相對於組內雜訊有多大。</p></div><div class="intro-card"><h3>組間與組內變異<small>between-group / within-group</small></h3><p>總變異拆成兩塊:組平均數之間的差異,與同組內個體之間的差異。</p></div><div class="intro-card"><h3>平方和<small>sum of squares</small></h3><p>離差平方的加總;SST = SSb + SSe 是 ANOVA 的關鍵等式。</p></div></div>
-</section>
+  <!-- 6 平方和 -->
+  <section class="slide">
+    <span class="tag">把每個人的差距加起來</span>
+    <h2>平方和：差距平方後全部加總</h2>
+    <p>差距有正有負，直接加會抵消，所以先<b>平方</b>再加，叫<b>平方和</b>（sum of squares, SS）。</p>
+    <div class="row">
+      <div class="card"><b>組間平方和</b><span class="en">sum of squares between</span>SSb = Σ n(<u style="text-decoration:overline">X</u> − <u style="text-decoration:overline">X</u><sub>T</sub>)²<br><span class="soft" style="font-size:0.85em">組平均離總平均多遠；組裡每個人都帶著這段差距，所以乘上人數 n。</span></div>
+      <div class="card"><b>誤差平方和</b><span class="en">sum of squares error</span>SSe = Σ(X − <u style="text-decoration:overline">X</u>)²<br><span class="soft" style="font-size:0.85em">每個人離自己組平均多遠，每組算完再加總。</span></div>
+      <div class="card"><b>總平方和</b><span class="en">sum of squares total</span>SST = Σ(X − <u style="text-decoration:overline">X</u><sub>T</sub>)²<br><span class="soft" style="font-size:0.85em">每個人離總平均多遠。</span></div>
+    </div>
+    <p class="big" style="margin-top:0.7em">關鍵等式：SST = SSb + SSe</p>
+  </section>
 
-<section class="slide slide-cmp" data-ch="10">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 10 · 一張表看懂</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">ANOVA 把變異切成兩塊</h2></div>
-  <table class="cmp gen"><thead><tr><th>來源</th><th>在量什麼</th><th>自由度</th></tr></thead><tbody>
-  <tr><th>組間</th><td data-label="在量什麼">各組平均數離總平均多遠</td><td data-label="自由度">組數 − 1</td></tr><tr><th>組內(誤差)</th><td data-label="在量什麼">每個人離自己那組的平均多遠</td><td data-label="自由度">總人數 − 組數</td></tr><tr><th>F</th><td data-label="在量什麼">組間均方 ÷ 組內均方</td><td data-label="自由度">用兩個自由度查 F 表</td></tr>
-  </tbody></table>
-  <div class="take-row"><div class="take"><span class="list-num">01</span><span>F = 組間均方 ÷ 組內均方</span></div><div class="take"><span class="list-num">02</span><span>連做好幾次 t 檢定會讓型一錯誤膨脹,所以改用一次 ANOVA</span></div><div class="take"><span class="list-num">03</span><span>F 顯著只說「至少有一組不同」,要做事後比較才知道是哪幾組</span></div></div></section>
+  <!-- 7 均方與 F -->
+  <section class="slide yellow">
+    <span class="tag">總量換成平均量</span>
+    <div class="split">
+      <div>
+        <h2>均方：平方和 ÷ 自由度</h2>
+        <p>人多的班總分一定高，比總分不公平。平方和也一樣，要先「平均」才能比。</p>
+        <div class="term"><b>均方</b><span class="en">mean square</span>
+          <span>平方和除以<b>自由度</b>（degrees of freedom, df）。</span></div>
+        <p class="say" style="color:#333">K = 組數，N = 所有人數。誤差均方也叫組內均方（mean square within, MSw）。</p>
+      </div>
+      <div>
+        <table>
+          <tr><th></th><th>平方和</th><th>自由度</th><th>均方</th></tr>
+          <tr><td>組間</td><td>SSb</td><td>K − 1</td><td>MSb</td></tr>
+          <tr><td>誤差</td><td>SSe</td><td>N − K</td><td>MSe</td></tr>
+        </table>
+        <div class="card" style="margin-top:0.8em"><b>F = MSb ÷ MSe</b><br>組間均方 ÷ 誤差均方</div>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-6 slide-fig2" data-ch="10">
-  <div class="split-visual"><div class="ch-no">10</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ANOVA 的變異分割" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><text x="260" y="26" font-size="15" font-weight="700" text-anchor="middle" fill="#111">總變異 = 組間變異 + 組內變異</text>
-      <rect x="40" y="44" width="440" height="40" fill="#eee" stroke="#111" stroke-width="1.5"/><text x="260" y="69" font-size="13" font-weight="500" text-anchor="middle" fill="#111">總變異(每個人離總平均多遠)</text>
-      <line x1="150" y1="86" x2="150" y2="106" stroke="#111" stroke-width="1.6" marker-end="url(#fa)"/><line x1="370" y1="86" x2="370" y2="106" stroke="#111" stroke-width="1.6" marker-end="url(#fa)"/>
-      <rect x="40" y="110" width="250" height="40" fill="#b9f0b4" stroke="#111" stroke-width="1.5"/><text x="165" y="135" font-size="13" font-weight="700" text-anchor="middle" fill="#111">組間:組平均離總平均</text>
-      <rect x="290" y="110" width="190" height="40" fill="#ffc2d6" stroke="#111" stroke-width="1.5"/><text x="385" y="135" font-size="13" font-weight="700" text-anchor="middle" fill="#111">組內:誤差</text>
-      <text x="165" y="172" font-size="12" font-weight="500" text-anchor="middle" fill="#111">÷ (組數 − 1) = 組間均方</text><text x="385" y="172" font-size="12" font-weight="500" text-anchor="middle" fill="#111">÷ (總人數 − 組數) = 組內均方</text>
-      <text x="260" y="206" font-size="13" font-weight="500" text-anchor="middle" fill="#444">綠色那塊相對於粉紅色越大,F 越大;</text><text x="260" y="226" font-size="13" font-weight="500" text-anchor="middle" fill="#444">F 顯著後,再用事後比較找出是哪兩組不同</text></svg></div>
-    <div class="fig-cap">ANOVA 就是把總變異切成兩塊再相比。</div></div>
-  <div class="split-content">
-    <div><div class="nb-label nb-label-yellow keepcase">CH 10 · 再看一張圖</div></div>
-    <h2 class="nb-heading-md keepcase">ANOVA 的變異分割</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>總變異可以切成組間與組內兩塊</span></li><li><span class="list-num">02</span><span>各自除以自由度,得到兩個均方</span></li><li><span class="list-num">03</span><span>組間均方相對於組內均方越大,F 越大</span></li></ul>
-  </div></section>
+  <!-- 8 F 分布與臨界值 -->
+  <section class="slide">
+    <span class="tag">F 要多大才算數？</span>
+    <div class="split">
+      <div>
+        <h2>查表：和臨界值比</h2>
+        <div class="term"><b>虛無假設</b><span class="en">null hypothesis</span>
+          <span>各組的母體平均數都一樣。這時 F 多半在 1 附近。</span></div>
+        <div class="term"><b>臨界值</b><span class="en">critical value</span>
+          <span>用組間、誤差<b>兩個自由度</b>查 F 表。算出來的 F 比它大，才說有顯著差異。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-fd viewBox="0 0 400 240" aria-label="自由度 2 和 12 的 F 分布，塗出比所選 F 值更大的部分"></svg></div>
+        <div class="ctl"><span>F</span><input type="range" min="0.2" max="8" step="0.02" value="4.94" data-c10-fx aria-label="算出來的 F 值"><span class="out" data-c10-fp></span></div>
+      </div>
+    </div>
+    <p class="say">圖是 df = 2 和 12 的 F 分布，臨界值 3.88（α = .05）。</p>
+  </section>
 
-<section class="slide slide-9 bg-blue" data-ch="10">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 10 · 更多術語</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章還會遇到的詞</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-name">均方</div><div class="team-role keepcase">mean square</div><div class="team-bio">平方和除以自由度,把總量換成平均量後才能相除成 F。</div></div><div class="team-card"><div class="team-name">型一錯誤膨脹</div><div class="team-role keepcase">Type I error inflation</div><div class="team-bio">t 檢定做越多次,誤判為顯著的機會越高,這是改用 ANOVA 的理由。</div></div><div class="team-card"><div class="team-name">事後比較</div><div class="team-role keepcase">post hoc tests</div><div class="team-bio">F 顯著後逐對比較各組平均數,找出究竟哪幾組不同。</div></div><div class="team-card"><div class="team-name">Tukey HSD</div><div class="team-role keepcase">Tukey honestly significant difference</div><div class="team-bio">常用事後比較;兩組平均數差除以 √(MSe/ng),對照學生化全距臨界值。</div></div><div class="team-card"><div class="team-name">事前比較</div><div class="team-role keepcase">a priori contrasts</div><div class="team-bio">依假設事先計畫的特定對比,可將數組合併後再比較。</div></div><div class="team-card"><div class="team-name">η² 效應量</div><div class="team-role keepcase">eta squared</div><div class="team-bio">依變項變異中可由分組解釋的比例,性質等同決定係數。</div></div></div></section>
+  <!-- 9 一起算：冰淇淋 -->
+  <section class="slide yellow">
+    <span class="tag">一起算（書上的例子）</span>
+    <h2>5、8、12 歲孩子，喜不喜歡泡泡糖口味冰淇淋？</h2>
+    <div class="split">
+      <div>
+        <div class="card" style="font-size:0.85em" data-c10-steps>
+          <p>① 三組各 5 人，1–5 分；平均 4.2、3.8、2.4</p>
+          <p>② 總平均數 <u style="text-decoration:overline">X</u><sub>T</sub> = 3.47</p>
+          <p>③ SSb = 8.90，SSe = 10.8</p>
+          <p>④ df：組間 3 − 1 = 2，誤差 15 − 3 = 12</p>
+          <p>⑤ MSb = 8.90 ÷ 2 = 4.45</p>
+          <p>⑥ MSe = 10.8 ÷ 12 = 0.90</p>
+          <p>⑦ F = 4.45 ÷ 0.90 = <b>4.94</b></p>
+          <p>⑧ 4.94 &gt; 臨界值 3.88 → <b>顯著</b></p>
+        </div>
+        <div class="ctl"><button type="button" data-c10-next>下一步</button><button type="button" data-c10-reset>重來</button><span>第 <span class="out" data-c10-sn>1</span> / 8 步</span></div>
+      </div>
+      <div class="chart"><svg data-c10-ice viewBox="0 0 400 240" aria-label="三組的平均喜好分數和總平均數"></svg></div>
+    </div>
+  </section>
 
-<section class="slide slide-9 bg-offwhite" data-ch="10">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 10 · 公式</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章的公式</h2></div>
-  <div class="team-grid fx-grid"><div class="team-card"><div class="team-role keepcase">F 值</div><div class="fx-expr">F = MSb / MSe</div><div class="team-bio">組間均方除以誤差均方(組內均方)</div></div><div class="team-card"><div class="team-role keepcase">誤差平方和</div><div class="fx-expr">SSe = Σ(X − X̄₁)² + Σ(X − X̄₂)² + … + Σ(X − X̄_k)²</div><div class="team-bio">各組內個別值與該組平均數的離差平方,全部加總</div></div><div class="team-card"><div class="team-role keepcase">組間平方和</div><div class="fx-expr">SSb = Σ[ n (X̄ − X̄_T)² ]</div><div class="team-bio">組平均數減總平均數,平方後乘該組人數再加總</div></div><div class="team-card"><div class="team-role keepcase">總平方和</div><div class="fx-expr">SST = Σ(X − X̄_T)² = SSb + SSe</div><div class="team-bio">ANOVA 拆解變異的核心等式</div></div><div class="team-card"><div class="team-role keepcase">均方</div><div class="fx-expr">MSb = SSb / (K − 1);MSe = SSe / (N − K)</div><div class="team-bio">平方和除以各自的自由度</div></div><div class="team-card"><div class="team-role keepcase">Tukey HSD</div><div class="fx-expr">Tukey HSD = (X̄₁ − X̄₂) / s_x̄,s_x̄ = √( MSe / ng )</div><div class="team-bio">各組人數相同時,每對比較共用同一個標準誤</div></div></div></section>
+  <!-- 10 Tukey HSD -->
+  <section class="slide">
+    <span class="tag">F 顯著之後</span>
+    <div class="split">
+      <div>
+        <h2>到底是哪兩組不同？</h2>
+        <div class="term"><b>事後比較</b><span class="en">post hoc tests</span>
+          <span>F 顯著只說「至少有兩組不同」，要再一對一對檢查。</span></div>
+        <div class="term"><b>Tukey HSD（誠實顯著差異）</b><span class="en">Tukey HSD</span>
+          <span>（兩組平均數相減）÷ √(MSe ÷ n<sub>g</sub>)，n<sub>g</sub> 是每組人數。再和<b>學生化全距統計量</b>（studentized range statistic）的臨界值比。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-tk viewBox="0 0 400 240" aria-label="冰淇淋例子三組平均數，選一對看 Tukey 值是否超過臨界值 3.77"></svg></div>
+        <div class="ctl"><button type="button" data-c10-pair="0">5 歲 vs 8 歲</button><button type="button" data-c10-pair="1" class="on">5 歲 vs 12 歲</button><button type="button" data-c10-pair="2">8 歲 vs 12 歲</button></div>
+        <p class="say">Tukey HSD 假設各組人數相同；人數不等時，要改用別的事後比較。</p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-7" data-ch="10">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 10 · 逐節重點</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">照書的順序走一遍</h2></div>
-  <div class="timeline"><div class="timeline-step"><div class="step-connector"></div><div class="step-num">01</div><div class="step-title">何時用單因子 ANOVA、為何不做多次 t 檢定</div><div class="step-desc">需要一個類別(名義)自變項把人分成至少兩個獨立組別,以及一個連續依變項,例如三種洋芋片口味的 1–7 分喜好評分。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">02</div><div class="step-title">拆解變異:平方和、均方與 F 值</div><div class="step-desc">個別分數與所屬組平均數的差距視為隨機誤差(組內);各組平均數與總平均數的差距則是組間離差,兩者相加等於個別分數到總平均數的總離差。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">03</div><div class="step-title">事後比較與事前比較</div><div class="step-desc">顯著的 F 只說明至少有兩組平均數不同,沒有指出是哪幾組,必須再做事後比較逐對檢查。</div></div><div class="timeline-step"><div class="step-num">04</div><div class="step-title">效應量 η² 與 SPSS 報表</div><div class="step-desc">除了 d 之外,另一種效應量是依變項變異中被自變項解釋的比例,即 η²,概念上與決定係數 r² 相同。</div></div></div></section>
+  <!-- 11 事前比較 -->
+  <section class="slide pink">
+    <span class="tag">另一種比法</span>
+    <h2>事後找，還是事前就計畫好？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>事後比較</b><span class="en">post hoc tests</span>F 顯著後，每一對都比一比。各種方法都是「兩組平均數相減 ÷ 標準誤」，差在標準誤怎麼算、嚴格還是寬鬆。</div>
+      <div class="card"><b>事前比較</b><span class="en">a priori contrast</span>研究前就依假設計畫好要比哪些，可以<b>把幾組合起來</b>再比。例：兩個美國城市合起來，和兩個歐洲城市比披薩喜好。</div>
+    </div>
+  </section>
 
-<section class="slide slide-2 bg-cream" data-ch="10">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow keepcase">CH 10 · 書中例子</div></div>
-    <h2 class="nb-heading-md keepcase">5 歲、8 歲、12 歲孩子對泡泡糖口味冰淇淋的喜好</h2>
-    <div class="warn"><b>臨床上怎麼想</b>比較三種翻身頻率(每 2、3、4 小時)病人的壓傷風險評分時,先用單因子變異數分析看整體是否有差異,顯著後再以 Tukey 找出哪兩種頻率之間不同,而不是直接跑三次 t 檢定。</div>
-  </div>
-  <div class="col-right">
-    <div class="intro-card"><h3>這個例子在做什麼</h3><p>三組各 5 人以 1–5 分評分,平均 4.2、3.8、2.4,總平均 3.47。SSe = 10.8、SSb = 8.90,MSe = 0.90、MSb = 4.45,F = 4.94,大於臨界值 3.88。Tukey 值 0.95、4.29、3.33 中只有 5 歲對 12 歲超過 3.77,僅這一對顯著不同。</p></div>
-    <div class="intro-card"><h3>怎麼寫進論文</h3><p>以單因子變異數分析比較三個年齡組的喜好程度,組間差異達顯著,F(2, 12) = 4.94, p &lt; .05;Tukey 事後比較顯示僅 5 歲組(M = 4.20)顯著高於 12 歲組(M = 2.40)。</p></div>
-  </div></section>
+  <!-- 12 η² -->
+  <section class="slide">
+    <span class="tag">差多大？</span>
+    <div class="split">
+      <div>
+        <h2>η²：分組解釋了多少</h2>
+        <p>虛構藥物實驗：75 名三年級生分三組，學習興趣平均：大劑量 2.76、小劑量 3.60、安慰劑 2.60。</p>
+        <p>F(2, 72) = 5.379，p = .007</p>
+        <div class="term"><b>η²（eta 平方）</b><span class="en">eta squared</span>
+          <span>依變項的變異裡，可以用分組解釋的比例；和<b>決定係數</b> r² 是同一個概念。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-eta viewBox="0 0 400 230" aria-label="三組平均數，以及總變異裡分組解釋 13%"></svg></div>
+        <p class="say">Tukey：小劑量高於大劑量（p = .033）和安慰劑（p = .009），後兩組沒有差異。</p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-3" data-ch="10">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 10 · 常見誤解</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這幾個地方最容易想錯</h2></div>
-  <div class="cards-row"><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>F 顯著只代表至少有兩組平均數不同,不能直接說每一組都不同,必須做事後比較。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-blue">!</div><p>三組以上不要用多次 t 檢定取代 ANOVA,型一錯誤機率會隨檢定次數累積。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-green">!</div><p>Tukey HSD 的標準誤假設各組人數相等;組別人數不等時應改用其他事後比較。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>統計顯著不等於效果大,還要看 η² 解釋了多少比例的變異。</p></div></div></section>
+  <!-- 13 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">臨床上的例子</span>
+    <h2>翻身頻率和壓傷風險評分</h2>
+    <p>比較每 2、3、4 小時翻身一次的病人，壓傷風險評分有沒有不同：</p>
+    <div class="row">
+      <div class="card"><b>① 先看整體</b>用單因子變異數分析，看三組平均有沒有差。不要直接跑 3 次 t 檢定。</div>
+      <div class="card"><b>② 再找是誰</b>F 顯著後，用 Tukey HSD 找出哪兩種頻率之間不同。</div>
+      <div class="card"><b>③ 說差多大</b>報告 η²：分組解釋了多少比例的變異。</div>
+    </div>
+  </section>
 
-<section class="slide slide-9 slide-quiz bg-green" data-ch="10">
-  <div class="slide-header"><div class="nb-label nb-label-yellow keepcase">CH 10 · 自我檢核</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">先自己答,再點開看答案</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-avatar">Q1</div><div class="team-name">為什麼比較三組平均數時,不建議直接做三次獨立樣本 t 檢定?</div><details><summary>看答案</summary><div class="team-bio">每做一次檢定都有機會把其實不存在的差異誤判為顯著,做三次等於讓型一錯誤的機會累積變大;ANOVA 以單一 F 檢定並把組數納入自由度來控制這個問題。</div></details></div><div class="team-card"><div class="team-avatar">Q2</div><div class="team-name">計算組間平方和時,為什麼要把每組的離差平方乘上該組人數?</div><details><summary>看答案</summary><div class="team-bio">因為組平均數與總平均數的差距是該組每一個人共同貢獻的,乘上人數才近似反映整組所有成員對組間差異的總貢獻,也才能讓 SSb 與 SSe 相加等於 SST。</div></details></div><div class="team-card"><div class="team-avatar">Q3</div><div class="team-name">某研究 F 顯著、η² = .13,而三組中有兩組平均數幾乎相同,該如何解讀?</div><details><summary>看答案</summary><div class="team-bio">F 顯著只表示至少一對組別不同,可能是其中一組特別高或低所致;需靠事後比較確認是哪一對,並說明分組約解釋依變項 13% 的變異。</div></details></div></div></section>
+  <!-- 14 陷阱 -->
+  <section class="slide pink">
+    <span class="tag">常見的誤會</span>
+    <h2>這四件事要記得</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>F 顯著 ≠ 每組都不同</b>只代表至少有兩組不同，要做事後比較。</div>
+      <div class="card"><b>不要用多次 t 檢定</b>三組以上這樣做，型一錯誤會累積。</div>
+      <div class="card"><b>Tukey 要人數相等</b>各組人數不等時，改用其他事後比較。</div>
+      <div class="card"><b>顯著 ≠ 效果大</b>還要看 η² 解釋了多少變異。</div>
+    </div>
+  </section>
 
-<section class="slide slide-10" data-ch="10">
-  <div class="deco-dots-bottom"></div>
-  <div class="close-frame"><div class="deco-star"></div>
-    <h2 class="close-title keepcase">第 10 章<br>讀完了</h2>
-    <p class="close-subtitle">下一章:多因子變異數分析</p>
-    <div class="close-row"><a class="close-btn alt" href="ch09.html">← 第 9 章</a><a class="close-btn" href="ch11.html">第 11 章 →</a><a class="close-btn alt" href="../index.html#ch10">這一章的講義</a></div></div></section>
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 比三組平均數，為什麼不直接做三次 t 檢定？</summary><p>每做一次都可能誤判；做三次，型一錯誤的機會會累積變大。ANOVA 用一個 F 檢定一次比完。</p></details>
+      <details><summary>2. F = MSb ÷ MSe 很大，代表什麼？</summary><p>組和組之間的差距，比組內的雜訊大很多，各組平均數不太像都一樣。</p></details>
+      <details><summary>3. 算組間平方和時，為什麼要乘上該組人數？</summary><p>組平均和總平均的差距，是組裡每個人都共同帶著的；乘上人數，SSb + SSe 才會等於 SST。</p></details>
+      <details><summary>4. F 顯著、η² = .13，接下來要做什麼？</summary><p>做事後比較（例如 Tukey HSD）找出是哪兩組不同；並說明分組大約解釋依變項 13% 的變異。</p></details>
+    </div>
+  </section>
 
-  </div>
+  <!-- 16 帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">把「組和組差多少」和「組裡自己亂多少」相比：F 夠大才算有差，再用事後比較找出是誰，用 η² 說差多大。</p>
+      <ul class="gloss">
+        <li>單因子變異數分析 one-way ANOVA</li>
+        <li>組間・組內 between / within</li>
+        <li>總平均數 grand mean</li>
+        <li>SST = SSb + SSe 平方和</li>
+        <li>均方 MSb・MSe</li>
+        <li>F 值 = MSb ÷ MSe</li>
+        <li>事後比較・Tukey HSD</li>
+        <li>η² 效應量 eta squared</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：多因子變異數分析，兩個自變項一起看，還能看到交互作用。</p>
+      <div class="links">
+        <a href="ch09.html">← 第 9 章</a>
+        <a class="go" href="ch11.html">第 11 章 →</a>
+        <a href="../index.html#ch10">這一章的講義</a>
+      </div>
+    </div>
+  </section>
 
-  <script>
-    // BlockFrame's inline navigation, plus #chN / #N deep links.
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.slide');
-    const counter = document.getElementById('slideCounter');
-    const totalSlides = slides.length;
+</main>
+<p class="count" data-count>1 / 16</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
 
-    function updateSlide() {
-      slides.forEach((slide, index) => {
-        slide.classList.toggle('active', index === currentSlide);
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, extra = 'stroke="#111" stroke-width="3"') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 型一錯誤膨脹
+    const svg = el("[data-c10-infl]"), r = el("[data-c10-k]"), out = el("[data-c10-kout]");
+    const draw = () => {
+      const K = +r.value;
+      let g = L(20, 200, 385, 200) + T(22, 24, "至少誤判一次的機會", 14);
+      for (let k = 2; k <= 7; k++) {
+        const m = k * (k - 1) / 2, p = 1 - 0.95 ** m, h = p / 0.7 * 160, x = 40 + (k - 2) * 58;
+        g += `<rect x="${x}" y="${(200 - h).toFixed(1)}" width="44" height="${h.toFixed(1)}" fill="${k === K ? "#f7ca45" : "#ffd6f5"}" stroke="#111" stroke-width="2"/>`;
+        g += T(x + 22, 194 - h, Math.round(p * 100) + "%", 14, 'text-anchor="middle" font-weight="700"');
+        g += T(x + 22, 222, k + " 組", 14, 'text-anchor="middle"');
+      }
+      svg.innerHTML = g;
+      const m = K * (K - 1) / 2;
+      out.textContent = `${K} 組要比 ${m} 次，約 ${((1 - 0.95 ** m) * 100).toFixed(1)}%`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 組間 vs 組內
+    const svg = el("[data-c10-bw]"), rd = el("[data-c10-d]"), rs = el("[data-c10-s]");
+    const X = (v) => 50 + v * 33, rows = [50, 115, 180], off = [-2, -1, 0, 1, 2];
+    const draw = () => {
+      const d = +rd.value, s = +rs.value, means = [5 - d, 5, 5 + d];
+      let g = `<line x1="${X(5)}" y1="18" x2="${X(5)}" y2="205" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/>` + T(X(5) + 5, 16, "總平均", 13, 'fill="#555"');
+      let sse = 0, ssb = 0;
+      means.forEach((m, k) => {
+        const y = rows[k];
+        g += T(8, y + 5, "ABC"[k] + " 組", 14, 'font-weight="700"');
+        g += L(X(m), y - 20, X(m), y + 20, 'stroke="#e0379c" stroke-width="4"');
+        off.forEach((o) => { g += `<circle cx="${X(m + o * s).toFixed(1)}" cy="${y}" r="6" fill="#7cc7ff" stroke="#111" stroke-width="1.5"/>`; sse += (o * s) ** 2; });
+        ssb += 5 * (m - 5) ** 2;
       });
-      const ch = slides[currentSlide].dataset.ch;
-      counter.textContent = (ch ? 'CH ' + ch.padStart(2, '0') + ' · ' : '') + String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
-      document.querySelectorAll('#chMenu a').forEach(a => a.classList.toggle('on', !!ch && a.getAttribute('href') === '#ch' + ch));
-      try { history.replaceState(null, '', '#' + (currentSlide + 1)); } catch (e) {}
-      window.scrollTo(0, 0);
-    }
-
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % totalSlides;
-      updateSlide();
-    }
-
-    function prevSlide() {
-      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-      updateSlide();
-    }
-
-    function fromHash() {
-      const ch = location.hash.match(/^#ch(\d+)$/), num = location.hash.match(/^#(\d+)$/);
-      if (ch) {
-        const i = [...slides].findIndex(s => s.dataset.ch === ch[1]);
-        if (i >= 0) currentSlide = i;
-      } else if (num) {
-        currentSlide = Math.min(totalSlides - 1, Math.max(0, +num[1] - 1));
-      }
-    }
-
-    // Jump a whole chapter: dir = +1 next chapter start, -1 start of this / previous chapter
-    function jumpChapter(dir) {
-      const starts = [...slides].map((s, i) => (s.dataset.ch && (i === 0 || slides[i - 1].dataset.ch !== s.dataset.ch)) ? i : -1).filter(i => i >= 0);
-      const t = dir > 0 ? starts.find(i => i > currentSlide) : [...starts].reverse().find(i => i < currentSlide);
-      if (t !== undefined) { currentSlide = t; updateSlide(); }
-    }
-    const chBtn = document.getElementById('chBtn'), chMenu = document.getElementById('chMenu');
-    function toggleMenu(open) { chMenu.hidden = !open; chBtn.setAttribute('aria-expanded', String(open)); }
-    chBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(chMenu.hidden); });
-    chMenu.addEventListener('click', (e) => { if (e.target.closest('a')) toggleMenu(false); });
-    document.addEventListener('click', (e) => { if (!chMenu.hidden && !e.target.closest('#chMenu')) toggleMenu(false); });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        nextSlide();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevSlide();
-      } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        jumpChapter(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        jumpChapter(-1);
-      } else if (e.key === 'Escape') {
-        toggleMenu(false);
-      }
+      g += L(45, 212, 385, 212);
+      [0, 2, 4, 6, 8, 10].forEach((v) => g += T(X(v), 234, v, 13, 'text-anchor="middle"'));
+      svg.innerHTML = g;
+      const msb = ssb / 2, mse = sse / 12, F = msb / mse;
+      el("[data-c10-f]").textContent = F >= 100 ? Math.round(F) : F.toFixed(2);
+      el("[data-c10-fv]").textContent = `（MSb ${msb.toFixed(2)} ÷ MSe ${mse.toFixed(2)}）`;
+    };
+    rd.oninput = draw; rs.oninput = draw; draw();
+  }
+  { // 拆差距
+    const X = (v) => 120 + (v - 70) * 12;
+    const arrow = (x1, x2, y, c) => L(x1, y, x2, y, `stroke="${c}" stroke-width="4"`) + `<path d="M${x2} ${y}l-10 -6v12z" fill="${c}"/>`;
+    let g = L(30, 140, 380, 140);
+    [[70, "全校平均", "70"], [80, "班平均", "80"], [85, "小明", "85"]].forEach(([v, a, b]) => {
+      g += `<circle cx="${X(v)}" cy="140" r="7" fill="#fff" stroke="#111" stroke-width="3"/>`;
+      g += T(X(v), 166, b, 15, 'text-anchor="middle" font-weight="700"');
     });
-
-    // Touch / swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-    let touchStartY = 0;
-
-    document.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
+    g += T(X(70), 186, "全校平均", 14, 'text-anchor="middle"') + T(X(80) - 6, 186, "班平均", 14, 'text-anchor="middle"') + T(X(85) + 14, 186, "小明", 14, 'text-anchor="middle"');
+    g += arrow(X(70), X(80) - 8, 105, "#e0379c") + T((X(70) + X(80)) / 2, 92, "組間 +10", 15, 'text-anchor="middle" fill="#e0379c" font-weight="700"');
+    g += arrow(X(80), X(85) - 8, 105, "#2a7fd4") + T(X(82.5) + 10, 60, "組內 +5", 15, 'text-anchor="middle" fill="#2a7fd4" font-weight="700"') + T(X(82.5) + 10, 80, "（隨機誤差）", 13, 'text-anchor="middle" fill="#2a7fd4"');
+    g += arrow(X(70), X(85) - 8, 212, "#111") + T((X(70) + X(85)) / 2, 234, "總共 +15", 15, 'text-anchor="middle" font-weight="700"');
+    g += T(20, 30, "總離差 = 組間離差 + 組內離差", 15, 'font-weight="700"');
+    el("[data-c10-dev]").innerHTML = g;
+  }
+  { // F 分布 df(2,12)
+    const svg = el("[data-c10-fd]"), r = el("[data-c10-fx]"), out = el("[data-c10-fp]");
+    const X = (f) => 30 + f * 43.75, b = 200;
+    const pdf = (f) => (1 + f / 6) ** -7, tail = (f) => (1 + f / 6) ** -6;
+    const Y = (f) => Math.max(30, b - pdf(f) * 420);
+    const path = (f0, f1) => { let d = ""; for (let f = f0; f <= f1 + 1e-9; f += 0.04) d += (d ? "L" : "M") + X(f).toFixed(1) + " " + Y(f).toFixed(1); return d; };
+    const draw = () => {
+      const f = +r.value, p = tail(f);
+      let g = `<path d="M${X(f)} ${b}${path(f, 8).replace("M", "L")}L${X(8)} ${b}Z" fill="${p < 0.05 ? "#f7ca45" : "#ffd6f5"}"/>`;
+      g += `<path d="${path(0, 8)}" fill="none" stroke="#111" stroke-width="3"/>` + L(25, b, 385, b);
+      g += L(X(3.88), 70, X(3.88), b, 'stroke="#555" stroke-width="2" stroke-dasharray="6 5"') + T(X(3.88) + 5, 66, "臨界值 3.88", 14, 'fill="#555"');
+      g += L(X(f), 95, X(f), b, 'stroke="#e0379c" stroke-width="3"') + T(X(0.75), 22, "↑ 左邊高峰太高，上面截掉", 13, 'fill="#555"');
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].forEach((v) => g += T(X(v), 222, v, 13, 'text-anchor="middle"'));
+      svg.innerHTML = g;
+      out.textContent = `= ${f.toFixed(2)}，p ${p < 0.001 ? "< .001" : "= " + p.toFixed(3).replace(/^0/, "")}，${p < 0.05 ? "顯著" : "不顯著"}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 冰淇淋：一步一步
+    const steps = [...el("[data-c10-steps]").querySelectorAll("p")];
+    let k = 1;
+    const show = () => { steps.forEach((p, j) => p.style.visibility = j < k ? "visible" : "hidden"); el("[data-c10-sn]").textContent = k; };
+    el("[data-c10-next]").onclick = () => { k = Math.min(steps.length, k + 1); show(); };
+    el("[data-c10-reset]").onclick = () => { k = 1; show(); };
+    show();
+    const Y = (v) => 200 - v / 5 * 170;
+    let g = L(20, 200, 385, 200);
+    [["5 歲", 4.2], ["8 歲", 3.8], ["12 歲", 2.4]].forEach(([a, v], j) => {
+      const x = 55 + j * 110;
+      g += `<rect x="${x}" y="${Y(v)}" width="70" height="${200 - Y(v)}" fill="${["#ff8fe6", "#f7ca45", "#7cc7ff"][j]}" stroke="#111" stroke-width="2"/>`;
+      g += T(x + 35, Y(v) - 8, v.toFixed(1), 15, 'text-anchor="middle" font-weight="700"') + T(x + 35, 222, a, 14, 'text-anchor="middle"');
     });
-
-    document.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      if (Math.abs(e.changedTouches[0].screenY - touchStartY) > Math.abs(touchEndX - touchStartX)) return;
-      if (e.target.closest('#chMenu')) return;
-      if (touchStartX - touchEndX > 50) {
-        nextSlide();
-      } else if (touchEndX - touchStartX > 50) {
-        prevSlide();
-      }
+    g += L(20, Y(3.47), 385, Y(3.47), 'stroke="#111" stroke-width="2.5" stroke-dasharray="7 5"') + T(285, Y(3.47) - 8, "總平均 3.47", 14, 'font-weight="700"');
+    el("[data-c10-ice]").innerHTML = g;
+  }
+  { // Tukey HSD
+    const svg = el("[data-c10-tk]");
+    const G = [["5 歲", 4.2], ["8 歲", 3.8], ["12 歲", 2.4]];
+    const P = [[0, 1, 0.95], [0, 2, 4.29], [1, 2, 3.33]];
+    const X = (v) => 40 + (v - 2) * 128, Q = (v) => 40 + v / 5 * 330;
+    const draw = (k) => {
+      const [a, c, tv] = P[k], sig = tv > 3.77;
+      let g = T(20, 22, "三組平均數", 14, 'font-weight="700"') + L(30, 90, 380, 90);
+      [2, 3, 4].forEach((v) => g += T(X(v), 112, v, 13, 'text-anchor="middle"'));
+      g += L(X(G[c][1]), 52, X(G[a][1]), 52, 'stroke="#e0379c" stroke-width="4"');
+      G.forEach(([n, v], j) => {
+        const on = j === a || j === c;
+        g += `<circle cx="${X(v)}" cy="90" r="8" fill="${on ? "#e0379c" : "#fff"}" stroke="#111" stroke-width="2"/>`;
+        g += T(X(v) + (j === 0 ? 8 : j === 1 ? -8 : 0), 76, n, 13, `text-anchor="${j === 0 ? "start" : j === 1 ? "end" : "middle"}"`);
+      });
+      g += T(20, 150, "Tukey 值", 14, 'font-weight="700"') + L(30, 190, 380, 190);
+      g += `<rect x="${Q(0)}" y="166" width="${Q(tv) - Q(0)}" height="22" fill="${sig ? "#f7ca45" : "#ffd6f5"}" stroke="#111" stroke-width="2"/>`;
+      g += L(Q(3.77), 156, Q(3.77), 198, 'stroke="#111" stroke-width="2.5" stroke-dasharray="5 4"') + T(Q(3.77) - 4, 216, "臨界值 3.77", 13, 'text-anchor="middle"');
+      g += T(Q(tv), 160, tv.toFixed(2), 15, 'font-weight="900" text-anchor="middle"');
+      g += T(200, 238, sig ? `${tv} > 3.77：這一對顯著不同` : `${tv} < 3.77：這一對沒有顯著差異`, 15, 'text-anchor="middle" font-weight="700"');
+      svg.innerHTML = g;
+      document.querySelectorAll("[data-c10-pair]").forEach((b) => b.classList.toggle("on", +b.dataset.c10Pair === k));
+    };
+    document.querySelectorAll("[data-c10-pair]").forEach((b) => b.onclick = () => draw(+b.dataset.c10Pair));
+    draw(1);
+  }
+  { // η²
+    const Y = (v) => 120 - v / 4 * 100;
+    let g = L(20, 120, 385, 120);
+    [["大劑量", 2.76], ["小劑量", 3.60], ["安慰劑", 2.60]].forEach(([a, v], j) => {
+      const x = 45 + j * 115;
+      g += `<rect x="${x}" y="${Y(v)}" width="80" height="${120 - Y(v)}" fill="${j === 1 ? "#f7ca45" : "#ffd6f5"}" stroke="#111" stroke-width="2"/>`;
+      g += T(x + 40, Y(v) - 6, v.toFixed(2), 14, 'text-anchor="middle" font-weight="700"') + T(x + 40, 140, a, 14, 'text-anchor="middle"');
     });
+    g += T(20, 172, "總變異", 14, 'font-weight="700"');
+    g += `<rect x="20" y="180" width="360" height="30" fill="#fff" stroke="#111" stroke-width="2"/><rect x="20" y="180" width="${360 * 0.13}" height="30" fill="#e0379c" stroke="#111" stroke-width="2"/>`;
+    g += T(75, 201, "η² = .13：分組解釋 13%", 14, 'font-weight="700"');
+    el("[data-c10-eta]").innerHTML = g;
+  }
 
-    window.addEventListener('hashchange', () => { fromHash(); updateSlide(); });
-    fromHash();
-    updateSlide();
-
-  </script>
-
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
 </body>
 </html>

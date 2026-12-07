@@ -1,1576 +1,530 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CH05 標準化與 z 分數 · 白話統計學</title>
-  <!-- Built by scripts/build.mjs from content/. Template: BlockFrame (github.com/zarazhangrui/beautiful-html-templates, MIT). -->
-  <style>
-/* BlockFrame — from github.com/zarazhangrui/beautiful-html-templates (MIT, © 2026 Zara Zhang). Unmodified. */
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
-
-    :root {
-      --pink: #FE90E8;
-      --blue: #C0F7FE;
-      --green: #99E885;
-      --yellow: #F7CB46;
-      --cream: #FFDC8B;
-      --black: #000000;
-      --white: #FFFFFF;
-      --offwhite: #FFFDF5;
-      --border: 4px solid var(--black);
-      --shadow: 8px 8px 0px var(--black);
-      --shadow-sm: 4px 4px 0px var(--black);
-      --radius: 0px;
-      --radius-sm: 4px;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background: var(--offwhite);
-      color: var(--black);
-    }
-
-    /* Slide container */
-    .slides-container {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    .slide {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      display: none;
-      padding: 60px;
-      overflow: hidden;
-    }
-
-    .slide.active {
-      display: flex;
-    }
-
-    /* Dot grid background pattern */
-    .dot-grid {
-      background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-    }
-
-    /* Navigation */
-    .nav-controls {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      gap: 12px;
-      z-index: 1000;
-    }
-
-    .nav-btn {
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--white);
-      cursor: pointer;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nav-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px var(--black);
-    }
-
-    .slide-counter {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 1000;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: 3px solid var(--black);
-      background: var(--white);
-      padding: 10px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* ============ UTILITY COMPONENTS ============ */
-
-    .nb-card {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-    }
-
-    .nb-card-flat {
-      border: var(--border);
-      background: var(--white);
-    }
-
-    .nb-label {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 6px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: var(--white);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nb-label-pink { background: var(--pink); }
-    .nb-label-blue { background: var(--blue); }
-    .nb-label-green { background: var(--green); }
-    .nb-label-yellow { background: var(--yellow); }
-    .nb-label-cream { background: var(--cream); }
-
-    .nb-btn {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 14px 32px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .nb-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nb-heading-xl {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(48px, 6vw, 96px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-lg {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 800;
-      font-size: clamp(32px, 4vw, 64px);
-      line-height: 1.0;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-md {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: clamp(24px, 2.5vw, 40px);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-    }
-
-    .nb-body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-size: clamp(16px, 1.2vw, 20px);
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .nb-mono {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 500;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-
-    /* Decorative elements */
-    .deco-circle {
-      border-radius: 50%;
-      border: var(--border);
-    }
-
-    .deco-square {
-      border: var(--border);
-    }
-
-    .tilt-left { transform: rotate(-8deg); }
-    .tilt-right { transform: rotate(8deg); }
-
-    .corner-bracket {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border: 3px solid var(--black);
-    }
-    .corner-bracket.tl { border-right: none; border-bottom: none; top: 0; left: 0; }
-    .corner-bracket.tr { border-left: none; border-bottom: none; top: 0; right: 0; }
-    .corner-bracket.bl { border-right: none; border-top: none; bottom: 0; left: 0; }
-    .corner-bracket.br { border-left: none; border-top: none; bottom: 0; right: 0; }
-
-    /* ============ SLIDE 1: TITLE HERO ============ */
-    .slide-1 {
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: var(--cream);
-      position: relative;
-    }
-
-    .slide-1 .hero-frame {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      border: var(--border);
-      background: var(--offwhite);
-      padding: 60px;
-      box-shadow: var(--shadow);
-    }
-
-    .slide-1 .hero-label {
-      margin-bottom: 24px;
-    }
-
-    .slide-1 .hero-title {
-      margin-bottom: 32px;
-    }
-
-    .slide-1 .hero-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      max-width: 500px;
-    }
-
-    .slide-1 .deco-pink-rect {
-      position: absolute;
-      top: -30px;
-      right: 80px;
-      width: 100px;
-      height: 100px;
-      background: var(--pink);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(12deg);
-    }
-
-    .slide-1 .deco-green-circle {
-      position: absolute;
-      bottom: 60px;
-      right: 120px;
-      width: 60px;
-      height: 60px;
-      background: var(--green);
-      border: var(--border);
-      border-radius: 50%;
-    }
-
-    .slide-1 .deco-yellow-bar {
-      /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
-         the content area so it never collides with the subtitle. */
-      position: absolute;
-      bottom: -18px;
-      left: 80px;
-      width: 140px;
-      height: 36px;
-      background: var(--yellow);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(-3deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 5;
-    }
-
-    .slide-1 .deco-dots {
-      position: absolute;
-      top: 60px;
-      left: 60px;
-      width: 120px;
-      height: 80px;
-      background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
-      background-size: 20px 20px;
-      opacity: 0.4;
-    }
-
-    /* ============ SLIDE 2: TWO COLUMN INTRO ============ */
-    .slide-2 {
-      background: var(--blue);
-      flex-direction: row;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .slide-2 .col-left {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .slide-2 .col-right {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .slide-2 .intro-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .slide-2 .intro-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-
-    .slide-2 .intro-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-2 .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 3px solid var(--black);
-      padding: 10px 20px;
-      background: var(--yellow);
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* ============ SLIDE 3: THREE FEATURE CARDS ============ */
-    .slide-3 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-3 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-3 .cards-row {
-      display: flex;
-      gap: 32px;
-      width: 100%;
-    }
-
-    .slide-3 .feature-card {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 36px;
-      box-shadow: var(--shadow);
-      position: relative;
-    }
-
-    .slide-3 .feature-icon {
-      width: 64px;
-      height: 64px;
-      border: 3px solid var(--black);
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 700;
-    }
-
-    .slide-3 .icon-pink { background: var(--pink); }
-    .slide-3 .icon-blue { background: var(--blue); }
-    .slide-3 .icon-green { background: var(--green); }
-
-    .slide-3 .feature-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 22px;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .slide-3 .feature-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-3 .card-deco {
-      position: absolute;
-      top: -12px;
-      right: 24px;
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-    }
-
-    /* ============ SLIDE 4: CHART / DATA ============ */
-    .slide-4 {
-      background: var(--green);
-      flex-direction: column;
-      justify-content: center;
-      /* Reserve space for the shadow + the bottom-fixed nav chrome
-         so the chart-frame never butts up against the slide edge. */
-      padding-bottom: 110px;
-    }
-
-    .slide-4 .chart-frame {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-      padding: 32px 40px;
-      width: calc(100% - 16px);
-      max-width: 1200px;
-      margin: 0 auto;
-      /* Cap the frame so it always fits inside the slide content area
-         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
-      max-height: 70vh;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow: hidden;
-    }
-
-    .slide-4 .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-shrink: 0;
-    }
-
-    .slide-4 .chart-legend {
-      display: flex;
-      gap: 16px;
-    }
-
-    .slide-4 .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .slide-4 .legend-swatch {
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--black);
-    }
-
-    /* Chart body — chart on the left, stat boxes stacked on the right.
-       This is a flex row that fills the remaining space below the header. */
-    .slide-4 .chart-body {
-      display: flex;
-      gap: 32px;
-      flex: 1 1 auto;
-      min-height: 0;
-      align-items: stretch;
-      width: 100%;
-    }
-
-    /* SVG Chart — fills the left side of chart-body. Width auto-derives
-       from viewBox aspect; flex-1 lets it claim available width. */
-    .chart-svg {
-      display: block;
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: 0;
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-    }
-
-    /* Data column — vertical stack of stat boxes on the right. */
-    .slide-4 .data-column {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 0 0 240px;
-      width: 240px;
-      min-width: 0;
-    }
-
-    .slide-4 .data-box {
-      flex: 1 1 0;
-      min-height: 0;
-      border: 3px solid var(--black);
-      background: var(--cream);
-      padding: 18px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .slide-4 .data-box .data-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 36px;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .slide-4 .data-box .data-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    /* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
-    .slide-5 {
-      background: var(--pink);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-5 .quote-frame {
-      border: var(--border);
-      background: var(--white);
-      padding: 60px 80px;
-      box-shadow: var(--shadow);
-      max-width: 1000px;
-      position: relative;
-    }
-
-    .slide-5 .quote-text {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(28px, 3.5vw, 52px);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      margin-bottom: 32px;
-    }
-
-    .slide-5 .quote-author {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .slide-5 .deco-quote-marks {
-      position: absolute;
-      top: -30px;
-      left: 40px;
-      font-size: 120px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--yellow);
-      -webkit-text-stroke: 3px var(--black);
-    }
-
-    .slide-5 .deco-stripes {
-      position: absolute;
-      bottom: 60px;
-      right: 60px;
-      width: 80px;
-      height: 80px;
-      background: repeating-linear-gradient(
-        45deg,
-        var(--black),
-        var(--black) 4px,
-        var(--green) 4px,
-        var(--green) 12px
-      );
-      border: 3px solid var(--black);
-    }
-
-    /* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
-    .slide-6 {
-      background: var(--yellow);
-      flex-direction: row;
-      gap: 0;
-      padding: 0;
-    }
-
-    .slide-6 .split-visual {
-      flex: 1;
-      background: var(--black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 60px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .slide-6 .split-visual .visual-box {
-      width: 100%;
-      max-width: 400px;
-      aspect-ratio: 1;
-      border: 4px solid var(--white);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .slide-6 .split-visual .visual-box::after {
-      content: '';
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      width: 100%;
-      height: 100%;
-      background: var(--blue);
-      border: 4px solid var(--white);
-      z-index: -1;
-    }
-
-    .slide-6 .split-visual .visual-label {
-      /* Top-right of the dark panel so it never collides with the
-         fixed slide-counter pill at bottom-left of the viewport. */
-      position: absolute;
-      top: 40px;
-      right: 40px;
-      border: 3px solid var(--white);
-      background: var(--green);
-      color: var(--black);
-      padding: 8px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      transform: rotate(-4deg);
-    }
-
-    .slide-6 .split-content {
-      flex: 1;
-      padding: 60px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 28px;
-      background: var(--offwhite);
-      border-left: var(--border);
-    }
-
-    .slide-6 .content-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .slide-6 .content-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      font-size: 16px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-6 .content-list .list-num {
-      flex-shrink: 0;
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    /* ============ SLIDE 7: TIMELINE / PROCESS ============ */
-    .slide-7 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-7 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-7 .timeline {
-      display: flex;
-      gap: 0;
-      width: 100%;
-    }
-
-    .slide-7 .timeline-step {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      margin-right: -4px;
-    }
-
-    .slide-7 .timeline-step:first-child {
-      background: var(--blue);
-    }
-
-    .slide-7 .timeline-step:nth-child(2) {
-      background: var(--pink);
-    }
-
-    .slide-7 .timeline-step:nth-child(3) {
-      background: var(--green);
-    }
-
-    .slide-7 .timeline-step:nth-child(4) {
-      background: var(--yellow);
-      margin-right: 0;
-    }
-
-    .slide-7 .step-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 48px;
-      line-height: 1;
-      margin-bottom: 16px;
-      opacity: 0.6;
-    }
-
-    .slide-7 .step-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .slide-7 .step-desc {
-      font-size: 14px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-7 .step-connector {
-      position: absolute;
-      top: 50%;
-      right: -28px;
-      width: 28px;
-      height: 4px;
-      background: var(--black);
-      z-index: 10;
-      transform: translateY(-50%);
-    }
-
-    /* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
-    .slide-8 {
-      background: var(--blue);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-8 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-8 .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-      width: 100%;
-    }
-
-    .slide-8 .stat-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-8 .stat-card:nth-child(odd) {
-      transform: rotate(-2deg);
-    }
-
-    .slide-8 .stat-card:nth-child(even) {
-      transform: rotate(2deg);
-    }
-
-    .slide-8 .stat-number {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(36px, 4vw, 64px);
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .slide-8 .stat-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-8 .stat-deco {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid var(--black);
-    }
-
-    /* ============ SLIDE 9: TEAM / GRID ============ */
-    .slide-9 {
-      background: var(--cream);
-      flex-direction: column;
-      justify-content: center;
-      /* Extra bottom padding so the second card row clears the fixed
-         slide-counter (bottom-left) and nav-controls (bottom-right). */
-      padding-bottom: 110px;
-    }
-
-    .slide-9 .slide-header {
-      margin-bottom: 32px;
-    }
-
-    .slide-9 .team-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      width: 100%;
-    }
-
-    .slide-9 .team-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .slide-9 .team-avatar {
-      width: 72px;
-      height: 72px;
-      border: 3px solid var(--black);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 28px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-card:nth-child(2) .team-avatar { background: var(--blue); }
-    .slide-9 .team-card:nth-child(3) .team-avatar { background: var(--green); }
-    .slide-9 .team-card:nth-child(4) .team-avatar { background: var(--yellow); }
-    .slide-9 .team-card:nth-child(5) .team-avatar { background: var(--pink); }
-    .slide-9 .team-card:nth-child(6) .team-avatar { background: var(--blue); }
-
-    .slide-9 .team-name {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-role {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-9 .team-bio {
-      font-size: 13px;
-      line-height: 1.45;
-      font-weight: 500;
-    }
-
-    /* ============ SLIDE 10: CLOSING ============ */
-    .slide-10 {
-      background: var(--black);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      color: var(--white);
-    }
-
-    .slide-10 .close-frame {
-      border: 4px solid var(--white);
-      background: var(--black);
-      padding: 60px 80px;
-      box-shadow: 12px 12px 0px var(--yellow);
-      position: relative;
-    }
-
-    .slide-10 .close-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(40px, 5vw, 80px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      color: var(--white);
-      margin-bottom: 24px;
-    }
-
-    .slide-10 .close-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--cream);
-      margin-bottom: 40px;
-    }
-
-    .slide-10 .close-btn {
-      display: inline-block;
-      border: 3px solid var(--white);
-      padding: 16px 40px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: 6px 6px 0px var(--white);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .slide-10 .close-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0px var(--white);
-    }
-
-    .slide-10 .deco-star {
-      position: absolute;
-      top: -20px;
-      right: 60px;
-      width: 50px;
-      height: 50px;
-      background: var(--pink);
-      border: 3px solid var(--white);
-      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    }
-
-    .slide-10 .deco-dots-bottom {
-      position: absolute;
-      bottom: 40px;
-      left: 40px;
-      width: 100px;
-      height: 100px;
-      background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
-      background-size: 16px 16px;
-      opacity: 0.3;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 1024px) {
-      .slide {
-        padding: 40px;
-      }
-      .slide-2 {
-        flex-direction: column;
-      }
-      .slide-6 {
-        flex-direction: column;
-      }
-      .slide-6 .split-content {
-        border-left: none;
-        border-top: var(--border);
-      }
-      .slide-3 .cards-row {
-        flex-direction: column;
-      }
-      .slide-7 .timeline {
-        flex-direction: column;
-      }
-      .slide-7 .timeline-step {
-        margin-right: 0;
-        margin-bottom: -4px;
-      }
-      .slide-7 .step-connector {
-        display: none;
-      }
-      .slide-8 .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      .slide-8 .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-1 .hero-frame {
-        padding: 32px;
-      }
-      .slide-5 .quote-frame {
-        padding: 32px;
-      }
-    }
-
-/* ---- Additions for this deck. Same tokens, borders, shadows and type as BlockFrame. ---- */
-
-/* CJK glyphs are taller than Latin caps: loosen the tightest display leading. */
-.nb-heading-xl { line-height: 1.08; }
-.nb-heading-lg { line-height: 1.12; }
-.nb-heading-md { line-height: 1.2; }
-.slide-5 .quote-text { line-height: 1.3; }
-.slide-10 .close-title { line-height: 1.1; }
-
-.home-link {
-  position: fixed; top: 20px; right: 24px; z-index: 1000;
-  text-decoration: none; color: var(--black);
-}
-.home-link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-
-/* background modifiers so repeated layouts can cycle the palette */
-.slide.bg-pink { background: var(--pink); }
-.slide.bg-blue { background: var(--blue); }
-.slide.bg-green { background: var(--green); }
-.slide.bg-yellow { background: var(--yellow); }
-.slide.bg-cream { background: var(--cream); }
-.slide.bg-offwhite { background: var(--offwhite); }
-
-/* chapter slides reuse .slide-6 (split) and .slide-2 (two column) */
-.slide-6 .visual-box { flex-direction: column; gap: 14px; padding: 24px; text-align: center; }
-.slide-6 .visual-box .big {
-  font-family: 'Inter', 'Noto Sans TC', sans-serif; font-weight: 900; line-height: 1.05;
-  letter-spacing: -0.02em; color: var(--black); overflow-wrap: anywhere;
-}
-.slide-6 .visual-box .cap {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 15px;
-  border: 3px solid var(--black); background: var(--white); padding: 6px 12px; color: var(--black);
-}
-.slide-6 .split-content { gap: 22px; padding-bottom: 96px; }
-.slide-6 .ch-no {
-  position: absolute; left: 40px; bottom: 96px; color: var(--white);
-  font-family: 'Inter', sans-serif; font-weight: 900; font-size: 120px; line-height: 1; opacity: .16;
-}
-.slide-2 { padding-bottom: 100px; }
-.slide-2 .intro-card h3 { text-transform: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.slide-2 .intro-card h3 small {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 13px; letter-spacing: .02em;
-}
-.slide-2 .stat-pill { max-width: 100%; white-space: normal; line-height: 1.4; }
-.slide-2 .warn {
-  border: 3px solid var(--black); background: var(--white); padding: 12px 16px;
-  font-size: 15px; line-height: 1.5; font-weight: 500; max-width: 480px; box-shadow: var(--shadow-sm);
-}
-.slide-2 .warn b { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 13px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
-
-/* comparison table (new layout, built from nb-card + label grammar) */
-.slide-cmp { background: var(--offwhite); flex-direction: column; justify-content: center; padding-bottom: 100px; }
-.slide-cmp .slide-header { margin-bottom: 28px; }
-.cmp { border: var(--border); background: var(--white); box-shadow: var(--shadow); width: 100%; border-collapse: collapse; }
-.cmp th, .cmp td { border: 3px solid var(--black); padding: 11px 16px; text-align: left; font-size: 16px; line-height: 1.4; font-weight: 500; vertical-align: top; }
-.cmp thead th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.cmp thead th:nth-child(2) { background: var(--blue); }
-.cmp thead th:nth-child(3) { background: var(--pink); }
-.cmp thead th:nth-child(4) { background: var(--green); }
-.cmp tbody th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; background: var(--cream); white-space: nowrap; }
-.cmp td.hl { background: var(--yellow); font-weight: 700; }
-.cmp.dense th, .cmp.dense td { padding: 7px 14px; font-size: 15px; }
-
-/* five-step timeline */
-.slide-7 { padding-bottom: 100px; }
-.slide-7 .timeline-step:nth-child(4) { margin-right: -4px; }
-.slide-7 .timeline-step:nth-child(5) { background: var(--cream); margin-right: 0; }
-.slide-7 .timeline-step:last-child { margin-right: 0; }
-.slide-7 .step-title { text-transform: none; }
-.slide-9 .team-name { text-transform: none; }
-.slide-9 .team-avatar { font-size: 22px; }
-.slide-9 .team-grid.g5 { grid-template-columns: repeat(5, 1fr); gap: 16px; }
-.slide-9 .team-grid.g5 .team-card { padding: 16px; gap: 8px; }
-.slide-9 .team-grid.g5 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-.slide-9 .team-grid.g5 .team-name { font-size: 17px; }
-.slide-9 .team-grid.g5 .team-card:nth-child(7) .team-avatar { background: var(--green); }
-.slide-9 .team-grid.g5 .team-card:nth-child(8) .team-avatar { background: var(--yellow); }
-.slide-9 .team-grid.g5 .team-card:nth-child(9) .team-avatar { background: var(--pink); }
-.slide-9 .team-grid.g5 .team-card:nth-child(10) .team-avatar { background: var(--blue); }
-.slide-8 { padding-bottom: 100px; }
-.slide-8 .stat-sub { font-size: 14px; line-height: 1.45; font-weight: 500; margin-top: 10px; }
-
-@media (max-width: 1024px) {
-  html, body { overflow: auto; }
-  .slide { position: relative; height: auto; min-height: 100vh; }
-  .slide-9 .team-grid.g5 { grid-template-columns: repeat(2, 1fr); }
-  .cmp th, .cmp td { font-size: 13px; padding: 8px; }
-  .slide-6 .split-visual { min-height: 46vh; }
-}
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide { padding: 44px 60px; }
-  .slide-6 { padding: 0; }
-  .slide-6 .split-content { padding: 44px 60px 90px; gap: 16px; }
-  .slide-3 .slide-header, .slide-7 .slide-header, .slide-8 .slide-header { margin-bottom: 28px; }
-  .slide-9 .slide-header { margin-bottom: 20px; }
-  .slide-9 .team-card { padding: 16px; gap: 6px; }
-  .slide-9 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-  .cmp th, .cmp td { padding: 8px 14px; font-size: 15px; }
-  .cmp.dense th, .cmp.dense td { padding: 5px 12px; font-size: 14px; }
-}
-
-/* chapter slides: larger reading size (the demo copy is shorter than study notes) */
-.slide-6 .content-list { gap: 18px; }
-.slide-6 .content-list li { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.45; align-items: center; }
-.slide-2 .intro-card h3 { font-size: clamp(20px, 1.7vw, 26px); }
-.slide-2 .intro-card p { font-size: clamp(15px, 1.25vw, 19px); }
-.slide-9 .team-grid.g5 .team-bio { font-size: clamp(13px, 1.05vw, 16px); }
-
-/* statistical symbols are case-sensitive (t, z, r, n vs N): don't uppercase chapter text */
-.keepcase, .slide-2 .intro-card h3, .slide-2 .stat-pill, .cmp td, .slide-9 .team-role { text-transform: none; }
-
-/* chapter figure inside the split panel */
-.slide-6 .visual-box.figure { background: var(--white); aspect-ratio: auto; max-width: 560px; padding: 14px; display: block; }
-.slide-6 .visual-box.figure svg { display: block; width: 100%; height: auto; }
-.slide-6 .fig-cap { margin-top: 44px; max-width: 560px; color: var(--white); font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; font-weight: 500; text-align: center; position: relative; z-index: 1; }
-.slide-2 .warn { font-size: clamp(14px, 1.1vw, 17px); }
-
-/* ---- chapter structure: TOC, chapter opener, table slide, chapter menu ---- */
-.slide-toc a.team-card { text-decoration: none; color: var(--black); transition: all .15s ease; }
-.slide-toc a.team-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.slide-toc .team-grid.g5 { gap: 12px; }
-.slide-toc .team-grid.g5 .team-card { padding: 12px 14px; gap: 6px; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.slide-toc .team-grid.g5 .team-avatar { width: 40px; height: 40px; font-size: 16px; flex: none; }
-.slide-toc .team-grid.g5 .team-name { font-size: clamp(14px, 1.15vw, 18px); flex: 1; min-width: 0; line-height: 1.25; }
-.slide-toc .team-role { font-size: 12px; width: 100%; }
-.slide-open .hero-frame { max-width: 1000px; }
-.slide-open .hero-title { margin-bottom: 24px; max-width: 78%; }
-.slide-open .hero-subtitle { max-width: 620px; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.55; }
-.slide-open .open-no { position: absolute; right: 48px; bottom: 28px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: clamp(90px, 11vw, 170px); line-height: 1; opacity: .12; }
-.cmp.gen thead th { background: var(--yellow); }
-.cmp.gen thead th:nth-child(2), .cmp.gen thead th:nth-child(3), .cmp.gen thead th:nth-child(4) { background: var(--yellow); }
-.cmp.gen td, .cmp.gen th { font-size: clamp(14px, 1.2vw, 18px); }
-.take-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-.take-row .take { display: flex; gap: 12px; align-items: center; border: 3px solid var(--black); background: var(--white); padding: 10px 14px; box-shadow: var(--shadow-sm); font-size: clamp(13px, 1.05vw, 16px); line-height: 1.4; font-weight: 500; }
-.take-row .list-num { flex: none; width: 32px; height: 32px; border: 3px solid var(--black); background: var(--yellow); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-btn { position: fixed; top: 20px; right: 150px; z-index: 1001; cursor: pointer; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; background: var(--yellow); }
-.ch-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.ch-menu { position: fixed; top: 64px; right: 24px; z-index: 1001; width: min(340px, calc(100vw - 48px)); max-height: calc(100vh - 150px); overflow-y: auto; border: var(--border); background: var(--white); box-shadow: var(--shadow); padding: 8px; }
-.ch-menu[hidden] { display: none; }
-.ch-menu a { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; text-decoration: none; color: var(--black); font-size: 15px; font-weight: 500; line-height: 1.35; }
-.ch-menu a:hover, .ch-menu a.on { background: var(--offwhite); outline: 3px solid var(--black); }
-.ch-menu a b { font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-menu .ch-part { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 12px; font-weight: 700; letter-spacing: .08em; padding: 4px 10px; margin-top: 8px; border: 3px solid var(--black); }
-@media (max-width: 1024px) { .take-row { grid-template-columns: 1fr; } }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-toc .team-grid.g5 .team-card { padding: 9px 12px; }
-  .slide-cmp .slide-header { margin-bottom: 18px; }
-  .take-row { margin-top: 16px; }
-}
-.slide-open .deco-green-circle { display: none; }
-.cmp.gen td, .cmp.gen th { font-size: clamp(15px, 1.35vw, 20px); padding: 12px 16px; }
-.take-row .take { font-size: clamp(14px, 1.15vw, 17px); }
-
-.ch-menu a.here { background: var(--yellow); outline: 3px solid var(--black); }
-.slide-10 .close-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.slide-10 .close-btn.alt { background: var(--white); }
-
-/* ---- extra chapter slides ---- */
-.slide-9 .team-card .team-role { text-transform: none; }
-.slide-9 .team-bio { font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; }
-.fx-grid .fx-expr { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(15px, 1.35vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; background: var(--cream); border: 3px solid var(--black); padding: 8px 12px; }
-.slide-7 .step-title { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.3; }
-.slide-7 .step-desc { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.55; }
-.slide-3 .feature-card p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.55; }
-.slide-3 .feature-card { padding: 28px; }
-.slide-3 { padding-bottom: 100px; }
-.slide-quiz .team-name { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.4; font-weight: 700; }
-.slide-quiz details { margin-top: auto; }
-.slide-quiz summary { cursor: pointer; display: inline-block; border: 3px solid var(--black); background: var(--yellow); padding: 6px 14px; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 700; font-size: 13px; box-shadow: var(--shadow-sm); list-style: none; }
-.slide-quiz summary::-webkit-details-marker { display: none; }
-.slide-quiz details[open] summary { margin-bottom: 10px; }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-3 .feature-card { padding: 20px; }
-  .slide-3 .feature-icon { width: 48px; height: 48px; margin-bottom: 14px; font-size: 22px; }
-  .slide-7 .timeline-step { padding: 20px; }
-  .slide-7 .step-num { font-size: 36px; margin-bottom: 10px; }
-}
-
-/* ================= phones and small tablets: each slide becomes a scrolling page ================= */
-@media (max-width: 820px), (max-height: 520px) {
-  html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
-  .slides-container { width: 100%; height: auto; }
-  .slide { position: relative; width: 100%; height: auto; min-height: 100vh; min-height: 100dvh; padding: 76px 18px 100px; overflow: visible; }
-  .slide.active { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
-  .nb-heading-xl { font-size: 44px; }
-  .nb-heading-lg { font-size: 30px; }
-  .nb-heading-md { font-size: 23px; }
-  .nb-body { font-size: 16px; }
-  .nb-label { font-size: 12px; padding: 5px 10px; white-space: normal; line-height: 1.3; }
-  .slide .slide-header { margin-bottom: 20px !important; }
-  /* chrome */
-  .home-link { top: 12px; right: 12px; }
-  .ch-btn { top: 12px; right: auto; left: 12px; }
-  .ch-menu { top: 52px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 140px); }
-  .slide-counter { left: 12px; bottom: 12px; font-size: 12px; padding: 8px 12px; }
-  .nav-controls { right: 12px; bottom: 12px; gap: 8px; }
-  .nav-btn { width: 44px; height: 44px; }
-  /* decorations that only make sense on a wide canvas */
-  .slide-1 .deco-dots, .slide-1 .deco-pink-rect, .slide-1 .deco-green-circle, .slide-5 .deco-stripes, .slide-10 .deco-dots-bottom, .slide-6 .ch-no, .slide-open .open-no, .slide-3 .card-deco, .step-connector { display: none !important; }
-  .corner-bracket { width: 16px; height: 16px; }
-  /* cover / chapter opener */
-  .slide-1 { justify-content: center !important; }
-  .slide-1 .hero-frame { padding: 28px 20px 40px; max-width: none; box-shadow: var(--shadow-sm); }
-  .slide-open .hero-title { max-width: 100%; margin-bottom: 16px; }
-  .slide-1 .hero-subtitle, .slide-open .hero-subtitle { font-size: 16px; max-width: none; }
-  .slide-1 .deco-yellow-bar { left: 20px; width: auto; padding: 0 14px; }
-  /* split (figure) slide */
-  .slide-6 { padding: 0; }
-  .slide-6 .split-visual { flex: none; padding: 70px 18px 22px; overflow: visible; }
-  .slide-6 .split-visual .visual-label { display: none; }
-  .slide-6 .visual-box.figure { max-width: none; padding: 8px; border-width: 3px; }
-  .slide-6 .fig-cap { margin-top: 14px; font-size: 14px; }
-  .slide-6 .split-content { flex: none; padding: 24px 18px 100px; border-left: none; border-top: var(--border); gap: 16px; }
-  .slide-6 .content-list li { font-size: 16px; align-items: flex-start; }
-  /* two-column slides */
-  .slide-2 { gap: 20px; }
-  .slide-2 .col-left, .slide-2 .col-right { flex: none; gap: 16px; }
-  .slide-2 .intro-card { padding: 18px; }
-  .slide-2 .intro-card h3 { font-size: 19px; }
-  .slide-2 .intro-card p, .slide-2 .warn { font-size: 15px; max-width: none; }
-  /* grids */
-  .slide-9 .team-grid, .slide-9 .team-grid.g5, .slide-8 .stats-grid, .take-row { grid-template-columns: 1fr !important; gap: 12px; }
-  .slide-9 .team-card { padding: 16px; }
-  .slide-9 .team-name { font-size: 18px; }
-  .slide-9 .team-bio { font-size: 15px; }
-  .slide-8 .stat-card { transform: none !important; padding: 20px; }
-  .slide-3 .cards-row { flex-direction: column; gap: 14px; }
-  .slide-3 .feature-card { padding: 18px; box-shadow: var(--shadow-sm); display: flex; gap: 14px; align-items: flex-start; }
-  .slide-3 .feature-icon { width: 40px; height: 40px; font-size: 20px; margin: 0; flex: none; }
-  .slide-3 .feature-card p { font-size: 15px; }
-  .slide-7 .timeline { flex-direction: column; }
-  .slide-7 .timeline-step { margin: 0 0 -4px 0 !important; padding: 18px; }
-  .slide-7 .step-num { font-size: 30px; margin-bottom: 6px; }
-  .fx-grid .fx-expr { font-size: 16px; }
-  /* tables: one card per row */
-  .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: 100%; }
-  .cmp { border: none; box-shadow: none; background: none; }
-  .cmp thead { display: none; }
-  .cmp tr { border: var(--border); background: var(--white); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
-  .cmp th, .cmp td, .cmp.dense th, .cmp.dense td, .cmp.gen th, .cmp.gen td { border: none; border-bottom: 2px solid var(--black); padding: 9px 14px; font-size: 15px; white-space: normal; }
-  .cmp tr > :last-child { border-bottom: none; }
-  .cmp tbody th { font-size: 16px; background: var(--yellow); }
-  .cmp td[data-label]::before { content: attr(data-label); display: block; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 11px; font-weight: 700; letter-spacing: .06em; opacity: .6; margin-bottom: 2px; }
-  .take-row { margin-top: 6px; }
-  /* chart */
-  .slide-4 .chart-frame { max-height: none; width: 100%; padding: 16px; overflow: visible; }
-  .slide-4 .chart-header { flex-direction: column; gap: 10px; }
-  .slide-4 .chart-legend { flex-wrap: wrap; gap: 8px 12px; }
-  .slide-4 .chart-body { flex-direction: column; gap: 14px; }
-  .chart-svg { height: auto; }
-  .slide-4 .data-column { flex: none; width: 100%; flex-direction: row; gap: 8px; }
-  .slide-4 .data-box { padding: 10px 6px; }
-  .slide-4 .data-box .data-num { font-size: 20px; }
-  .slide-4 .data-box .data-label { font-size: 10px; }
-  /* quote + closing */
-  .slide-5 { justify-content: center !important; }
-  .slide-5 .quote-frame { padding: 36px 22px 26px; }
-  .slide-5 .quote-text { font-size: 26px; }
-  .slide-10 { justify-content: center !important; }
-  .slide-10 .close-frame { padding: 32px 20px; box-shadow: 8px 8px 0 var(--yellow); }
-  .slide-10 .close-title { font-size: 34px; }
-  .slide-10 .close-row { flex-direction: column; align-items: stretch; }
-  .slide-10 .close-btn { padding: 14px 20px; }
-}
-.slide-7[data-ch] .step-connector { display: none; }
-
-.slide-fig2 .fig2-body { font-size: clamp(14px, 1.2vw, 18px); line-height: 1.7; font-weight: 500; }
-@media (max-width: 820px), (max-height: 520px) { .slide-fig2 .fig2-body { font-size: 15px; } }
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH05 標準化與 z 分數 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
 </head>
 <body>
+<main class="deck">
 
-  <div class="slide-counter" id="slideCounter">01 / 12</div>
-  <a class="nb-label home-link" href="../index.html">← 學習計畫</a>
-  <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
-  <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
-    <a href="../slides.html">全書簡報(目錄與版本比對)</a>
-    <div class="ch-part" style="background:var(--blue);">描述資料</div>
-    <a href="ch01.html"><b>01</b>引介社會科學研究的原則與術語</a>
-    <a href="ch02.html"><b>02</b>集中趨勢之測量</a>
-    <a href="ch03.html"><b>03</b>變異性之測量</a>
-    <div class="ch-part" style="background:var(--pink);">推論的地基</div>
-    <a href="ch04.html"><b>04</b>常態分布</a>
-    <a href="ch05.html" class="here"><b>05</b>標準化與 z 分數</a>
-    <a href="ch06.html"><b>06</b>標準誤</a>
-    <a href="ch07.html"><b>07</b>統計顯著性、效應量與信賴區間</a>
-    <div class="ch-part" style="background:var(--yellow);">關係與預測</div>
-    <a href="ch08.html"><b>08</b>相關</a>
-    <a href="ch13.html"><b>13</b>迴歸</a>
-    <div class="ch-part" style="background:var(--green);">比較平均數</div>
-    <a href="ch09.html"><b>09</b>t 檢定</a>
-    <a href="ch10.html"><b>10</b>單因子變異數分析</a>
-    <a href="ch11.html"><b>11</b>多因子變異數分析</a>
-    <a href="ch12.html"><b>12</b>重複測量變異數分析</a>
-    <div class="ch-part" style="background:var(--cream);">類別與量表</div>
-    <a href="ch14.html"><b>14</b>卡方獨立性檢定</a>
-    <a href="ch15.html"><b>15</b>資料化約的技術──因素分析與信度分析</a>
-  </nav>
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 5 章</span>
+      <h1>標準化與 z 分數 <span class="en">Standardization and z Scores</span></h1>
+      <p class="big">生物考 65 分、統計考 42 分，哪一科考得比較好？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
 
-  <div class="nav-controls">
-    <button class="nav-btn" onclick="prevSlide()" aria-label="上一頁">&#8592;</button>
-    <button class="nav-btn" onclick="nextSlide()" aria-label="下一頁">&#8594;</button>
-  </div>
+  <!-- 2 接第 4 章：一把尺 -->
+  <section class="slide">
+    <span class="tag">接著第 4 章</span>
+    <div class="split">
+      <div>
+        <h2>標準差是一把尺</h2>
+        <p>第 4 章：國三女生平均 160 公分，SD 6 公分。標準差就是<b>一把 6 公分的尺</b>。</p>
+        <div class="term"><b>z 分數</b><span class="en">z score</span>
+          <span>白話：離平均<b>幾把尺</b>（幾個標準差）。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-ruler viewBox="0 0 400 210" aria-label="身高曲線下面排出一把一把 6 公分的尺，拉桿選身高，看離平均幾個標準差"></svg></div>
+        <div class="ctl"><span>身高</span><input type="range" min="142" max="178" step="1" value="172" data-c05-h aria-label="身高（公分）"><span class="out" data-c05-hv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-ho></span></p>
+      </div>
+    </div>
+  </section>
 
-  <div class="slides-container">
+  <!-- 3 生物 vs 統計 -->
+  <section class="slide yellow">
+    <span class="tag">書上的例子</span>
+    <div class="split">
+      <div>
+        <h2>兩科都比平均高 5 分</h2>
+        <p>生物 65 分：全班平均 60，SD 10。<br>統計 42 分：全班平均 37，SD 5。</p>
+        <p>統計班大家分數很擠，高 5 分就很突出。</p>
+        <div class="term"><b>標準化</b><span class="en">standardization</span>
+          <span>把不同量尺的分數，都換成「幾個標準差」，放到<b>同一把尺</b>上比。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-two viewBox="0 0 400 170" aria-label="兩科分數換成 z 分數後，放在同一條數線上比較"></svg></div>
+        <div class="ctl"><span>生物</span><input type="range" min="30" max="90" step="1" value="65" data-c05-bio aria-label="生物分數"><span class="out" data-c05-biov></span></div>
+        <div class="ctl" style="margin-top:0.3em"><span>統計</span><input type="range" min="22" max="52" step="1" value="42" data-c05-sta aria-label="統計分數"><span class="out" data-c05-stav></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-two-o></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-1 slide-open" data-ch="5" style="background:var(--pink);">
-  <div class="deco-dots"></div>
-  <div class="hero-frame"><div class="corner-bracket tl"></div><div class="corner-bracket tr"></div><div class="corner-bracket bl"></div><div class="corner-bracket br"></div>
-    <div class="nb-label hero-label keepcase">第 5 章 · 推論的地基</div>
-    <h1 class="nb-heading-lg hero-title keepcase">標準化與 z 分數</h1>
-    <p class="hero-subtitle">z 分數把原始分數換成「離平均數幾個標準差」,才能跨量尺比較並查出百分位。</p>
-    <div class="open-no">05</div>
-    <div class="deco-pink-rect"></div><div class="deco-green-circle"></div><div class="deco-yellow-bar">p.43–55</div>
-  </div></section>
+  <!-- 4 公式 -->
+  <section class="slide">
+    <span class="tag">把它寫成公式</span>
+    <h2>z = (原始分數 − 平均數) ÷ 標準差</h2>
+    <div class="row">
+      <div class="card"><b>原始分數</b><span class="en">raw score</span>真的量到、還沒換算的分數，寫成 X。</div>
+      <div class="card"><b>母體</b><span class="en">population</span>z = (X − μ) ÷ σ<br><span class="soft">μ 母體平均數，σ 母體標準差</span></div>
+      <div class="card"><b>樣本</b><span class="en">sample</span>z = (X − <span style="display:inline-block;border-top:0.09em solid;line-height:1.05">X</span>) ÷ s<br><span class="soft"><span style="display:inline-block;border-top:0.09em solid;line-height:1.05">X</span> 樣本平均數，s 樣本標準差</span></div>
+    </div>
+    <p class="say" style="margin-top:0.8em">先減：離平均幾分。再除：這幾分等於幾把尺。z 分數又叫<b>標準分數</b>（standard score）。</p>
+    <p class="say" style="margin-top:0">例：統計 (42 − 37) ÷ 5 = 1.0；生物 (65 − 60) ÷ 10 = 0.5。</p>
+  </section>
 
-<section class="slide slide-6" data-ch="5">
-  <div class="split-visual"><div class="ch-no">05</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="原始分數換算成 z 分數" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><text x="20" y="44" font-size="13" font-weight="700" text-anchor="start" fill="#111">原始分數(平均 70、標準差 10)</text><line x1="40" y1="70" x2="480" y2="70" stroke="#111" stroke-width="3"/>
-      <line x1="60" y1="63" x2="60" y2="77" stroke="#111" stroke-width="1.6"/><text x="60" y="94" font-size="13" font-weight="500" text-anchor="middle" fill="#111">50</text><line x1="160" y1="63" x2="160" y2="77" stroke="#111" stroke-width="1.6"/><text x="160" y="94" font-size="13" font-weight="500" text-anchor="middle" fill="#111">60</text><line x1="260" y1="63" x2="260" y2="77" stroke="#111" stroke-width="1.6"/><text x="260" y="94" font-size="13" font-weight="500" text-anchor="middle" fill="#111">70</text><line x1="360" y1="63" x2="360" y2="77" stroke="#111" stroke-width="1.6"/><text x="360" y="94" font-size="13" font-weight="500" text-anchor="middle" fill="#111">80</text><line x1="460" y1="63" x2="460" y2="77" stroke="#111" stroke-width="1.6"/><text x="460" y="94" font-size="13" font-weight="500" text-anchor="middle" fill="#111">90</text>
-      <text x="20" y="134" font-size="13" font-weight="700" text-anchor="start" fill="#111">z 分數(平均 0、標準差 1)</text><line x1="40" y1="160" x2="480" y2="160" stroke="#111" stroke-width="3"/>
-      <line x1="60" y1="153" x2="60" y2="167" stroke="#111" stroke-width="1.6"/><text x="60" y="184" font-size="13" font-weight="500" text-anchor="middle" fill="#111">-2</text><line x1="160" y1="153" x2="160" y2="167" stroke="#111" stroke-width="1.6"/><text x="160" y="184" font-size="13" font-weight="500" text-anchor="middle" fill="#111">-1</text><line x1="260" y1="153" x2="260" y2="167" stroke="#111" stroke-width="1.6"/><text x="260" y="184" font-size="13" font-weight="500" text-anchor="middle" fill="#111">0</text><line x1="360" y1="153" x2="360" y2="167" stroke="#111" stroke-width="1.6"/><text x="360" y="184" font-size="13" font-weight="500" text-anchor="middle" fill="#111">+1</text><line x1="460" y1="153" x2="460" y2="167" stroke="#111" stroke-width="1.6"/><text x="460" y="184" font-size="13" font-weight="500" text-anchor="middle" fill="#111">+2</text>
-      <circle cx="410" cy="70" r="8" fill="#ffc2d6" stroke="#111" stroke-width="1.6"/><circle cx="410" cy="160" r="8" fill="#ffc2d6" stroke="#111" stroke-width="1.6"/>
-      <line x1="410" y1="80" x2="410" y2="148" stroke="#111" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#fa)"/>
-      <text x="424" y="120" font-size="13" font-weight="700" text-anchor="start" fill="#111">85 分</text>
-      <text x="260" y="224" font-size="13" font-weight="500" text-anchor="middle" fill="#444">z = (85 − 70) ÷ 10 = +1.5:比平均高 1.5 個標準差</text></svg></div>
-    <div class="fig-cap">z 分數把任何量尺都換成「離平均幾個標準差」。</div>
-    <div class="visual-label">CH 05 · p.43–55</div></div>
-  <div class="split-content">
-    <div><div class="nb-label keepcase nb-label-pink">推論的地基 · 標準化與 z 分數</div></div>
-    <h2 class="nb-heading-md keepcase">z 分數:共同的量尺</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>z = (X − μ) / σ:離平均數幾個標準差</span></li><li><span class="list-num">02</span><span>標準化後分布的平均數為 0、標準差為 1</span></li><li><span class="list-num">03</span><span>常態時可用 z 表在分數與百分位間互換</span></li><li><span class="list-num">04</span><span>非常態資料改用排序法求百分位</span></li></ul>
-    <div><a class="nb-btn" href="../whiteboard.html#ch5">在白板打開這一章</a></div>
-  </div></section>
+  <!-- 5 正負號 -->
+  <section class="slide pink">
+    <span class="tag">怎麼讀 z</span>
+    <h2>看正負號，再看數字大小</h2>
+    <div class="row">
+      <div class="card"><b>z = 0.29</b>比平均<b>高</b> 0.29 個標準差。正的：在平均數右邊。</div>
+      <div class="card"><b>z = 0</b>剛好等於平均數。</div>
+      <div class="card"><b>z = −1.5</b>比平均<b>低</b> 1.5 個標準差。負的：在平均數左邊。</div>
+    </div>
+    <p class="big" style="margin-top:0.8em">數字離 0 越遠，在常態分布裡就越少見。</p>
+  </section>
 
-<section class="slide slide-2 bg-yellow" data-ch="5">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow">CH 05 · 關鍵術語</div></div>
-    <h2 class="nb-heading-lg keepcase">標準化與 z 分數</h2>
-    <p class="nb-body" style="max-width:480px;">z 分數把原始分數換成「離平均數幾個標準差」,才能跨量尺比較並查出百分位。</p>
-    <div class="warn"><b>比喻 · 換算匯率</b>國文 80 分和數學 70 分不能直接比,就像台幣和日圓。z 分數把它們都換成同一種貨幣:離平均幾個標準差。</div>
-    <div><span class="stat-pill">z 分數(文字式):z = (原始分數 − 平均數) / 標準差</span></div>
-  </div>
-  <div class="col-right"><div class="intro-card"><h3>z 分數<small>z score</small></h3><p>原始分數與平均數的距離,以標準差為單位表示。</p></div><div class="intro-card"><h3>標準化<small>standardization</small></h3><p>把分布中每個原始分數都轉成 z 分數的過程。</p></div><div class="intro-card"><h3>標準分數<small>standard score</small></h3><p>z 分數的另一個名稱;書中亦作「标准化值」。</p></div></div>
-</section>
+  <!-- 6 整群標準化 -->
+  <section class="slide">
+    <span class="tag">整群一起換</span>
+    <div class="split">
+      <div>
+        <h2>換完：平均 0、SD 1</h2>
+        <p>把每個人都換成 z 分數，<b>排隊的順序和形狀都不變</b>，只是換了刻度。</p>
+        <p>新的平均數一定是 0，標準差一定是 1。拉拉看，不管怎麼改都一樣。</p>
+        <p class="say">8 個人的睡眠時數，數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-std viewBox="0 0 400 220" aria-label="上面是原始的睡眠時數，下面是換成 z 分數後的位置"></svg></div>
+        <div class="ctl"><span>第 8 人</span><input type="range" min="6" max="12" step="0.5" value="10" data-c05-p8 aria-label="第 8 個人的睡眠時數"><span class="out" data-c05-p8v></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-stdo></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-cmp" data-ch="5">
-  <div class="slide-header"><div class="nb-label nb-label-pink keepcase">CH 05 · 一張表看懂</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">常態分布下,z 分數對應的位置</h2></div>
-  <table class="cmp gen"><thead><tr><th>z</th><th>意思</th><th>大約贏過多少人</th></tr></thead><tbody>
-  <tr><th>−1</th><td data-label="意思">比平均低 1 個標準差</td><td data-label="大約贏過多少人">16%</td></tr><tr><th>0</th><td data-label="意思">剛好在平均</td><td data-label="大約贏過多少人">50%</td></tr><tr><th>+1</th><td data-label="意思">比平均高 1 個標準差</td><td data-label="大約贏過多少人">84%</td></tr><tr><th>+2</th><td data-label="意思">比平均高 2 個標準差</td><td data-label="大約贏過多少人">98%</td></tr>
-  </tbody></table>
-  <div class="take-row"><div class="take"><span class="list-num">01</span><span>z = (分數 − 平均數) ÷ 標準差</span></div><div class="take"><span class="list-num">02</span><span>換成 z 之後,平均數是 0、標準差是 1</span></div><div class="take"><span class="list-num">03</span><span>資料接近常態時,z 可以直接查出百分位</span></div></div></section>
+  <!-- 7 相對位置 -->
+  <section class="slide yellow">
+    <span class="tag">小心</span>
+    <h2>z 只說你排在哪，不說你多厲害</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>拼字測驗 z = 1.0</b>聽起來不錯，比平均高 1 個標準差。</div>
+      <div class="card"><b>可是……</b>滿分 50 題，平均只答對 12 題；而且一起考的都是 7 歲小孩。</div>
+    </div>
+    <p class="big" style="margin-top:0.8em">看 z 之前，先問：跟誰比？考試多難？</p>
+  </section>
 
-<section class="slide slide-6 slide-fig2" data-ch="5">
-  <div class="split-visual"><div class="ch-no">05</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="z 分數對應的百分等級" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><path d="M42.20000000000002 170 L42.2 169.4 L46.9 169.3 L51.7 169.1 L56.4 168.9 L61.1 168.6 L65.9 168.3 L70.6 167.9 L75.3 167.4 L80.0 166.8 L84.8 166.2 L89.5 165.4 L94.2 164.5 L99.0 163.4 L103.7 162.1 L108.4 160.7 L113.2 159.1 L117.9 157.2 L122.6 155.1 L127.3 152.8 L132.1 150.1 L136.8 147.2 L141.5 144.0 L146.3 140.6 L151.0 136.8 L155.7 132.7 L160.5 128.3 L165.2 123.7 L169.9 118.8 L174.6 113.7 L179.4 108.4 L184.1 102.9 L188.8 97.3 L193.6 91.7 L198.3 86.0 L203.0 80.4 L207.8 75.0 L212.5 69.7 L217.2 64.6 L221.9 59.9 L226.7 55.6 L231.4 51.7 L236.1 48.2 L240.9 45.4 L245.6 43.1 L250.3 41.4 L255.1 40.4 L259.8 40.0 L264.5 40.3 L269.2 41.3 L274.0 42.9 L278.7 45.1 L283.4 47.9 L288.2 51.3 L292.9 55.2 L297.6 59.5 L302.4 64.2 L307.1 69.2 L311.8 74.5 L316.5 79.9 L321.3 85.5 L326.0 91.2 L326 170 Z" fill="#b9f0b4"/><path d="M326 170 L326.0 91.2 L328.5 94.2 L331.1 97.2 L333.6 100.2 L336.1 103.2 L338.6 106.1 L341.2 109.0 L343.7 111.8 L346.2 114.6 L348.8 117.4 L351.3 120.1 L353.8 122.7 L356.4 125.2 L358.9 127.7 L361.4 130.1 L363.9 132.4 L366.5 134.6 L369.0 136.8 L371.5 138.8 L374.1 140.8 L376.6 142.7 L379.1 144.5 L381.7 146.2 L384.2 147.9 L386.7 149.4 L389.3 150.9 L391.8 152.3 L394.3 153.6 L396.8 154.8 L399.4 156.0 L401.9 157.1 L404.4 158.1 L407.0 159.1 L409.5 160.0 L412.0 160.8 L414.6 161.6 L417.1 162.3 L419.6 163.0 L422.1 163.6 L424.7 164.2 L427.2 164.7 L429.7 165.2 L432.3 165.7 L434.8 166.1 L437.3 166.5 L439.8 166.8 L442.4 167.1 L444.9 167.4 L447.4 167.7 L450.0 167.9 L452.5 168.2 L455.0 168.3 L457.6 168.5 L460.1 168.7 L462.6 168.8 L465.1 169.0 L467.7 169.1 L470.2 169.2 L472.7 169.3 L475.3 169.4 L477.8 169.4 L477.79999999999995 170 Z" fill="#eee"/>
-      <path d="M42.2 169.4 L49.5 169.2 L56.7 168.9 L64.0 168.4 L71.2 167.8 L78.5 167.0 L85.8 166.0 L93.0 164.7 L100.3 163.0 L107.5 161.0 L114.8 158.4 L122.1 155.4 L129.3 151.7 L136.6 147.4 L143.8 142.4 L151.1 136.7 L158.4 130.3 L165.6 123.2 L172.9 115.6 L180.1 107.5 L187.4 99.0 L194.7 90.4 L201.9 81.7 L209.2 73.4 L216.4 65.4 L223.7 58.2 L231.0 52.0 L238.2 46.9 L245.5 43.1 L252.7 40.8 L260.0 40.0 L267.3 40.8 L274.5 43.1 L281.8 46.9 L289.0 52.0 L296.3 58.2 L303.6 65.4 L310.8 73.4 L318.1 81.7 L325.3 90.4 L332.6 99.0 L339.9 107.5 L347.1 115.6 L354.4 123.2 L361.6 130.3 L368.9 136.7 L376.2 142.4 L383.4 147.4 L390.7 151.7 L397.9 155.4 L405.2 158.4 L412.5 161.0 L419.7 163.0 L427.0 164.7 L434.2 166.0 L441.5 167.0 L448.8 167.8 L456.0 168.4 L463.3 168.9 L470.5 169.2 L477.8 169.4" fill="none" stroke="#111" stroke-width="1.8"/><line x1="30" y1="170" x2="490" y2="170" stroke="#111" stroke-width="1.6"/><line x1="326" y1="170" x2="326" y2="34" stroke="#111" stroke-width="2.2"/>
-      <text x="326" y="26" font-size="13" font-weight="700" text-anchor="middle" fill="#111">z = +1</text><text x="233.6" y="130" font-size="18" font-weight="700" text-anchor="middle" fill="#111">約 84%</text><text x="233.6" y="150" font-size="12" font-weight="500" text-anchor="middle" fill="#111">的人低於這個分數</text><text x="405.20000000000005" y="128" font-size="12" font-weight="500" text-anchor="middle" fill="#111">約 16%</text>
-      <text x="128" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="#111">-2</text><text x="194" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="#111">-1</text><text x="260" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="#111">0</text><text x="326" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="#111">+1</text><text x="392" y="188" font-size="12" font-weight="500" text-anchor="middle" fill="#111">+2</text>
-      <text x="260" y="222" font-size="13" font-weight="500" text-anchor="middle" fill="#444">z 分數 + 常態分布表 = 百分等級(z = +1 約是第 84 百分位)</text></svg></div>
-    <div class="fig-cap">把 z 分數對到常態曲線,就知道贏過多少人。</div></div>
-  <div class="split-content">
-    <div><div class="nb-label nb-label-pink keepcase">CH 05 · 再看一張圖</div></div>
-    <h2 class="nb-heading-md keepcase">z 分數對應的百分等級</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>z = +1 代表比平均高一個標準差</span></li><li><span class="list-num">02</span><span>在常態分布下,大約贏過 84% 的人</span></li><li><span class="list-num">03</span><span>有了 z 分數,不同量尺的成績就能互相比較</span></li></ul>
-  </div></section>
+  <!-- 8 z 表 -->
+  <section class="slide">
+    <span class="tag">查表</span>
+    <div class="split">
+      <div>
+        <h2>z 表：比 z 小的有多少</h2>
+        <div class="term"><b>標準常態分布</b><span class="en">standard normal distribution</span>
+          <span>平均 0、標準差 1 的常態分布。z 表就是照它算的（書的附錄 A）。</span></div>
+        <div class="term"><b>p 值</b><span class="en">p value</span>
+          <span>右邊尾巴的比例 = 1 − 表上的數字。z 越大，p 越小。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-tbl viewBox="0 0 400 220" aria-label="標準常態分布，塗出比所選 z 小的部分"></svg></div>
+        <div class="ctl"><span>z</span><input type="range" min="-3" max="3" step="0.01" value="0.15" data-c05-z aria-label="z 分數"><span class="out" data-c05-zv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-zo></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-9 bg-blue" data-ch="5">
-  <div class="slide-header"><div class="nb-label nb-label-pink keepcase">CH 05 · 更多術語</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章還會遇到的詞</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-name">原始分數</div><div class="team-role keepcase">raw score</div><div class="team-bio">變項實際測得、尚未轉換的觀察值。</div></div><div class="team-card"><div class="team-name">百分位數</div><div class="team-role keepcase">percentile score</div><div class="team-bio">有特定比例的分數落在其下的那個分數,如第 90 百分位。</div></div><div class="team-card"><div class="team-name">標準常態分布</div><div class="team-role keepcase">standard normal distribution</div><div class="team-bio">平均數 0、標準差 1 的常態分布,z 表即以此為據。</div></div><div class="team-card"><div class="team-name">p 值</div><div class="team-role keepcase">p value</div><div class="team-bio">隨機得到某個統計值(或更極端)的機率;z 越大,p 越小。</div></div><div class="team-card"><div class="team-name">z 表(附錄 A)</div><div class="team-role keepcase">z table</div><div class="team-bio">列出常態分布中小於各 z 值的面積比例。</div></div></div></section>
+  <!-- 9 百分位 → 分數 -->
+  <section class="slide">
+    <span class="tag">反過來查</span>
+    <div class="split">
+      <div>
+        <h2>第 90 百分位要幾分？</h2>
+        <div class="term"><b>百分位數</b><span class="en">percentile score</span>
+          <span>有特定比例的人在它下面的那個分數。</span></div>
+        <p>SAT 數學：平均 517，SD 100。<br>先查表找 z，再換回分數：</p>
+        <p><b>X = μ + z × σ</b></p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-pct viewBox="0 0 400 210" aria-label="SAT 分數曲線，拉桿選百分位，塗出下面那一塊"></svg></div>
+        <div class="ctl"><span>第</span><input type="range" min="1" max="99" step="1" value="90" data-c05-p aria-label="百分位"><span class="out" data-c05-pv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-po></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-9 bg-offwhite" data-ch="5">
-  <div class="slide-header"><div class="nb-label nb-label-pink keepcase">CH 05 · 公式</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章的公式</h2></div>
-  <div class="team-grid fx-grid"><div class="team-card"><div class="team-role keepcase">z 分數(文字式)</div><div class="fx-expr">z = (原始分數 − 平均數) / 標準差</div><div class="team-bio">表 5-1 的文字版本</div></div><div class="team-card"><div class="team-role keepcase">z 分數(母體)</div><div class="fx-expr">z = (X − μ) / σ</div><div class="team-bio">已知母體平均數與標準差時使用</div></div><div class="team-card"><div class="team-role keepcase">z 分數(樣本)</div><div class="fx-expr">z = (X − X̄) / s</div><div class="team-bio">以樣本平均數與樣本標準差計算</div></div><div class="team-card"><div class="team-role keepcase">由 z 換回原始分數</div><div class="fx-expr">X = μ + (z)(σ)</div><div class="team-bio">例:517 + 1.28 × 100 = 645</div></div><div class="team-card"><div class="team-role keepcase">右尾機率</div><div class="fx-expr">p = 1 − (z 表中小於 z 的比例)</div><div class="team-bio">例:z = 0.15 時為 1 − 0.5596 = 0.4404</div></div></div></section>
+  <!-- 10 分數 → 百分位 -->
+  <section class="slide yellow">
+    <span class="tag">分數換百分位</span>
+    <div class="split">
+      <div>
+        <h2>考 425 分，排在哪？</h2>
+        <p>z = (425 − 517) ÷ 100 = <b>−0.92</b></p>
+        <p>z 表只列正的 z。左右對稱：<b>比 −0.92 小</b>的比例，等於<b>比 +0.92 大</b>的比例。</p>
+        <p>1 − 0.8212 = 0.1788，大約<b>第 18 百分位</b>。</p>
+      </div>
+      <div class="chart"><svg data-c05-sym viewBox="0 0 400 220" aria-label="左尾 z 小於 −0.92 和右尾 z 大於 0.92 面積一樣"></svg></div>
+    </div>
+  </section>
 
-<section class="slide slide-7" data-ch="5">
-  <div class="slide-header"><div class="nb-label nb-label-pink keepcase">CH 05 · 逐節重點</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">照書的順序走一遍</h2></div>
-  <div class="timeline"><div class="timeline-step"><div class="step-connector"></div><div class="step-num">01</div><div class="step-title">為什麼需要標準化</div><div class="step-desc">生物考 65 分(滿分 100)、統計考 42 分(滿分 200),哪科較好?答對比例看是生物,但那忽略了考試難度與全班表現。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">02</div><div class="step-title">z 分數的計算與解讀</div><div class="step-desc">作法是原始分數減平均數再除以標準差;母體用 μ 與 σ,樣本用 X̄ 與 s。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">03</div><div class="step-title">用 z 表在原始分數與百分位數之間互換</div><div class="step-desc">附錄 A 以左欄(到小數一位)加頂列(小數第二位)定位 z,表中數字是常態分布中小於該 z 值的比例;1 減去它就是右尾機率(p 值)。</div></div><div class="timeline-step"><div class="step-num">04</div><div class="step-title">例子:原始分數與 z 分數對照</div><div class="step-desc">題目「測驗會顯示我有多聰明」(8 點量尺)平均數 5.38、標準差 2.35;最高分 z 僅 1.12,最低分 z 達 −1.86。</div></div></div></section>
+  <!-- 11 兩個分數之間 -->
+  <section class="slide">
+    <span class="tag">兩個分數之間</span>
+    <div class="split">
+      <div>
+        <h2>先畫圖，再決定加或減</h2>
+        <p>417 到 567 分：z 是 −1.00 和 0.50，分在平均數<b>兩邊</b>，兩塊相加：0.3413 + 0.1915 = 53.28%。</p>
+        <p>567 到 617 分：在<b>同一邊</b>，大減小：0.3413 − 0.1915 = 14.98%。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-btw viewBox="0 0 400 210" aria-label="SAT 分數曲線，塗出兩個分數之間的部分"></svg></div>
+        <div class="ctl"><span>從</span><input type="range" min="217" max="817" step="10" value="417" data-c05-lo aria-label="較低的分數"><span class="out" data-c05-lov></span></div>
+        <div class="ctl" style="margin-top:0.3em"><span>到</span><input type="range" min="217" max="817" step="10" value="567" data-c05-hi aria-label="較高的分數"><span class="out" data-c05-hiv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-btwo></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-2 bg-cream" data-ch="5">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow keepcase">CH 05 · 書中例子</div></div>
-    <h2 class="nb-heading-md keepcase">SAT 數學成績(μ = 517、σ = 100)的四種 z 分數計算</h2>
-    <div class="warn"><b>臨床上怎麼想</b>兒童生長曲線就是 z 分數的應用:體重 z = −2 代表低於同齡同性別平均 2 個標準差,約第 2 百分位。骨密度的 Z 值、T 值也是同樣邏輯,把檢查結果換成可比較的相對位置。</div>
-  </div>
-  <div class="col-right">
-    <div class="intro-card"><h3>這個例子在做什麼</h3><p>第 90 百分位:z = 1.28,X = 517 + 128 = 645。425 分:z = −0.92,約第 18 百分位。417 與 567 分之間(z = −1.00 與 0.50):0.3413 + 0.1915 = 53.28%。567 與 617 分同在平均數右側:0.3413 − 0.1915 = 14.98%。</p></div>
-    
-  </div></section>
+  <!-- 12 偏態時 -->
+  <section class="slide pink">
+    <span class="tag">資料歪一邊時</span>
+    <h2>偏態的題目，z 左右不對稱</h2>
+    <table>
+      <tr><th>題目（1–8 分）</th><th>平均</th><th>SD</th><th>1 分的 z</th><th>8 分的 z</th></tr>
+      <tr><td>測驗會顯示我有多聰明</td><td>5.38</td><td>2.35</td><td>−1.86</td><td>1.12</td></tr>
+      <tr><td>考好很重要</td><td>7.28</td><td>1.33</td><td><b>−4.72</b></td><td><b>0.54</b></td></tr>
+    </table>
+    <p style="margin-top:0.7em">「考好很重要」平均 7.28，貼近滿分 8：答 1 分的 7 個人 z 到 −4.72，滿分的人 z 卻只有 0.54。</p>
+    <p class="say">在常態分布裡 z 離 0 越遠越少見；偏態的資料就不一定。</p>
+  </section>
 
-<section class="slide slide-3" data-ch="5">
-  <div class="slide-header"><div class="nb-label nb-label-pink keepcase">CH 05 · 常見誤解</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這幾個地方最容易想錯</h2></div>
-  <div class="cards-row"><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>z 分數只說相對位置,不代表絕對表現好壞,還要看比較對象是誰、測驗有多難。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-blue">!</div><p>資料非常態時,不能用 z 表把 z 分數換成百分位,要改用排序法。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-green">!</div><p>z 表只列正值;負的 z 靠對稱性處理,別把「小於 z 的比例」與「尾端比例」弄反。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>兩分數在平均數兩側時面積相加,在同一側時相減,先畫圖再計算。</p></div></div></section>
+  <!-- 13 非常態 -->
+  <section class="slide">
+    <span class="tag">z 表的前提</span>
+    <h2>不是常態，就不要查 z 表</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>接近常態</b><span class="en">normal</span>算 z，查 z 表，就能換成百分位數。</div>
+      <div class="card"><b>不是常態</b><span class="en">not normal</span>改用<b>排序法</b>：從小排到大，直接數到第幾 % 的那個人。和第 2 章找中位數一樣。</div>
+    </div>
+    <p class="say" style="margin-top:0.8em">像上一頁「考好很重要」那題，用 z 表算百分位會不準。</p>
+  </section>
 
-<section class="slide slide-9 slide-quiz bg-green" data-ch="5">
-  <div class="slide-header"><div class="nb-label nb-label-pink keepcase">CH 05 · 自我檢核</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">先自己答,再點開看答案</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-avatar">Q1</div><div class="team-name">兩科各比平均數高 5 分,為什麼其中一科的 z 分數可能是另一科的兩倍?</div><details><summary>看答案</summary><div class="team-bio">因為 z 還要除以標準差。同樣高 5 分,標準差 10 的科目只有 z = 0.5,標準差 5 的科目則是 z = 1.0;分數越集中,相同差距代表的相對位置越突出。</div></details></div><div class="team-card"><div class="team-avatar">Q2</div><div class="team-name">某分布平均數 7.28、標準差 1.33,滿分是 8。為什麼最高分的 z 只有約 0.5?這告訴你什麼?</div><details><summary>看答案</summary><div class="team-bio">因為平均數已經貼近量尺上限,滿分只比平均數多 0.72 分。這顯示分布嚴重負偏,z 分數在平均數兩側範圍不對稱,因此不能拿常態 z 表去換算百分位。</div></details></div><div class="team-card"><div class="team-avatar">Q3</div><div class="team-name">已知常態分布 μ = 517、σ = 100,如何求 417 到 567 分之間的比例?</div><details><summary>看答案</summary><div class="team-bio">先算 z:417 為 −1.00、567 為 0.50。查表得平均數到兩個 z 的面積為 0.3413 與 0.1915;兩者分居平均數兩側,相加得 53.28%。</div></details></div></div></section>
+  <!-- 14 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">臨床上的例子</span>
+    <div class="split">
+      <div>
+        <h2>兒童生長曲線</h2>
+        <p>體重 <b>z = −2</b>：比同年齡、同性別的平均低 2 個標準差，大約<b>第 2 百分位</b>。</p>
+        <p>100 個同齡孩子裡，只有大約 2 個比他輕。</p>
+        <p class="say">骨密度報告的 Z 值、T 值也是同一個想法：把檢查結果換成「和別人比的位置」。</p>
+      </div>
+      <div class="chart"><svg data-c05-grow viewBox="0 0 400 220" aria-label="標準常態曲線，塗出 z 小於 −2 的左尾，大約 2%"></svg></div>
+    </div>
+  </section>
 
-<section class="slide slide-10" data-ch="5">
-  <div class="deco-dots-bottom"></div>
-  <div class="close-frame"><div class="deco-star"></div>
-    <h2 class="close-title keepcase">第 5 章<br>讀完了</h2>
-    <p class="close-subtitle">下一章:標準誤</p>
-    <div class="close-row"><a class="close-btn alt" href="ch04.html">← 第 4 章</a><a class="close-btn" href="ch06.html">第 6 章 →</a><a class="close-btn alt" href="../index.html#ch5">這一章的講義</a></div></div></section>
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 兩科都比平均高 5 分，z 為什麼可能差一倍？</summary><p>要除以標準差。SD 10 的 z = 0.5，SD 5 的 z = 1.0。</p></details>
+      <details><summary>2. 平均 7.28、SD 1.33、滿分 8，滿分的 z 為什麼只有約 0.5？</summary><p>平均已經貼近上限，資料嚴重負偏，不能用 z 表換百分位。</p></details>
+      <details><summary>3. SAT 平均 517、SD 100，417 到 567 分之間有多少人？</summary><p>z 是 −1.00 和 0.50，在兩邊，相加：0.3413 + 0.1915 = 53.28%。</p></details>
+      <details><summary>4. 孩子體重 z = −2，代表什麼？</summary><p>比同齡同性別平均低 2 個標準差，大約第 2 百分位。</p></details>
+    </div>
+  </section>
 
-  </div>
+  <!-- 16 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">z 分數就是「離平均幾個標準差」；資料接近常態時，才能用 z 表換成百分位。</p>
+      <ul class="gloss">
+        <li>z 分數 z score</li>
+        <li>標準分數 standard score</li>
+        <li>標準化 standardization</li>
+        <li>原始分數 raw score</li>
+        <li>標準常態分布（平均 0、SD 1）</li>
+        <li>z 表：比 z 小的比例</li>
+        <li>百分位數 percentile</li>
+        <li>p 值 p value</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：標準誤，一個樣本的平均數有多罕見。</p>
+      <div class="links">
+        <a href="ch04.html">← 第 4 章</a>
+        <a class="go" href="ch06.html">第 6 章 →</a>
+        <a href="../index.html#ch5">這一章的講義</a>
+      </div>
+    </div>
+  </section>
 
-  <script>
-    // BlockFrame's inline navigation, plus #chN / #N deep links.
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.slide');
-    const counter = document.getElementById('slideCounter');
-    const totalSlides = slides.length;
+</main>
+<p class="count" data-count>1 / 16</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
 
-    function updateSlide() {
-      slides.forEach((slide, index) => {
-        slide.classList.toggle('active', index === currentSlide);
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 15, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, w = 3, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="${w}" ${extra}/>`;
+  const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const invPhi = (p) => { let a = -6, b = 6; for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (Phi(m) < p) a = m; else b = m; } return (a + b) / 2; };
+  const sgn = (z, dp = 2) => (z < 0 ? "−" : "") + Math.abs(z).toFixed(dp);
+  // 標準常態曲線：z = −3.4 … 3.4 → x = 20 … 380
+  const base = 180, ZX = (z) => 200 + z * 52, XZ = (x) => (x - 200) / 52;
+  const bellY = (z, pk = 150) => base - Math.exp(-z * z / 2) * pk;
+  const bellPath = (pk = 150) => { let d = ""; for (let x = 20; x <= 380; x += 2) d += (d ? "L" : "M") + x + " " + bellY(XZ(x), pk).toFixed(1); return d; };
+  const areaEl = (za, zb, fill) => {
+    const a = ZX(Math.max(za, -3.46)), b = ZX(Math.min(zb, 3.46)); if (b <= a) return "";
+    let d = `M${a.toFixed(1)} ${base}`; for (let x = a; x < b; x += 2) d += `L${x.toFixed(1)} ${bellY(XZ(x)).toFixed(1)}`;
+    return `<path d="${d}L${b.toFixed(1)} ${bellY(XZ(b)).toFixed(1)}L${b.toFixed(1)} ${base}Z" fill="${fill}"/>`;
+  };
+  const bellAxis = (labels) => { let g = L(15, base, 385, base) + `<path d="${bellPath()}" fill="none" stroke="#111" stroke-width="3"/>`; labels.forEach(([z, s]) => g += L(ZX(z), base, ZX(z), base + 7, 2) + T(ZX(z), base + 25, s, 13, 'text-anchor="middle"')); return g; };
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 一把 6 公分的尺
+    const svg = el("[data-c05-ruler]"), r = el("[data-c05-h]");
+    const X = (cm) => 20 + (cm - 142) * 10, b = 140;
+    const draw = () => {
+      const h = +r.value, z = (h - 160) / 6;
+      let d = ""; for (let cm = 142; cm <= 178; cm += 0.5) d += (d ? "L" : "M") + X(cm) + " " + (b - Math.exp(-(((cm - 160) / 6) ** 2) / 2) * 105).toFixed(1);
+      let g = `<path d="${d} L380 ${b} L20 ${b}Z" fill="#ffd6f5" stroke="#111" stroke-width="2.5"/>` + L(15, b, 385, b);
+      const dir = Math.sign(h - 160), full = Math.floor(Math.abs(h - 160) / 6), rest = Math.abs(h - 160) - full * 6;
+      for (let k = 0; k < full; k++) { const a = 160 + dir * k * 6, c = a + dir * 6; g += `<rect x="${Math.min(X(a), X(c))}" y="${b + 6}" width="60" height="20" fill="${k % 2 ? "#ff8fe6" : "#f7ca45"}" stroke="#111" stroke-width="2"/>` + T((X(a) + X(c)) / 2, b + 21, "1", 13, 'text-anchor="middle" font-weight="700"'); }
+      if (rest > 0) { const a = 160 + dir * full * 6; g += `<rect x="${Math.min(X(a), X(h))}" y="${b + 6}" width="${rest * 10}" height="20" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="4 3"/>`; }
+      [142, 148, 154, 160, 166, 172, 178].forEach((cm) => g += T(X(cm), b + 46, cm, 13, 'text-anchor="middle"'));
+      g += L(X(160), 25, X(160), b, 2, 'stroke-dasharray="5 4"');
+      g += L(X(h), 22, X(h), b + 28, 3, 'stroke="#e0379c"') + T(Math.min(Math.max(X(h), 60), 340), 16, "z = " + sgn(z), 15, 'text-anchor="middle" fill="#e0379c" font-weight="900"');
+      g += T(388, b + 64, "公分", 13, 'text-anchor="end"');
+      svg.innerHTML = g;
+      el("[data-c05-hv]").textContent = h + " 公分";
+      el("[data-c05-ho]").textContent = `離平均 ${h - 160 > 0 ? "+" : h < 160 ? "−" : ""}${Math.abs(h - 160)} 公分 ÷ 6 = ${sgn(z)} 個標準差`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 生物 vs 統計
+    const svg = el("[data-c05-two]"), rb = el("[data-c05-bio]"), rs = el("[data-c05-sta]");
+    const X = (z) => 200 + z * 55;
+    const draw = () => {
+      const zb = (+rb.value - 60) / 10, zs = (+rs.value - 37) / 5;
+      let g = L(25, 100, 375, 100);
+      for (let z = -3; z <= 3; z++) g += L(X(z), 100, X(z), 108, 2) + T(X(z), 128, z === 0 ? "0" : sgn(z, 0), 14, 'text-anchor="middle"');
+      g += T(375, 150, "z（幾個標準差）", 13, 'text-anchor="end"');
+      [[zb, 40, "生物", "#7cc7ff"], [zs, 82, "統計", "#ff8fe6"]].forEach(([z, y, lab, c]) => {
+        g += L(X(z), y, X(z), 100, 1.5, 'stroke-dasharray="3 3"') + `<circle cx="${X(z)}" cy="${y}" r="10" fill="${c}" stroke="#111" stroke-width="2.5"/>`;
+        g += T(z > 1.2 ? X(z) - 16 : X(z) + 16, y + 5, lab + " z = " + sgn(z), 14, `text-anchor="${z > 1.2 ? "end" : "start"}" font-weight="700"`);
       });
-      const ch = slides[currentSlide].dataset.ch;
-      counter.textContent = (ch ? 'CH ' + ch.padStart(2, '0') + ' · ' : '') + String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
-      document.querySelectorAll('#chMenu a').forEach(a => a.classList.toggle('on', !!ch && a.getAttribute('href') === '#ch' + ch));
-      try { history.replaceState(null, '', '#' + (currentSlide + 1)); } catch (e) {}
-      window.scrollTo(0, 0);
-    }
+      svg.innerHTML = g;
+      el("[data-c05-biov]").textContent = rb.value + " 分";
+      el("[data-c05-stav]").textContent = rs.value + " 分";
+      el("[data-c05-two-o]").textContent = zb === zs ? "兩科一樣好" : (zs > zb ? "統計" : "生物") + "比較好（z 比較大）";
+    };
+    rb.oninput = draw; rs.oninput = draw; draw();
+  }
+  { // 整群標準化
+    const svg = el("[data-c05-std]"), r = el("[data-c05-p8]");
+    const RX = (h) => 30 + (h - 3) * 37.5, ZXs = (z) => 200 + z * 55;
+    const draw = () => {
+      const v = [5, 6, 6, 7, 7, 7, 8, +r.value], n = v.length;
+      const m = v.reduce((s, x) => s + x, 0) / n, s = Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / (n - 1));
+      const z = v.map((x) => (x - m) / s), zm = z.reduce((a, x) => a + x, 0) / n, zs = Math.sqrt(z.reduce((a, x) => a + (x - zm) ** 2, 0) / (n - 1));
+      let g = L(20, 60, 380, 60) + L(20, 165, 380, 165);
+      for (let h = 3; h <= 12; h++) g += L(RX(h), 60, RX(h), 66, 2) + T(RX(h), 82, h, 13, 'text-anchor="middle"');
+      for (let k = -3; k <= 3; k++) g += L(ZXs(k), 165, ZXs(k), 171, 2) + T(ZXs(k), 188, k === 0 ? "0" : sgn(k, 0), 13, 'text-anchor="middle"');
+      g += T(20, 18, "原始分數（小時）", 14, 'font-weight="700"') + T(20, 120, "z 分數", 14, 'font-weight="700"');
+      const seenR = {}, seenZ = {};
+      v.forEach((x, i) => {
+        const kr = x, kz = z[i].toFixed(3); seenR[kr] = (seenR[kr] || 0) + 1; seenZ[kz] = (seenZ[kz] || 0) + 1;
+        const yr = 50 - (seenR[kr] - 1) * 12, yz = 155 - (seenZ[kz] - 1) * 12;
+        g += `<line x1="${RX(x).toFixed(1)}" y1="${yr}" x2="${ZXs(z[i]).toFixed(1)}" y2="${yz}" stroke="#999" stroke-width="1.5"/>`;
+        const c = i === 7 ? "#ff8fe6" : "#7cc7ff";
+        g += `<circle cx="${RX(x).toFixed(1)}" cy="${yr}" r="6" fill="${c}" stroke="#111" stroke-width="2"/><circle cx="${ZXs(z[i]).toFixed(1)}" cy="${yz}" r="6" fill="${c}" stroke="#111" stroke-width="2"/>`;
+      });
+      g += L(RX(m), 28, RX(m), 60, 2.5, 'stroke="#e0379c"') + L(ZXs(0), 128, ZXs(0), 165, 2.5, 'stroke="#e0379c"');
+      g += T(388, 206, "平均都在粉紅線", 13, 'text-anchor="end" fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c05-p8v]").textContent = r.value + " 小時";
+      el("[data-c05-stdo]").textContent = `原始：平均 ${m.toFixed(2)}、SD ${s.toFixed(2)} → z：平均 ${Math.abs(zm) < 5e-3 ? "0.00" : zm.toFixed(2)}、SD ${zs.toFixed(2)}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // z 表
+    const svg = el("[data-c05-tbl]"), r = el("[data-c05-z]");
+    const draw = () => {
+      const z = +r.value, p = Phi(z);
+      let g = areaEl(-9, z, "#f7ca45") + areaEl(z, 9, "#ff8fe6") + bellAxis([[-3, "−3"], [-2, "−2"], [-1, "−1"], [0, "0"], [1, "1"], [2, "2"], [3, "3"]]);
+      g += L(ZX(z), 20, ZX(z), base, 3, 'stroke="#e0379c"');
+      g += T(ZX(z) < 200 ? ZX(z) + 8 : ZX(z) - 8, 22, "z = " + sgn(z), 15, `text-anchor="${ZX(z) < 200 ? "start" : "end"}" fill="#e0379c" font-weight="900"`);
+      g += T(388, 214, "z", 13, 'text-anchor="end"');
+      svg.innerHTML = g;
+      el("[data-c05-zv]").textContent = sgn(z);
+      el("[data-c05-zo]").textContent = `黃色（比 z 小）${p.toFixed(4)}・粉紅（右尾 p）${(1 - p).toFixed(4)}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 百分位 → SAT 分數
+    const svg = el("[data-c05-pct]"), r = el("[data-c05-p]");
+    const draw = () => {
+      const p = +r.value / 100, z = Math.round(invPhi(p) * 100) / 100, x = 517 + z * 100;
+      let g = areaEl(-9, z, "#f7ca45") + bellAxis([[-3, "217"], [-2, "317"], [-1, "417"], [0, "517"], [1, "617"], [2, "717"], [3, "817"]]);
+      g += L(ZX(z), 20, ZX(z), base, 3, 'stroke="#e0379c"');
+      g += T(ZX(z) < 200 ? ZX(z) + 8 : ZX(z) - 8, 22, Math.round(x) + " 分", 15, `text-anchor="${ZX(z) < 200 ? "start" : "end"}" fill="#e0379c" font-weight="900"`);
+      svg.innerHTML = g;
+      el("[data-c05-pv]").textContent = r.value + " 百分位";
+      el("[data-c05-po]").textContent = `z ≈ ${sgn(z)} → X = 517 + (${sgn(z)}) × 100 ≈ ${Math.round(x)} 分`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 對稱：−0.92 和 +0.92
+    let g = areaEl(-9, -0.92, "#7cc7ff") + areaEl(0.92, 9, "#7cc7ff") + bellAxis([[-0.92, "−0.92"], [0, "0"], [0.92, "+0.92"]]);
+    g += T(ZX(-2.4), 132, "17.88%", 14, 'text-anchor="middle" font-weight="700"') + T(ZX(2.4), 132, "17.88%", 14, 'text-anchor="middle" font-weight="700"');
+    g += L(ZX(-0.92), 60, ZX(-0.92), base, 2.5, 'stroke="#e0379c"') + T(ZX(-0.92) - 6, 72, "425 分", 14, 'text-anchor="end" fill="#e0379c" font-weight="700"') + T(200, 18, "左右一樣大", 15, 'text-anchor="middle" font-weight="700"');
+    el("[data-c05-sym]").innerHTML = g;
+  }
+  { // 兩個分數之間
+    const svg = el("[data-c05-btw]"), ra = el("[data-c05-lo]"), rb = el("[data-c05-hi]");
+    const draw = () => {
+      const a = Math.min(+ra.value, +rb.value), b = Math.max(+ra.value, +rb.value), za = (a - 517) / 100, zb = (b - 517) / 100;
+      const r4 = (v) => Math.round(v * 1e4) / 1e4, pr = r4(Phi(zb)) - r4(Phi(za)); // 和 z 表一樣取 4 位
+      let g = areaEl(za, zb, "#9be38f") + bellAxis([[-3, "217"], [-2, "317"], [-1, "417"], [0, "517"], [1, "617"], [2, "717"], [3, "817"]]);
+      g += L(ZX(za), 30, ZX(za), base, 2.5, 'stroke="#e0379c"') + L(ZX(zb), 30, ZX(zb), base, 2.5, 'stroke="#e0379c"');
+      g += T(Math.min(Math.max((ZX(za) + ZX(zb)) / 2, 60), 340), 22, (pr * 100).toFixed(2) + "%", 17, 'text-anchor="middle" font-weight="900"');
+      svg.innerHTML = g;
+      el("[data-c05-lov]").textContent = ra.value + " 分";
+      el("[data-c05-hiv]").textContent = rb.value + " 分";
+      const how = za >= 0 || zb <= 0 ? "同一邊：大減小" : "兩邊：相加";
+      el("[data-c05-btwo]").textContent = za === zb ? "兩個分數一樣，中間是 0%" : `z = ${sgn(za)} 到 ${sgn(zb)}，${how}，${(pr * 100).toFixed(2)}%`;
+    };
+    ra.oninput = draw; rb.oninput = draw; draw();
+  }
+  { // 生長曲線 z = −2
+    let g = areaEl(-9, -2, "#ff8fe6") + bellAxis([[-3, "−3"], [-2, "−2"], [-1, "−1"], [0, "0"], [1, "1"], [2, "2"], [3, "3"]]);
+    g += L(ZX(-2), 60, ZX(-2), base, 3, 'stroke="#e0379c"');
+    g += T(ZX(-2) - 4, 52, "z = −2：約 2%", 15, 'text-anchor="middle" fill="#c2187a" font-weight="900"');
+    g += T(200, 22, "同齡同性別的平均", 14, 'text-anchor="middle"') + L(200, 28, 200, base, 2, 'stroke-dasharray="5 4"');
+    el("[data-c05-grow]").innerHTML = g;
+  }
 
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % totalSlides;
-      updateSlide();
-    }
-
-    function prevSlide() {
-      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-      updateSlide();
-    }
-
-    function fromHash() {
-      const ch = location.hash.match(/^#ch(\d+)$/), num = location.hash.match(/^#(\d+)$/);
-      if (ch) {
-        const i = [...slides].findIndex(s => s.dataset.ch === ch[1]);
-        if (i >= 0) currentSlide = i;
-      } else if (num) {
-        currentSlide = Math.min(totalSlides - 1, Math.max(0, +num[1] - 1));
-      }
-    }
-
-    // Jump a whole chapter: dir = +1 next chapter start, -1 start of this / previous chapter
-    function jumpChapter(dir) {
-      const starts = [...slides].map((s, i) => (s.dataset.ch && (i === 0 || slides[i - 1].dataset.ch !== s.dataset.ch)) ? i : -1).filter(i => i >= 0);
-      const t = dir > 0 ? starts.find(i => i > currentSlide) : [...starts].reverse().find(i => i < currentSlide);
-      if (t !== undefined) { currentSlide = t; updateSlide(); }
-    }
-    const chBtn = document.getElementById('chBtn'), chMenu = document.getElementById('chMenu');
-    function toggleMenu(open) { chMenu.hidden = !open; chBtn.setAttribute('aria-expanded', String(open)); }
-    chBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(chMenu.hidden); });
-    chMenu.addEventListener('click', (e) => { if (e.target.closest('a')) toggleMenu(false); });
-    document.addEventListener('click', (e) => { if (!chMenu.hidden && !e.target.closest('#chMenu')) toggleMenu(false); });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        nextSlide();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevSlide();
-      } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        jumpChapter(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        jumpChapter(-1);
-      } else if (e.key === 'Escape') {
-        toggleMenu(false);
-      }
-    });
-
-    // Touch / swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-    let touchStartY = 0;
-
-    document.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
-    });
-
-    document.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      if (Math.abs(e.changedTouches[0].screenY - touchStartY) > Math.abs(touchEndX - touchStartX)) return;
-      if (e.target.closest('#chMenu')) return;
-      if (touchStartX - touchEndX > 50) {
-        nextSlide();
-      } else if (touchEndX - touchStartX > 50) {
-        prevSlide();
-      }
-    });
-
-    window.addEventListener('hashchange', () => { fromHash(); updateSlide(); });
-    fromHash();
-    updateSlide();
-
-  </script>
-
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
 </body>
 </html>

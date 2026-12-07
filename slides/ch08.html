@@ -1,1569 +1,539 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CH08 相關 · 白話統計學</title>
-  <!-- Built by scripts/build.mjs from content/. Template: BlockFrame (github.com/zarazhangrui/beautiful-html-templates, MIT). -->
-  <style>
-/* BlockFrame — from github.com/zarazhangrui/beautiful-html-templates (MIT, © 2026 Zara Zhang). Unmodified. */
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
-
-    :root {
-      --pink: #FE90E8;
-      --blue: #C0F7FE;
-      --green: #99E885;
-      --yellow: #F7CB46;
-      --cream: #FFDC8B;
-      --black: #000000;
-      --white: #FFFFFF;
-      --offwhite: #FFFDF5;
-      --border: 4px solid var(--black);
-      --shadow: 8px 8px 0px var(--black);
-      --shadow-sm: 4px 4px 0px var(--black);
-      --radius: 0px;
-      --radius-sm: 4px;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html, body {
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      background: var(--offwhite);
-      color: var(--black);
-    }
-
-    /* Slide container */
-    .slides-container {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    .slide {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      display: none;
-      padding: 60px;
-      overflow: hidden;
-    }
-
-    .slide.active {
-      display: flex;
-    }
-
-    /* Dot grid background pattern */
-    .dot-grid {
-      background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
-      background-size: 24px 24px;
-    }
-
-    /* Navigation */
-    .nav-controls {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      gap: 12px;
-      z-index: 1000;
-    }
-
-    .nav-btn {
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--white);
-      cursor: pointer;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nav-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nav-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0px var(--black);
-    }
-
-    .slide-counter {
-      position: fixed;
-      bottom: 24px;
-      left: 24px;
-      z-index: 1000;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      border: 3px solid var(--black);
-      background: var(--white);
-      padding: 10px 18px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* ============ UTILITY COMPONENTS ============ */
-
-    .nb-card {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-    }
-
-    .nb-card-flat {
-      border: var(--border);
-      background: var(--white);
-    }
-
-    .nb-label {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 6px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: var(--white);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .nb-label-pink { background: var(--pink); }
-    .nb-label-blue { background: var(--blue); }
-    .nb-label-green { background: var(--green); }
-    .nb-label-yellow { background: var(--yellow); }
-    .nb-label-cream { background: var(--cream); }
-
-    .nb-btn {
-      display: inline-block;
-      border: 3px solid var(--black);
-      padding: 14px 32px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .nb-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0px var(--black);
-    }
-
-    .nb-heading-xl {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(48px, 6vw, 96px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-lg {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 800;
-      font-size: clamp(32px, 4vw, 64px);
-      line-height: 1.0;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-    }
-
-    .nb-heading-md {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: clamp(24px, 2.5vw, 40px);
-      line-height: 1.1;
-      letter-spacing: -0.01em;
-    }
-
-    .nb-body {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-size: clamp(16px, 1.2vw, 20px);
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .nb-mono {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 500;
-      font-size: 15px;
-      letter-spacing: 0.02em;
-    }
-
-    /* Decorative elements */
-    .deco-circle {
-      border-radius: 50%;
-      border: var(--border);
-    }
-
-    .deco-square {
-      border: var(--border);
-    }
-
-    .tilt-left { transform: rotate(-8deg); }
-    .tilt-right { transform: rotate(8deg); }
-
-    .corner-bracket {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border: 3px solid var(--black);
-    }
-    .corner-bracket.tl { border-right: none; border-bottom: none; top: 0; left: 0; }
-    .corner-bracket.tr { border-left: none; border-bottom: none; top: 0; right: 0; }
-    .corner-bracket.bl { border-right: none; border-top: none; bottom: 0; left: 0; }
-    .corner-bracket.br { border-left: none; border-top: none; bottom: 0; right: 0; }
-
-    /* ============ SLIDE 1: TITLE HERO ============ */
-    .slide-1 {
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      background: var(--cream);
-      position: relative;
-    }
-
-    .slide-1 .hero-frame {
-      position: relative;
-      width: 100%;
-      max-width: 900px;
-      border: var(--border);
-      background: var(--offwhite);
-      padding: 60px;
-      box-shadow: var(--shadow);
-    }
-
-    .slide-1 .hero-label {
-      margin-bottom: 24px;
-    }
-
-    .slide-1 .hero-title {
-      margin-bottom: 32px;
-    }
-
-    .slide-1 .hero-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      max-width: 500px;
-    }
-
-    .slide-1 .deco-pink-rect {
-      position: absolute;
-      top: -30px;
-      right: 80px;
-      width: 100px;
-      height: 100px;
-      background: var(--pink);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(12deg);
-    }
-
-    .slide-1 .deco-green-circle {
-      position: absolute;
-      bottom: 60px;
-      right: 120px;
-      width: 60px;
-      height: 60px;
-      background: var(--green);
-      border: var(--border);
-      border-radius: 50%;
-    }
-
-    .slide-1 .deco-yellow-bar {
-      /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
-         the content area so it never collides with the subtitle. */
-      position: absolute;
-      bottom: -18px;
-      left: 80px;
-      width: 140px;
-      height: 36px;
-      background: var(--yellow);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
-      transform: rotate(-3deg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 5;
-    }
-
-    .slide-1 .deco-dots {
-      position: absolute;
-      top: 60px;
-      left: 60px;
-      width: 120px;
-      height: 80px;
-      background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
-      background-size: 20px 20px;
-      opacity: 0.4;
-    }
-
-    /* ============ SLIDE 2: TWO COLUMN INTRO ============ */
-    .slide-2 {
-      background: var(--blue);
-      flex-direction: row;
-      gap: 48px;
-      align-items: center;
-    }
-
-    .slide-2 .col-left {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .slide-2 .col-right {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .slide-2 .intro-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 28px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .slide-2 .intro-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      margin-bottom: 12px;
-      text-transform: uppercase;
-    }
-
-    .slide-2 .intro-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-2 .stat-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 3px solid var(--black);
-      padding: 10px 20px;
-      background: var(--yellow);
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    /* ============ SLIDE 3: THREE FEATURE CARDS ============ */
-    .slide-3 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-3 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-3 .cards-row {
-      display: flex;
-      gap: 32px;
-      width: 100%;
-    }
-
-    .slide-3 .feature-card {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 36px;
-      box-shadow: var(--shadow);
-      position: relative;
-    }
-
-    .slide-3 .feature-icon {
-      width: 64px;
-      height: 64px;
-      border: 3px solid var(--black);
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 700;
-    }
-
-    .slide-3 .icon-pink { background: var(--pink); }
-    .slide-3 .icon-blue { background: var(--blue); }
-    .slide-3 .icon-green { background: var(--green); }
-
-    .slide-3 .feature-card h3 {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 22px;
-      margin-bottom: 14px;
-      text-transform: uppercase;
-    }
-
-    .slide-3 .feature-card p {
-      font-size: 15px;
-      line-height: 1.6;
-      font-weight: 500;
-    }
-
-    .slide-3 .card-deco {
-      position: absolute;
-      top: -12px;
-      right: 24px;
-      width: 48px;
-      height: 48px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-    }
-
-    /* ============ SLIDE 4: CHART / DATA ============ */
-    .slide-4 {
-      background: var(--green);
-      flex-direction: column;
-      justify-content: center;
-      /* Reserve space for the shadow + the bottom-fixed nav chrome
-         so the chart-frame never butts up against the slide edge. */
-      padding-bottom: 110px;
-    }
-
-    .slide-4 .chart-frame {
-      border: var(--border);
-      background: var(--white);
-      box-shadow: var(--shadow);
-      padding: 32px 40px;
-      width: calc(100% - 16px);
-      max-width: 1200px;
-      margin: 0 auto;
-      /* Cap the frame so it always fits inside the slide content area
-         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
-      max-height: 70vh;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      overflow: hidden;
-    }
-
-    .slide-4 .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-shrink: 0;
-    }
-
-    .slide-4 .chart-legend {
-      display: flex;
-      gap: 16px;
-    }
-
-    .slide-4 .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .slide-4 .legend-swatch {
-      width: 16px;
-      height: 16px;
-      border: 2px solid var(--black);
-    }
-
-    /* Chart body — chart on the left, stat boxes stacked on the right.
-       This is a flex row that fills the remaining space below the header. */
-    .slide-4 .chart-body {
-      display: flex;
-      gap: 32px;
-      flex: 1 1 auto;
-      min-height: 0;
-      align-items: stretch;
-      width: 100%;
-    }
-
-    /* SVG Chart — fills the left side of chart-body. Width auto-derives
-       from viewBox aspect; flex-1 lets it claim available width. */
-    .chart-svg {
-      display: block;
-      flex: 1 1 auto;
-      min-width: 0;
-      min-height: 0;
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-    }
-
-    /* Data column — vertical stack of stat boxes on the right. */
-    .slide-4 .data-column {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 0 0 240px;
-      width: 240px;
-      min-width: 0;
-    }
-
-    .slide-4 .data-box {
-      flex: 1 1 0;
-      min-height: 0;
-      border: 3px solid var(--black);
-      background: var(--cream);
-      padding: 18px 20px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .slide-4 .data-box .data-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 36px;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .slide-4 .data-box .data-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    /* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
-    .slide-5 {
-      background: var(--pink);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-5 .quote-frame {
-      border: var(--border);
-      background: var(--white);
-      padding: 60px 80px;
-      box-shadow: var(--shadow);
-      max-width: 1000px;
-      position: relative;
-    }
-
-    .slide-5 .quote-text {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(28px, 3.5vw, 52px);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      margin-bottom: 32px;
-    }
-
-    .slide-5 .quote-author {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .slide-5 .deco-quote-marks {
-      position: absolute;
-      top: -30px;
-      left: 40px;
-      font-size: 120px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--yellow);
-      -webkit-text-stroke: 3px var(--black);
-    }
-
-    .slide-5 .deco-stripes {
-      position: absolute;
-      bottom: 60px;
-      right: 60px;
-      width: 80px;
-      height: 80px;
-      background: repeating-linear-gradient(
-        45deg,
-        var(--black),
-        var(--black) 4px,
-        var(--green) 4px,
-        var(--green) 12px
-      );
-      border: 3px solid var(--black);
-    }
-
-    /* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
-    .slide-6 {
-      background: var(--yellow);
-      flex-direction: row;
-      gap: 0;
-      padding: 0;
-    }
-
-    .slide-6 .split-visual {
-      flex: 1;
-      background: var(--black);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 60px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .slide-6 .split-visual .visual-box {
-      width: 100%;
-      max-width: 400px;
-      aspect-ratio: 1;
-      border: 4px solid var(--white);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .slide-6 .split-visual .visual-box::after {
-      content: '';
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      width: 100%;
-      height: 100%;
-      background: var(--blue);
-      border: 4px solid var(--white);
-      z-index: -1;
-    }
-
-    .slide-6 .split-visual .visual-label {
-      /* Top-right of the dark panel so it never collides with the
-         fixed slide-counter pill at bottom-left of the viewport. */
-      position: absolute;
-      top: 40px;
-      right: 40px;
-      border: 3px solid var(--white);
-      background: var(--green);
-      color: var(--black);
-      padding: 8px 16px;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      transform: rotate(-4deg);
-    }
-
-    .slide-6 .split-content {
-      flex: 1;
-      padding: 60px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 28px;
-      background: var(--offwhite);
-      border-left: var(--border);
-    }
-
-    .slide-6 .content-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .slide-6 .content-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      font-size: 16px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-6 .content-list .list-num {
-      flex-shrink: 0;
-      width: 36px;
-      height: 36px;
-      border: 3px solid var(--black);
-      background: var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    /* ============ SLIDE 7: TIMELINE / PROCESS ============ */
-    .slide-7 {
-      background: var(--offwhite);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-7 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-7 .timeline {
-      display: flex;
-      gap: 0;
-      width: 100%;
-    }
-
-    .slide-7 .timeline-step {
-      flex: 1;
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      margin-right: -4px;
-    }
-
-    .slide-7 .timeline-step:first-child {
-      background: var(--blue);
-    }
-
-    .slide-7 .timeline-step:nth-child(2) {
-      background: var(--pink);
-    }
-
-    .slide-7 .timeline-step:nth-child(3) {
-      background: var(--green);
-    }
-
-    .slide-7 .timeline-step:nth-child(4) {
-      background: var(--yellow);
-      margin-right: 0;
-    }
-
-    .slide-7 .step-num {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 48px;
-      line-height: 1;
-      margin-bottom: 16px;
-      opacity: 0.6;
-    }
-
-    .slide-7 .step-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
-
-    .slide-7 .step-desc {
-      font-size: 14px;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .slide-7 .step-connector {
-      position: absolute;
-      top: 50%;
-      right: -28px;
-      width: 28px;
-      height: 4px;
-      background: var(--black);
-      z-index: 10;
-      transform: translateY(-50%);
-    }
-
-    /* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
-    .slide-8 {
-      background: var(--blue);
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .slide-8 .slide-header {
-      margin-bottom: 48px;
-    }
-
-    .slide-8 .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-      width: 100%;
-    }
-
-    .slide-8 .stat-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 32px;
-      box-shadow: var(--shadow-sm);
-      text-align: center;
-      position: relative;
-    }
-
-    .slide-8 .stat-card:nth-child(odd) {
-      transform: rotate(-2deg);
-    }
-
-    .slide-8 .stat-card:nth-child(even) {
-      transform: rotate(2deg);
-    }
-
-    .slide-8 .stat-number {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(36px, 4vw, 64px);
-      line-height: 1;
-      margin-bottom: 12px;
-    }
-
-    .slide-8 .stat-label {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-8 .stat-deco {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid var(--black);
-    }
-
-    /* ============ SLIDE 9: TEAM / GRID ============ */
-    .slide-9 {
-      background: var(--cream);
-      flex-direction: column;
-      justify-content: center;
-      /* Extra bottom padding so the second card row clears the fixed
-         slide-counter (bottom-left) and nav-controls (bottom-right). */
-      padding-bottom: 110px;
-    }
-
-    .slide-9 .slide-header {
-      margin-bottom: 32px;
-    }
-
-    .slide-9 .team-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      width: 100%;
-    }
-
-    .slide-9 .team-card {
-      border: var(--border);
-      background: var(--white);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .slide-9 .team-avatar {
-      width: 72px;
-      height: 72px;
-      border: 3px solid var(--black);
-      background: var(--pink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: 28px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-card:nth-child(2) .team-avatar { background: var(--blue); }
-    .slide-9 .team-card:nth-child(3) .team-avatar { background: var(--green); }
-    .slide-9 .team-card:nth-child(4) .team-avatar { background: var(--yellow); }
-    .slide-9 .team-card:nth-child(5) .team-avatar { background: var(--pink); }
-    .slide-9 .team-card:nth-child(6) .team-avatar { background: var(--blue); }
-
-    .slide-9 .team-name {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      text-transform: uppercase;
-    }
-
-    .slide-9 .team-role {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 14px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .slide-9 .team-bio {
-      font-size: 13px;
-      line-height: 1.45;
-      font-weight: 500;
-    }
-
-    /* ============ SLIDE 10: CLOSING ============ */
-    .slide-10 {
-      background: var(--black);
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      color: var(--white);
-    }
-
-    .slide-10 .close-frame {
-      border: 4px solid var(--white);
-      background: var(--black);
-      padding: 60px 80px;
-      box-shadow: 12px 12px 0px var(--yellow);
-      position: relative;
-    }
-
-    .slide-10 .close-title {
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 900;
-      font-size: clamp(40px, 5vw, 80px);
-      line-height: 0.95;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      color: var(--white);
-      margin-bottom: 24px;
-    }
-
-    .slide-10 .close-subtitle {
-      font-family: 'Space Grotesk', 'Noto Sans TC', monospace;
-      font-size: 18px;
-      font-weight: 500;
-      color: var(--cream);
-      margin-bottom: 40px;
-    }
-
-    .slide-10 .close-btn {
-      display: inline-block;
-      border: 3px solid var(--white);
-      padding: 16px 40px;
-      font-family: 'Inter', 'Noto Sans TC', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      text-decoration: none;
-      color: var(--black);
-      background: var(--yellow);
-      box-shadow: 6px 6px 0px var(--white);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .slide-10 .close-btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 8px 8px 0px var(--white);
-    }
-
-    .slide-10 .deco-star {
-      position: absolute;
-      top: -20px;
-      right: 60px;
-      width: 50px;
-      height: 50px;
-      background: var(--pink);
-      border: 3px solid var(--white);
-      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-    }
-
-    .slide-10 .deco-dots-bottom {
-      position: absolute;
-      bottom: 40px;
-      left: 40px;
-      width: 100px;
-      height: 100px;
-      background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
-      background-size: 16px 16px;
-      opacity: 0.3;
-    }
-
-    /* Responsive adjustments */
-    @media (max-width: 1024px) {
-      .slide {
-        padding: 40px;
-      }
-      .slide-2 {
-        flex-direction: column;
-      }
-      .slide-6 {
-        flex-direction: column;
-      }
-      .slide-6 .split-content {
-        border-left: none;
-        border-top: var(--border);
-      }
-      .slide-3 .cards-row {
-        flex-direction: column;
-      }
-      .slide-7 .timeline {
-        flex-direction: column;
-      }
-      .slide-7 .timeline-step {
-        margin-right: 0;
-        margin-bottom: -4px;
-      }
-      .slide-7 .step-connector {
-        display: none;
-      }
-      .slide-8 .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 640px) {
-      .slide-8 .stats-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-9 .team-grid {
-        grid-template-columns: 1fr;
-      }
-      .slide-1 .hero-frame {
-        padding: 32px;
-      }
-      .slide-5 .quote-frame {
-        padding: 32px;
-      }
-    }
-
-/* ---- Additions for this deck. Same tokens, borders, shadows and type as BlockFrame. ---- */
-
-/* CJK glyphs are taller than Latin caps: loosen the tightest display leading. */
-.nb-heading-xl { line-height: 1.08; }
-.nb-heading-lg { line-height: 1.12; }
-.nb-heading-md { line-height: 1.2; }
-.slide-5 .quote-text { line-height: 1.3; }
-.slide-10 .close-title { line-height: 1.1; }
-
-.home-link {
-  position: fixed; top: 20px; right: 24px; z-index: 1000;
-  text-decoration: none; color: var(--black);
-}
-.home-link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-
-/* background modifiers so repeated layouts can cycle the palette */
-.slide.bg-pink { background: var(--pink); }
-.slide.bg-blue { background: var(--blue); }
-.slide.bg-green { background: var(--green); }
-.slide.bg-yellow { background: var(--yellow); }
-.slide.bg-cream { background: var(--cream); }
-.slide.bg-offwhite { background: var(--offwhite); }
-
-/* chapter slides reuse .slide-6 (split) and .slide-2 (two column) */
-.slide-6 .visual-box { flex-direction: column; gap: 14px; padding: 24px; text-align: center; }
-.slide-6 .visual-box .big {
-  font-family: 'Inter', 'Noto Sans TC', sans-serif; font-weight: 900; line-height: 1.05;
-  letter-spacing: -0.02em; color: var(--black); overflow-wrap: anywhere;
-}
-.slide-6 .visual-box .cap {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 15px;
-  border: 3px solid var(--black); background: var(--white); padding: 6px 12px; color: var(--black);
-}
-.slide-6 .split-content { gap: 22px; padding-bottom: 96px; }
-.slide-6 .ch-no {
-  position: absolute; left: 40px; bottom: 96px; color: var(--white);
-  font-family: 'Inter', sans-serif; font-weight: 900; font-size: 120px; line-height: 1; opacity: .16;
-}
-.slide-2 { padding-bottom: 100px; }
-.slide-2 .intro-card h3 { text-transform: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
-.slide-2 .intro-card h3 small {
-  font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 600; font-size: 13px; letter-spacing: .02em;
-}
-.slide-2 .stat-pill { max-width: 100%; white-space: normal; line-height: 1.4; }
-.slide-2 .warn {
-  border: 3px solid var(--black); background: var(--white); padding: 12px 16px;
-  font-size: 15px; line-height: 1.5; font-weight: 500; max-width: 480px; box-shadow: var(--shadow-sm);
-}
-.slide-2 .warn b { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 13px; letter-spacing: .08em; display: block; margin-bottom: 2px; }
-
-/* comparison table (new layout, built from nb-card + label grammar) */
-.slide-cmp { background: var(--offwhite); flex-direction: column; justify-content: center; padding-bottom: 100px; }
-.slide-cmp .slide-header { margin-bottom: 28px; }
-.cmp { border: var(--border); background: var(--white); box-shadow: var(--shadow); width: 100%; border-collapse: collapse; }
-.cmp th, .cmp td { border: 3px solid var(--black); padding: 11px 16px; text-align: left; font-size: 16px; line-height: 1.4; font-weight: 500; vertical-align: top; }
-.cmp thead th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.cmp thead th:nth-child(2) { background: var(--blue); }
-.cmp thead th:nth-child(3) { background: var(--pink); }
-.cmp thead th:nth-child(4) { background: var(--green); }
-.cmp tbody th { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 14px; font-weight: 700; background: var(--cream); white-space: nowrap; }
-.cmp td.hl { background: var(--yellow); font-weight: 700; }
-.cmp.dense th, .cmp.dense td { padding: 7px 14px; font-size: 15px; }
-
-/* five-step timeline */
-.slide-7 { padding-bottom: 100px; }
-.slide-7 .timeline-step:nth-child(4) { margin-right: -4px; }
-.slide-7 .timeline-step:nth-child(5) { background: var(--cream); margin-right: 0; }
-.slide-7 .timeline-step:last-child { margin-right: 0; }
-.slide-7 .step-title { text-transform: none; }
-.slide-9 .team-name { text-transform: none; }
-.slide-9 .team-avatar { font-size: 22px; }
-.slide-9 .team-grid.g5 { grid-template-columns: repeat(5, 1fr); gap: 16px; }
-.slide-9 .team-grid.g5 .team-card { padding: 16px; gap: 8px; }
-.slide-9 .team-grid.g5 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-.slide-9 .team-grid.g5 .team-name { font-size: 17px; }
-.slide-9 .team-grid.g5 .team-card:nth-child(7) .team-avatar { background: var(--green); }
-.slide-9 .team-grid.g5 .team-card:nth-child(8) .team-avatar { background: var(--yellow); }
-.slide-9 .team-grid.g5 .team-card:nth-child(9) .team-avatar { background: var(--pink); }
-.slide-9 .team-grid.g5 .team-card:nth-child(10) .team-avatar { background: var(--blue); }
-.slide-8 { padding-bottom: 100px; }
-.slide-8 .stat-sub { font-size: 14px; line-height: 1.45; font-weight: 500; margin-top: 10px; }
-
-@media (max-width: 1024px) {
-  html, body { overflow: auto; }
-  .slide { position: relative; height: auto; min-height: 100vh; }
-  .slide-9 .team-grid.g5 { grid-template-columns: repeat(2, 1fr); }
-  .cmp th, .cmp td { font-size: 13px; padding: 8px; }
-  .slide-6 .split-visual { min-height: 46vh; }
-}
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide { padding: 44px 60px; }
-  .slide-6 { padding: 0; }
-  .slide-6 .split-content { padding: 44px 60px 90px; gap: 16px; }
-  .slide-3 .slide-header, .slide-7 .slide-header, .slide-8 .slide-header { margin-bottom: 28px; }
-  .slide-9 .slide-header { margin-bottom: 20px; }
-  .slide-9 .team-card { padding: 16px; gap: 6px; }
-  .slide-9 .team-avatar { width: 52px; height: 52px; font-size: 18px; }
-  .cmp th, .cmp td { padding: 8px 14px; font-size: 15px; }
-  .cmp.dense th, .cmp.dense td { padding: 5px 12px; font-size: 14px; }
-}
-
-/* chapter slides: larger reading size (the demo copy is shorter than study notes) */
-.slide-6 .content-list { gap: 18px; }
-.slide-6 .content-list li { font-size: clamp(17px, 1.45vw, 22px); line-height: 1.45; align-items: center; }
-.slide-2 .intro-card h3 { font-size: clamp(20px, 1.7vw, 26px); }
-.slide-2 .intro-card p { font-size: clamp(15px, 1.25vw, 19px); }
-.slide-9 .team-grid.g5 .team-bio { font-size: clamp(13px, 1.05vw, 16px); }
-
-/* statistical symbols are case-sensitive (t, z, r, n vs N): don't uppercase chapter text */
-.keepcase, .slide-2 .intro-card h3, .slide-2 .stat-pill, .cmp td, .slide-9 .team-role { text-transform: none; }
-
-/* chapter figure inside the split panel */
-.slide-6 .visual-box.figure { background: var(--white); aspect-ratio: auto; max-width: 560px; padding: 14px; display: block; }
-.slide-6 .visual-box.figure svg { display: block; width: 100%; height: auto; }
-.slide-6 .fig-cap { margin-top: 44px; max-width: 560px; color: var(--white); font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; font-weight: 500; text-align: center; position: relative; z-index: 1; }
-.slide-2 .warn { font-size: clamp(14px, 1.1vw, 17px); }
-
-/* ---- chapter structure: TOC, chapter opener, table slide, chapter menu ---- */
-.slide-toc a.team-card { text-decoration: none; color: var(--black); transition: all .15s ease; }
-.slide-toc a.team-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.slide-toc .team-grid.g5 { gap: 12px; }
-.slide-toc .team-grid.g5 .team-card { padding: 12px 14px; gap: 6px; flex-direction: row; flex-wrap: wrap; align-items: center; }
-.slide-toc .team-grid.g5 .team-avatar { width: 40px; height: 40px; font-size: 16px; flex: none; }
-.slide-toc .team-grid.g5 .team-name { font-size: clamp(14px, 1.15vw, 18px); flex: 1; min-width: 0; line-height: 1.25; }
-.slide-toc .team-role { font-size: 12px; width: 100%; }
-.slide-open .hero-frame { max-width: 1000px; }
-.slide-open .hero-title { margin-bottom: 24px; max-width: 78%; }
-.slide-open .hero-subtitle { max-width: 620px; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.55; }
-.slide-open .open-no { position: absolute; right: 48px; bottom: 28px; font-family: 'Inter', sans-serif; font-weight: 900; font-size: clamp(90px, 11vw, 170px); line-height: 1; opacity: .12; }
-.cmp.gen thead th { background: var(--yellow); }
-.cmp.gen thead th:nth-child(2), .cmp.gen thead th:nth-child(3), .cmp.gen thead th:nth-child(4) { background: var(--yellow); }
-.cmp.gen td, .cmp.gen th { font-size: clamp(14px, 1.2vw, 18px); }
-.take-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-.take-row .take { display: flex; gap: 12px; align-items: center; border: 3px solid var(--black); background: var(--white); padding: 10px 14px; box-shadow: var(--shadow-sm); font-size: clamp(13px, 1.05vw, 16px); line-height: 1.4; font-weight: 500; }
-.take-row .list-num { flex: none; width: 32px; height: 32px; border: 3px solid var(--black); background: var(--yellow); display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-btn { position: fixed; top: 20px; right: 150px; z-index: 1001; cursor: pointer; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; background: var(--yellow); }
-.ch-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--black); }
-.ch-menu { position: fixed; top: 64px; right: 24px; z-index: 1001; width: min(340px, calc(100vw - 48px)); max-height: calc(100vh - 150px); overflow-y: auto; border: var(--border); background: var(--white); box-shadow: var(--shadow); padding: 8px; }
-.ch-menu[hidden] { display: none; }
-.ch-menu a { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; text-decoration: none; color: var(--black); font-size: 15px; font-weight: 500; line-height: 1.35; }
-.ch-menu a:hover, .ch-menu a.on { background: var(--offwhite); outline: 3px solid var(--black); }
-.ch-menu a b { font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
-.ch-menu .ch-part { font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 12px; font-weight: 700; letter-spacing: .08em; padding: 4px 10px; margin-top: 8px; border: 3px solid var(--black); }
-@media (max-width: 1024px) { .take-row { grid-template-columns: 1fr; } }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-toc .team-grid.g5 .team-card { padding: 9px 12px; }
-  .slide-cmp .slide-header { margin-bottom: 18px; }
-  .take-row { margin-top: 16px; }
-}
-.slide-open .deco-green-circle { display: none; }
-.cmp.gen td, .cmp.gen th { font-size: clamp(15px, 1.35vw, 20px); padding: 12px 16px; }
-.take-row .take { font-size: clamp(14px, 1.15vw, 17px); }
-
-.ch-menu a.here { background: var(--yellow); outline: 3px solid var(--black); }
-.slide-10 .close-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.slide-10 .close-btn.alt { background: var(--white); }
-
-/* ---- extra chapter slides ---- */
-.slide-9 .team-card .team-role { text-transform: none; }
-.slide-9 .team-bio { font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; }
-.fx-grid .fx-expr { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(15px, 1.35vw, 21px); font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; background: var(--cream); border: 3px solid var(--black); padding: 8px 12px; }
-.slide-7 .step-title { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.3; }
-.slide-7 .step-desc { font-size: clamp(13px, 1.1vw, 16px); line-height: 1.55; }
-.slide-3 .feature-card p { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.55; }
-.slide-3 .feature-card { padding: 28px; }
-.slide-3 { padding-bottom: 100px; }
-.slide-quiz .team-name { font-size: clamp(15px, 1.3vw, 20px); line-height: 1.4; font-weight: 700; }
-.slide-quiz details { margin-top: auto; }
-.slide-quiz summary { cursor: pointer; display: inline-block; border: 3px solid var(--black); background: var(--yellow); padding: 6px 14px; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-weight: 700; font-size: 13px; box-shadow: var(--shadow-sm); list-style: none; }
-.slide-quiz summary::-webkit-details-marker { display: none; }
-.slide-quiz details[open] summary { margin-bottom: 10px; }
-@media (max-height: 760px) and (min-width: 1025px) {
-  .slide-3 .feature-card { padding: 20px; }
-  .slide-3 .feature-icon { width: 48px; height: 48px; margin-bottom: 14px; font-size: 22px; }
-  .slide-7 .timeline-step { padding: 20px; }
-  .slide-7 .step-num { font-size: 36px; margin-bottom: 10px; }
-}
-
-/* ================= phones and small tablets: each slide becomes a scrolling page ================= */
-@media (max-width: 820px), (max-height: 520px) {
-  html, body { height: auto; overflow-x: hidden; overflow-y: auto; }
-  .slides-container { width: 100%; height: auto; }
-  .slide { position: relative; width: 100%; height: auto; min-height: 100vh; min-height: 100dvh; padding: 76px 18px 100px; overflow: visible; }
-  .slide.active { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
-  .nb-heading-xl { font-size: 44px; }
-  .nb-heading-lg { font-size: 30px; }
-  .nb-heading-md { font-size: 23px; }
-  .nb-body { font-size: 16px; }
-  .nb-label { font-size: 12px; padding: 5px 10px; white-space: normal; line-height: 1.3; }
-  .slide .slide-header { margin-bottom: 20px !important; }
-  /* chrome */
-  .home-link { top: 12px; right: 12px; }
-  .ch-btn { top: 12px; right: auto; left: 12px; }
-  .ch-menu { top: 52px; left: 12px; right: 12px; width: auto; max-height: calc(100dvh - 140px); }
-  .slide-counter { left: 12px; bottom: 12px; font-size: 12px; padding: 8px 12px; }
-  .nav-controls { right: 12px; bottom: 12px; gap: 8px; }
-  .nav-btn { width: 44px; height: 44px; }
-  /* decorations that only make sense on a wide canvas */
-  .slide-1 .deco-dots, .slide-1 .deco-pink-rect, .slide-1 .deco-green-circle, .slide-5 .deco-stripes, .slide-10 .deco-dots-bottom, .slide-6 .ch-no, .slide-open .open-no, .slide-3 .card-deco, .step-connector { display: none !important; }
-  .corner-bracket { width: 16px; height: 16px; }
-  /* cover / chapter opener */
-  .slide-1 { justify-content: center !important; }
-  .slide-1 .hero-frame { padding: 28px 20px 40px; max-width: none; box-shadow: var(--shadow-sm); }
-  .slide-open .hero-title { max-width: 100%; margin-bottom: 16px; }
-  .slide-1 .hero-subtitle, .slide-open .hero-subtitle { font-size: 16px; max-width: none; }
-  .slide-1 .deco-yellow-bar { left: 20px; width: auto; padding: 0 14px; }
-  /* split (figure) slide */
-  .slide-6 { padding: 0; }
-  .slide-6 .split-visual { flex: none; padding: 70px 18px 22px; overflow: visible; }
-  .slide-6 .split-visual .visual-label { display: none; }
-  .slide-6 .visual-box.figure { max-width: none; padding: 8px; border-width: 3px; }
-  .slide-6 .fig-cap { margin-top: 14px; font-size: 14px; }
-  .slide-6 .split-content { flex: none; padding: 24px 18px 100px; border-left: none; border-top: var(--border); gap: 16px; }
-  .slide-6 .content-list li { font-size: 16px; align-items: flex-start; }
-  /* two-column slides */
-  .slide-2 { gap: 20px; }
-  .slide-2 .col-left, .slide-2 .col-right { flex: none; gap: 16px; }
-  .slide-2 .intro-card { padding: 18px; }
-  .slide-2 .intro-card h3 { font-size: 19px; }
-  .slide-2 .intro-card p, .slide-2 .warn { font-size: 15px; max-width: none; }
-  /* grids */
-  .slide-9 .team-grid, .slide-9 .team-grid.g5, .slide-8 .stats-grid, .take-row { grid-template-columns: 1fr !important; gap: 12px; }
-  .slide-9 .team-card { padding: 16px; }
-  .slide-9 .team-name { font-size: 18px; }
-  .slide-9 .team-bio { font-size: 15px; }
-  .slide-8 .stat-card { transform: none !important; padding: 20px; }
-  .slide-3 .cards-row { flex-direction: column; gap: 14px; }
-  .slide-3 .feature-card { padding: 18px; box-shadow: var(--shadow-sm); display: flex; gap: 14px; align-items: flex-start; }
-  .slide-3 .feature-icon { width: 40px; height: 40px; font-size: 20px; margin: 0; flex: none; }
-  .slide-3 .feature-card p { font-size: 15px; }
-  .slide-7 .timeline { flex-direction: column; }
-  .slide-7 .timeline-step { margin: 0 0 -4px 0 !important; padding: 18px; }
-  .slide-7 .step-num { font-size: 30px; margin-bottom: 6px; }
-  .fx-grid .fx-expr { font-size: 16px; }
-  /* tables: one card per row */
-  .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; width: 100%; }
-  .cmp { border: none; box-shadow: none; background: none; }
-  .cmp thead { display: none; }
-  .cmp tr { border: var(--border); background: var(--white); box-shadow: var(--shadow-sm); margin-bottom: 14px; }
-  .cmp th, .cmp td, .cmp.dense th, .cmp.dense td, .cmp.gen th, .cmp.gen td { border: none; border-bottom: 2px solid var(--black); padding: 9px 14px; font-size: 15px; white-space: normal; }
-  .cmp tr > :last-child { border-bottom: none; }
-  .cmp tbody th { font-size: 16px; background: var(--yellow); }
-  .cmp td[data-label]::before { content: attr(data-label); display: block; font-family: 'Space Grotesk', 'Noto Sans TC', monospace; font-size: 11px; font-weight: 700; letter-spacing: .06em; opacity: .6; margin-bottom: 2px; }
-  .take-row { margin-top: 6px; }
-  /* chart */
-  .slide-4 .chart-frame { max-height: none; width: 100%; padding: 16px; overflow: visible; }
-  .slide-4 .chart-header { flex-direction: column; gap: 10px; }
-  .slide-4 .chart-legend { flex-wrap: wrap; gap: 8px 12px; }
-  .slide-4 .chart-body { flex-direction: column; gap: 14px; }
-  .chart-svg { height: auto; }
-  .slide-4 .data-column { flex: none; width: 100%; flex-direction: row; gap: 8px; }
-  .slide-4 .data-box { padding: 10px 6px; }
-  .slide-4 .data-box .data-num { font-size: 20px; }
-  .slide-4 .data-box .data-label { font-size: 10px; }
-  /* quote + closing */
-  .slide-5 { justify-content: center !important; }
-  .slide-5 .quote-frame { padding: 36px 22px 26px; }
-  .slide-5 .quote-text { font-size: 26px; }
-  .slide-10 { justify-content: center !important; }
-  .slide-10 .close-frame { padding: 32px 20px; box-shadow: 8px 8px 0 var(--yellow); }
-  .slide-10 .close-title { font-size: 34px; }
-  .slide-10 .close-row { flex-direction: column; align-items: stretch; }
-  .slide-10 .close-btn { padding: 14px 20px; }
-}
-.slide-7[data-ch] .step-connector { display: none; }
-
-.slide-fig2 .fig2-body { font-size: clamp(14px, 1.2vw, 18px); line-height: 1.7; font-weight: 500; }
-@media (max-width: 820px), (max-height: 520px) { .slide-fig2 .fig2-body { font-size: 15px; } }
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH08 相關 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
 </head>
 <body>
+<main class="deck">
 
-  <div class="slide-counter" id="slideCounter">01 / 12</div>
-  <a class="nb-label home-link" href="../index.html">← 學習計畫</a>
-  <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
-  <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
-    <a href="../slides.html">全書簡報(目錄與版本比對)</a>
-    <div class="ch-part" style="background:var(--blue);">描述資料</div>
-    <a href="ch01.html"><b>01</b>引介社會科學研究的原則與術語</a>
-    <a href="ch02.html"><b>02</b>集中趨勢之測量</a>
-    <a href="ch03.html"><b>03</b>變異性之測量</a>
-    <div class="ch-part" style="background:var(--pink);">推論的地基</div>
-    <a href="ch04.html"><b>04</b>常態分布</a>
-    <a href="ch05.html"><b>05</b>標準化與 z 分數</a>
-    <a href="ch06.html"><b>06</b>標準誤</a>
-    <a href="ch07.html"><b>07</b>統計顯著性、效應量與信賴區間</a>
-    <div class="ch-part" style="background:var(--yellow);">關係與預測</div>
-    <a href="ch08.html" class="here"><b>08</b>相關</a>
-    <a href="ch13.html"><b>13</b>迴歸</a>
-    <div class="ch-part" style="background:var(--green);">比較平均數</div>
-    <a href="ch09.html"><b>09</b>t 檢定</a>
-    <a href="ch10.html"><b>10</b>單因子變異數分析</a>
-    <a href="ch11.html"><b>11</b>多因子變異數分析</a>
-    <a href="ch12.html"><b>12</b>重複測量變異數分析</a>
-    <div class="ch-part" style="background:var(--cream);">類別與量表</div>
-    <a href="ch14.html"><b>14</b>卡方獨立性檢定</a>
-    <a href="ch15.html"><b>15</b>資料化約的技術──因素分析與信度分析</a>
-  </nav>
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 8 章</span>
+      <h1>相關 <span class="en">Correlation</span></h1>
+      <p class="big">睡得越久，考試就考得越好嗎？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
 
-  <div class="nav-controls">
-    <button class="nav-btn" onclick="prevSlide()" aria-label="上一頁">&#8592;</button>
-    <button class="nav-btn" onclick="nextSlide()" aria-label="下一頁">&#8594;</button>
-  </div>
+  <!-- 2 散布圖 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <div class="split">
+      <div>
+        <h2>把全班畫成一堆點</h2>
+        <p>每個同學一個點：橫的是<b>昨晚睡幾小時</b>，直的是<b>考幾分</b>。點排成什麼樣子，就看得出兩件事有沒有關係。</p>
+        <div class="term"><b>散布圖</b><span class="en">scattergram</span>
+          <span>把每個人在兩個變項上的分數，畫成一個點的圖。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-sc viewBox="0 0 400 260" aria-label="睡眠時數和考試分數的散布圖，拉桿改變兩者的關係"></svg></div>
+        <div class="ctl"><span>關係</span><input type="range" min="-1" max="1" step="0.05" value="0.6" data-c08-r aria-label="相關係數"><span class="out" data-c08-rv></span></div>
+      </div>
+    </div>
+    <p class="say">40 個點的數字是練習用的。</p>
+  </section>
 
-  <div class="slides-container">
+  <!-- 3 方向 -->
+  <section class="slide yellow">
+    <span class="tag">第一件事：方向</span>
+    <h2>一起變大？還是一個大、一個小？</h2>
+    <div class="row">
+      <div class="card"><b>正相關</b><span class="en">positive correlation</span>一個變大，另一個平均而言也變大。例：身高越高，鞋子通常越大。</div>
+      <div class="card"><b>負相關</b><span class="en">negative correlation</span>一個變大，另一個平均而言變小。例：睡前滑手機越久，睡眠通常越少。</div>
+      <div class="card"><b>完全正／負相關</b><span class="en">perfect positive / negative</span>所有點剛好排成一直線，<span style="white-space:nowrap">r = +1</span> 或 <span style="white-space:nowrap">−1</span>。真實資料幾乎不會發生。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">「平均而言」：不必每個人都這樣，有人睡很少也考很好。</p>
+  </section>
 
-<section class="slide slide-1 slide-open" data-ch="8" style="background:var(--yellow);">
-  <div class="deco-dots"></div>
-  <div class="hero-frame"><div class="corner-bracket tl"></div><div class="corner-bracket tr"></div><div class="corner-bracket bl"></div><div class="corner-bracket br"></div>
-    <div class="nb-label hero-label keepcase">第 8 章 · 關係與預測</div>
-    <h1 class="nb-heading-lg hero-title keepcase">相關</h1>
-    <p class="hero-subtitle">相關係數說明兩變項關係的方向與強度，r² 是共享變異比例，但相關不是因果。</p>
-    <div class="open-no">08</div>
-    <div class="deco-pink-rect"></div><div class="deco-green-circle"></div><div class="deco-yellow-bar">p.88–103</div>
-  </div></section>
+  <!-- 4 強度 -->
+  <section class="slide">
+    <span class="tag">第二件事：強度</span>
+    <h2>r 從 −1 到 +1：看絕對值有多大</h2>
+    <div class="split">
+      <table>
+        <tr><th>r 的絕對值</th><th>粗略說法</th></tr>
+        <tr><td>小於 0.20</td><td>弱</td></tr>
+        <tr><td>0.20 到 0.50</td><td>中</td></tr>
+        <tr><td>大於 0.50</td><td>強</td></tr>
+      </table>
+      <div>
+        <div class="term"><b>強度、大小</b><span class="en">strength, magnitude</span>
+          <span>正負號只說方向。r = −0.60 比 r = +0.40 還強。</span></div>
+        <p>0 代表沒有直線關係。社會科學的研究，r 多半落在 −0.70 到 +0.70 之間。</p>
+      </div>
+    </div>
+    <p class="say">門檻只是經驗法則：酒精與肝病的 r = 0.15，也可能非常重要，要看議題本身。</p>
+  </section>
 
-<section class="slide slide-6" data-ch="8">
-  <div class="split-visual"><div class="ch-no">08</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三種相關的散布圖" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><rect x="20" y="40" width="140" height="144" rx="12" fill="#fff" stroke="#111" stroke-width="1.4"/><circle cx="104" cy="96" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="82" cy="104" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="62" cy="141" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="110" cy="87" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="60" cy="146" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="88" cy="114" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="97" cy="104" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="86" cy="120" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="79" cy="123" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="76" cy="115" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="90" cy="113" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="81" cy="120" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="103" cy="92" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="101" cy="105" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="99" cy="114" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="110" cy="114" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="88" cy="99" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="106" cy="103" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="72" cy="125" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="107" cy="106" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="97" cy="94" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="80" cy="113" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="125" cy="78" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="116" cy="87" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="82" cy="112" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><circle cx="86" cy="120" r="4" fill="#b9f0b4" stroke="#111" stroke-width="1"/><text x="90" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#111">正相關 r ≈ +.8</text><text x="90" y="206" font-size="12" font-weight="500" text-anchor="middle" fill="#444">一起高、一起低</text><rect x="190" y="40" width="140" height="144" rx="12" fill="#fff" stroke="#111" stroke-width="1.4"/><circle cx="227" cy="101" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="241" cy="116" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="258" cy="122" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="231" cy="86" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="265" cy="134" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="286" cy="114" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="255" cy="131" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="251" cy="125" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="234" cy="112" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="240" cy="119" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="253" cy="95" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="257" cy="114" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="282" cy="117" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="252" cy="93" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="264" cy="121" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="205" cy="102" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="292" cy="122" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="240" cy="108" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="257" cy="84" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="250" cy="124" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="281" cy="89" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="257" cy="129" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="271" cy="125" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="220" cy="138" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="253" cy="122" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><circle cx="278" cy="141" r="4" fill="#ffe08a" stroke="#111" stroke-width="1"/><text x="260" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#111">零相關 r ≈ 0</text><text x="260" y="206" font-size="12" font-weight="500" text-anchor="middle" fill="#444">看不出直線關係</text><rect x="360" y="40" width="140" height="144" rx="12" fill="#fff" stroke="#111" stroke-width="1.4"/><circle cx="432" cy="117" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="403" cy="87" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="424" cy="96" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="446" cy="129" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="424" cy="108" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="443" cy="148" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="418" cy="116" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="425" cy="117" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="446" cy="139" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="438" cy="121" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="436" cy="107" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="415" cy="87" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="414" cy="105" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="413" cy="105" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="407" cy="93" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="423" cy="123" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="429" cy="122" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="453" cy="134" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="416" cy="95" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="394" cy="89" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="433" cy="111" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="453" cy="148" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="451" cy="137" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="424" cy="100" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="399" cy="65" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><circle cx="400" cy="86" r="4" fill="#ffc2d6" stroke="#111" stroke-width="1"/><text x="430" y="26" font-size="14" font-weight="700" text-anchor="middle" fill="#111">負相關 r ≈ −.8</text><text x="430" y="206" font-size="12" font-weight="500" text-anchor="middle" fill="#444">一個高、另一個低</text>
-      <text x="260" y="230" font-size="13" font-weight="500" text-anchor="middle" fill="#444">符號看方向,絕對值看強度;點越貼近一條直線,r 越接近 ±1</text></svg></div>
-    <div class="fig-cap">相關係數描述兩個變項直線關係的方向與強度。</div>
-    <div class="visual-label">CH 08 · p.88–103</div></div>
-  <div class="split-content">
-    <div><div class="nb-label keepcase nb-label-green">關係與預測 · 相關</div></div>
-    <h2 class="nb-heading-md keepcase">相關：方向、強度與限制</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>r 介於 −1 與 +1，正負號看方向、絕對值看強度</span></li><li><span class="list-num">02</span><span>r 是 z 分數交乘積的平均，即標準化共變數</span></li><li><span class="list-num">03</span><span>r² 為決定係數，表示兩變項共享的變異比例</span></li><li><span class="list-num">04</span><span>相關非因果；曲線關係與截斷範圍會低估 r</span></li></ul>
-    <div><a class="nb-btn" href="../whiteboard.html#ch8">在白板打開這一章</a></div>
-  </div></section>
+  <!-- 5 皮爾森 r 的條件 -->
+  <section class="slide pink">
+    <span class="tag">這一章的主角</span>
+    <h2>皮爾森 r：用在什麼資料？</h2>
+    <div class="term"><b>皮爾森積差相關係數</b><span class="en">Pearson product-moment correlation coefficient</span>
+      <span>描述兩個連續變項「直線關係」的方向和強度，符號是 r。</span></div>
+    <div class="row" style="--n:2">
+      <div class="card"><b>兩個都是連續變項</b><span class="en">continuous variables</span>要是<b>等距</b>（interval）或<b>比率</b>（ratio）尺度，例如睡眠時數、考試分數。</div>
+      <div class="card"><b>分數要成對</b><span class="en">paired scores</span>同一個人的兩個分數要配在一起。只有睡眠、沒有分數的人，不能算。</div>
+    </div>
+  </section>
 
-<section class="slide slide-2 bg-green" data-ch="8">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow">CH 08 · 關鍵術語</div></div>
-    <h2 class="nb-heading-lg keepcase">相關</h2>
-    <p class="nb-body" style="max-width:480px;">相關係數說明兩變項關係的方向與強度，r² 是共享變異比例，但相關不是因果。</p>
-    <div class="warn"><b>比喻 · 冰淇淋與溺水</b>夏天冰淇淋銷量和溺水人數一起上升,但不是冰淇淋害人溺水,是天氣熱同時推高了兩者。相關不等於因果。</div>
-    <div><span class="stat-pill">皮爾森相關係數（定義式）:r = Σ(z_x · z_y) / N</span></div>
-  </div>
-  <div class="col-right"><div class="intro-card"><h3>皮爾森積差相關係數<small>Pearson product-moment correlation coefficient</small></h3><p>描述兩個連續變項線性關係方向與強度的統計量 r。</p></div><div class="intro-card"><h3>相關不等於因果<small>causation</small></h3><p>兩變項一起變動，不代表其中一個造成另一個。</p></div><div class="intro-card"><h3>決定係數<small>coefficient of determination</small></h3><p>r 的平方，一變項變異可被另一變項解釋的比例。</p></div></div>
-</section>
+  <!-- 6 交乘積 -->
+  <section class="slide">
+    <span class="tag">r 是怎麼來的</span>
+    <h2>同一邊相乘是正，不同邊是負</h2>
+    <div class="split">
+      <div>
+        <div class="chart"><svg data-c08-xp viewBox="0 0 400 260" aria-label="五個同學的睡眠和分數，虛線是平均，拉桿改變小戊的分數"></svg></div>
+        <div class="ctl"><span>小戊考</span><input type="range" min="40" max="100" step="1" value="82" data-c08-e aria-label="小戊的分數"><span class="out" data-c08-ev></span></div>
+      </div>
+      <table data-c08-tab></table>
+    </div>
+    <p class="say">先把兩個變項都換成 z 分數，逐人相乘（交乘積 cross products），再平均，就是 r。數字是練習用的。</p>
+  </section>
 
-<section class="slide slide-cmp" data-ch="8">
-  <div class="slide-header"><div class="nb-label nb-label-green keepcase">CH 08 · 一張表看懂</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">四種常見型態</h2></div>
-  <table class="cmp gen"><thead><tr><th>型態</th><th>長相</th><th>例子</th></tr></thead><tbody>
-  <tr><th>正相關</th><td data-label="長相">一起高、一起低</td><td data-label="例子">讀書時數與成績</td></tr><tr><th>負相關</th><td data-label="長相">一個高、另一個低</td><td data-label="例子">缺課次數與成績</td></tr><tr><th>零相關</th><td data-label="長相">看不出直線關係</td><td data-label="例子">鞋子尺寸與成績</td></tr><tr><th>曲線關係</th><td data-label="長相">先升後降;r 會低估</td><td data-label="例子">焦慮程度與表現</td></tr>
-  </tbody></table>
-  <div class="take-row"><div class="take"><span class="list-num">01</span><span>r 介於 −1 到 +1:符號看方向,絕對值看強度</span></div><div class="take"><span class="list-num">02</span><span>r² 是兩個變項共享的變異比例</span></div><div class="take"><span class="list-num">03</span><span>r 只抓直線關係,也會受極端值與全距受限影響</span></div></div></section>
+  <!-- 7 共變數與公式 -->
+  <section class="slide yellow">
+    <span class="tag">公式長這樣</span>
+    <h2>r = Σ(z<sub>x</sub> · z<sub>y</sub>) ÷ N</h2>
+    <p>z<sub>x</sub>、z<sub>y</sub>：每個人兩個分數的 z 分數（離平均幾個標準差）。Σ：全部加起來。N：有幾對分數。</p>
+    <div class="row" style="--n:2">
+      <div class="card"><b>共變數</b><span class="en">covariance</span>用原始分數（離平均多少）相乘再平均。缺點：會跟著單位變。睡眠改用「分鐘」算，數字就變 60 倍。</div>
+      <div class="card"><b>相關係數</b><span class="en">correlation coefficient</span>先換成 z 分數再做一樣的事，單位就消失了，結果一定在 −1 到 +1。所以 r 就是<b>標準化的共變數</b>。</div>
+    </div>
+    <p class="say">實際計算交給統計軟體；重點是懂它的邏輯。</p>
+  </section>
 
-<section class="slide slide-6 slide-fig2" data-ch="8">
-  <div class="split-visual"><div class="ch-no">08</div>
-    <div class="visual-box figure"><svg class="fig" viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="決定係數 r² 是共享的變異" font-family="Outfit,'Noto Sans TC',system-ui,sans-serif"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs><circle cx="200" cy="112" r="82" fill="#bfe6ff" stroke="#111" stroke-width="1.6" opacity=".9"/><circle cx="320" cy="112" r="82" fill="#ffc2d6" stroke="#111" stroke-width="1.6" opacity=".75"/>
-      <text x="150" y="106" font-size="15" font-weight="700" text-anchor="middle" fill="#111">變項 X</text><text x="150" y="126" font-size="12" font-weight="500" text-anchor="middle" fill="#111">的變異</text><text x="370" y="106" font-size="15" font-weight="700" text-anchor="middle" fill="#111">變項 Y</text><text x="370" y="126" font-size="12" font-weight="500" text-anchor="middle" fill="#111">的變異</text>
-      <text x="260" y="108" font-size="20" font-weight="700" text-anchor="middle" fill="#111">r²</text><text x="260" y="128" font-size="12" font-weight="500" text-anchor="middle" fill="#111">共享</text>
-      <text x="260" y="216" font-size="13" font-weight="500" text-anchor="middle" fill="#444">r = .50 → r² = .25:兩個變項只共享 25% 的變異,</text><text x="260" y="234" font-size="13" font-weight="500" text-anchor="middle" fill="#444">還有 75% 要靠別的因素解釋</text></svg></div>
-    <div class="fig-cap">相關係數平方之後,才是「解釋了多少」。</div></div>
-  <div class="split-content">
-    <div><div class="nb-label nb-label-green keepcase">CH 08 · 再看一張圖</div></div>
-    <h2 class="nb-heading-md keepcase">決定係數 r² 是共享的變異</h2>
-    <ul class="content-list"><li><span class="list-num">01</span><span>重疊的部分是兩個變項共享的變異</span></li><li><span class="list-num">02</span><span>r = .50 平方後只有 25%,沒有想像中多</span></li><li><span class="list-num">03</span><span>比較相關強弱時,看 r² 比看 r 更直觀</span></li></ul>
-  </div></section>
+  <!-- 8 相關不是因果 -->
+  <section class="slide pink">
+    <span class="tag">最重要的提醒</span>
+    <h2>一起變動，不代表誰造成誰</h2>
+    <div class="split">
+      <div class="chart"><svg data-c08-stork viewBox="0 0 400 230" aria-label="寒冬同時讓鸛鳥變多、嬰兒變多，兩者之間只是相關"></svg></div>
+      <div>
+        <div class="term"><b>因果關係</b><span class="en">causation</span>
+          <span>鸛鳥變多、嬰兒也變多，不是鸛鳥送來嬰兒，而是<b>寒冬</b>這個第三變項同時影響兩者。</span></div>
+        <p>相關是談因果的<b>必要條件</b>，但不夠。吸菸和癌症要先有相關，還得排除其他因素，才能談因果。</p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-9 bg-pink" data-ch="8">
-  <div class="slide-header"><div class="nb-label nb-label-green keepcase">CH 08 · 更多術語</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章還會遇到的詞</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-name">共變數</div><div class="team-role keepcase">covariance</div><div class="team-bio">交乘積的平均；標準化之後就是相關係數。</div></div><div class="team-card"><div class="team-name">共享變異量</div><div class="team-role keepcase">shared variance</div><div class="team-bio">兩個相關變項彼此重疊的那部分變異。</div></div><div class="team-card"><div class="team-name">曲線關係</div><div class="team-role keepcase">curvilinear</div><div class="team-bio">關係在某段為正、另一段為負，r 會低估其強度。</div></div><div class="team-card"><div class="team-name">全距限縮（截斷範圍）</div><div class="team-role keepcase">truncated range</div><div class="team-bio">分數擠在頂端或底端，變異不足而壓低相關。</div></div><div class="team-card"><div class="team-name">散布圖</div><div class="team-role keepcase">scattergram</div><div class="team-bio">把每人兩個變項的分數畫成一個點的圖。</div></div><div class="team-card"><div class="team-name">斯皮爾曼等級相關</div><div class="team-role keepcase">Spearman rho coefficient</div><div class="team-bio">兩個次序變項之間的相關係數。</div></div></div></section>
+  <!-- 9 曲線關係 -->
+  <section class="slide">
+    <span class="tag">r 會看走眼 ①</span>
+    <div class="split">
+      <div>
+        <h2>先升後降，r 卻接近 0</h2>
+        <p>考前有點緊張，表現變好；太緊張，又變差。</p>
+        <div class="term"><b>曲線關係</b><span class="en">curvilinear</span>
+          <span>一段是正的、一段是負的。r 只抓<b>直線</b>，會低估真正的關聯。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-cv viewBox="0 0 400 260" aria-label="焦慮和表現的散布圖，拉桿讓關係從直線變成先升後降"></svg></div>
+        <div class="ctl"><span>直線</span><input type="range" min="0" max="1" step="0.05" value="1" data-c08-k aria-label="彎曲程度"><span>彎曲</span><span class="out" data-c08-kv></span></div>
+      </div>
+    </div>
+    <p class="say">所以先畫散布圖再算 r。數字是練習用的。</p>
+  </section>
 
-<section class="slide slide-9 bg-offwhite" data-ch="8">
-  <div class="slide-header"><div class="nb-label nb-label-green keepcase">CH 08 · 公式</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這一章的公式</h2></div>
-  <div class="team-grid fx-grid"><div class="team-card"><div class="team-role keepcase">皮爾森相關係數（定義式）</div><div class="fx-expr">r = Σ(z_x · z_y) / N</div><div class="team-bio">z 分數交乘積的平均；N 為配對數</div></div><div class="team-card"><div class="team-role keepcase">相關係數的假設</div><div class="fx-expr">H₀: ρ = 0 ；H₁: ρ ≠ 0</div><div class="team-bio">檢定 r 是否顯著異於 0</div></div><div class="team-card"><div class="team-role keepcase">相關係數的標準誤</div><div class="fx-expr">s_r = √( (1 − r²) / (N − 2) )</div><div class="team-bio">書中僅供了解，實算用下式</div></div><div class="team-card"><div class="team-role keepcase">相關係數的 t 檢定</div><div class="fx-expr">t = (r − ρ) / s_r = r · √( (N − 2) / (1 − r²) )，df = N − 2</div><div class="team-bio">虛無假設下 ρ = 0</div></div><div class="team-card"><div class="team-role keepcase">決定係數</div><div class="fx-expr">r² = r × r</div><div class="team-bio">共享（可解釋）變異的比例</div></div></div></section>
+  <!-- 10 截斷範圍 -->
+  <section class="slide yellow">
+    <span class="tag">r 會看走眼 ②</span>
+    <div class="split">
+      <div>
+        <h2>考太簡單，大家都滿分</h2>
+        <div class="term"><b>天花板效應</b><span class="en">ceiling effect</span>
+          <span>分數頂到上限，多讀的人也加不上去。</span></div>
+        <div class="term"><b>全距限縮（截斷範圍）</b><span class="en">truncated range</span>
+          <span>分數擠在頂端或底端，變異不夠，r 被壓低。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-ce viewBox="0 0 400 260" aria-label="讀書時間和分數，拉桿讓考題變簡單，分數被 100 分擋住"></svg></div>
+        <div class="ctl"><span>考題變簡單</span><input type="range" min="0" max="40" step="5" value="0" data-c08-c aria-label="每人加分"><span class="out" data-c08-cvv></span></div>
+      </div>
+    </div>
+    <p class="say">數字是練習用的。</p>
+  </section>
 
-<section class="slide slide-7" data-ch="8">
-  <div class="slide-header"><div class="nb-label nb-label-green keepcase">CH 08 · 逐節重點</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">照書的順序走一遍</h2></div>
-  <div class="timeline"><div class="timeline-step"><div class="step-connector"></div><div class="step-num">01</div><div class="step-title">相關的用途：方向與強度</div><div class="step-desc">皮爾森 r 要求兩個變項都是等距或比率尺度的連續變項，且每位受試者的兩個分數必須成對。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">02</div><div class="step-title">皮爾森 r 怎麼算、代表什麼</div><div class="step-desc">書中採定義式：先把兩變項都轉成 z 分數，逐人相乘得交乘積，加總後除以配對數 N。</div></div><div class="timeline-step"><div class="step-connector"></div><div class="step-num">03</div><div class="step-title">相關說了什麼、沒說什麼</div><div class="step-desc">相關不等於因果：鸛鳥數量與嬰兒出生數同時上升，其實都源自寒冬這個第三變項。</div></div><div class="timeline-step"><div class="step-num">04</div><div class="step-title">顯著性檢定與決定係數</div><div class="step-desc">檢定的虛無假設是母體相關 ρ 等於 0，對立假設是 ρ 不等於 0，使用 t 分布，自由度為 N − 2。</div></div></div></section>
+  <!-- 11 顯著性檢定 -->
+  <section class="slide">
+    <span class="tag">r 是不是運氣？</span>
+    <h2>檢定母體裡的相關是不是 0</h2>
+    <div class="split">
+      <div>
+        <p>虛無假設 H<sub>0</sub>：ρ = 0　對立假設 H<sub>1</sub>：ρ ≠ 0<br><span class="soft">ρ（rho）是母體的相關係數，r 是樣本的。</span></p>
+        <p class="big">t = r × √( (N − 2) ÷ (1 − r²) )</p>
+        <p>N：有幾對分數；<b>自由度</b>（degrees of freedom）df = N − 2。</p>
+        <p class="say">書中例子：日照時數與情緒，N = 100、r = 0.25，t = 2.56、df = 98，雙尾 p 在 .01 到 .02 之間。</p>
+      </div>
+      <div class="card">
+        <div class="ctl" style="margin-top:0"><span>r</span><input type="range" min="0" max="0.9" step="0.01" value="0.25" data-c08-tr aria-label="r"><span class="out" data-c08-trv></span></div>
+        <div class="ctl"><span>N</span><input type="range" min="5" max="500" step="1" value="100" data-c08-tn aria-label="N"><span class="out" data-c08-tnv></span></div>
+        <p style="margin-top:0.6em">t = <span class="out" data-c08-tt></span>　df = <span class="out" data-c08-tdf></span></p>
+        <p>雙尾 p ≈ <span class="out" data-c08-tp></span></p>
+        <p><span class="pill" data-c08-tsig></span></p>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-2 bg-yellow" data-ch="8">
-  <div class="col-left">
-    <div><div class="nb-label nb-label-yellow keepcase">CH 08 · 書中例子</div></div>
-    <h2 class="nb-heading-md keepcase">高中生學業成績平均（GPA）與 Naglieri 非語文能力測驗的相關</h2>
-    <div class="warn"><b>臨床上怎麼想</b>護理人員每月夜班數與疲勞量表分數若 r=0.40，只能說夜班多的人平均較疲勞（共享 16% 變異），不能直接說夜班造成疲勞，年資、家庭照顧負荷都可能是第三變項。</div>
-  </div>
-  <div class="col-right">
-    <div class="intro-card"><h3>這個例子在做什麼</h3><p>加州一所高中 314 名十一年級學生的累積 GPA 與 Naglieri 非語文能力測驗分數，r=0.4291、p&lt;0.0001，為中等且顯著的正相關。r²≈0.18，GPA 只解釋測驗分數約 18% 的變異，逾 80% 未被解釋，故作者認為教師評分與標準化測驗測到的是不同構念。</p></div>
-    <div class="intro-card"><h3>怎麼寫進論文</h3><p>GPA 與 Naglieri 測驗分數呈中等強度且顯著的正相關，r = .43, p &lt; .001；決定係數 r² = .18，表示測驗分數約 18% 的變異可由 GPA 解釋。（書中指出報告相關時很少附 t 值。）</p></div>
-  </div></section>
+  <!-- 12 決定係數 -->
+  <section class="slide yellow">
+    <span class="tag">r 再平方一次</span>
+    <div class="split">
+      <div>
+        <h2>兩個圈圈重疊多少</h2>
+        <div class="term"><b>決定係數</b><span class="en">coefficient of determination</span>
+          <span>r²：一個變項的變異，有多少比例可以由另一個變項解釋（可解釋變異量 explained variance）。</span></div>
+        <div class="term"><b>共享變異量</b><span class="en">shared variance</span>
+          <span>兩個圈圈重疊的那一塊。r = 0.30 只重疊 9%；r = 0.55 重疊 30%。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c08-venn viewBox="0 0 400 230" aria-label="兩個圓代表兩個變項的變異，重疊面積是 r 平方"></svg></div>
+        <div class="ctl"><span>r</span><input type="range" min="-1" max="1" step="0.05" value="0.3" data-c08-vr aria-label="r"><span class="out" data-c08-vv></span></div>
+      </div>
+    </div>
+  </section>
 
-<section class="slide slide-3" data-ch="8">
-  <div class="slide-header"><div class="nb-label nb-label-green keepcase">CH 08 · 常見誤解</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">這幾個地方最容易想錯</h2></div>
-  <div class="cards-row"><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>顯著的相關不代表因果，可能有第三變項同時影響兩者（鸛鳥與嬰兒、日照與氣溫）。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-blue">!</div><p>r 只反映直線關係，曲線關係會讓 r 接近 0 而被誤判為無關。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-green">!</div><p>天花板或地板效應使分數範圍被截斷，會低估真實的相關強度。</p></div><div class="feature-card"><div class="card-deco"></div><div class="feature-icon icon-pink">!</div><p>強弱門檻只是經驗法則：酒精與肝病的 r=0.15 也可能非常重要。</p></div></div></section>
+  <!-- 13 書中例子 -->
+  <section class="slide">
+    <span class="tag">書中的例子</span>
+    <h2>在校成績和能力測驗，測到同一件事嗎？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>資料</b>加州一所高中 314 名十一年級學生：累積<b>學業成績平均（GPA）</b>，和 Naglieri 非語文能力測驗分數。</div>
+      <div class="card"><b>結果</b>r = .43，p &lt; .001：中等、顯著的正相關。<br>r² ≈ .18：只解釋約 18% 的變異，超過 80% 沒被解釋。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">作者的解讀：老師打的成績和標準化測驗，測到的是不太一樣的東西。</p>
+    <p class="say">APA 寫法：r = .43, p &lt; .001。報告相關時很少附 t 值。</p>
+  </section>
 
-<section class="slide slide-9 slide-quiz bg-blue" data-ch="8">
-  <div class="slide-header"><div class="nb-label nb-label-green keepcase">CH 08 · 自我檢核</div><h2 class="nb-heading-md keepcase" style="margin-top:14px;">先自己答,再點開看答案</h2></div>
-  <div class="team-grid"><div class="team-card"><div class="team-avatar">Q1</div><div class="team-name">兩變項的 r 接近 0，可以斷定它們沒有關係嗎？</div><details><summary>看答案</summary><div class="team-bio">不行。r 只衡量線性關係，若關係是先升後降的曲線，或其中一個變項的分數範圍被截斷，r 都會很小，卻不代表兩者真的無關，應先看散布圖。</div></details></div><div class="team-card"><div class="team-avatar">Q2</div><div class="team-name">r = 0.25、N = 100 的相關達顯著，這個關係算強嗎？</div><details><summary>看答案</summary><div class="team-bio">不算強。r² 只有 0.0625，即約 6% 的共享變異；它顯著主要是因為樣本夠大（t=2.56、df=98）。顯著性與關係強度是兩回事。</div></details></div><div class="team-card"><div class="team-avatar">Q3</div><div class="team-name">為什麼說相關係數是「標準化的共變數」？</div><details><summary>看答案</summary><div class="team-bio">共變數是兩變項離均差交乘積的平均，單位受原始量尺影響；先把兩變項轉成 z 分數再求交乘積平均，就消除了單位，結果被限制在 −1 到 +1，這就是 r。</div></details></div></div></section>
+  <!-- 14 其他相關係數 -->
+  <section class="slide pink">
+    <span class="tag">資料不是連續的時候</span>
+    <h2>皮爾森 r 的三個特殊版本</h2>
+    <div class="row">
+      <div class="card"><b>點二系列相關</b><span class="en">point-biserial coefficient</span>一個連續、一個<b>二分變項</b>（只有兩類）。例：有沒有汽車 × 交通規則筆試分數。</div>
+      <div class="card"><b>phi 係數</b><span class="en">phi coefficient, φ</span>兩個都是二分變項。例：性別 × 有沒有吸菸。這種資料也能用卡方分析。</div>
+      <div class="card"><b>斯皮爾曼等級相關</b><span class="en">Spearman rho, ρ</span>兩個都是<b>次序</b>（排名）資料。例：在校成績排名 × 測驗排名。</div>
+    </div>
+    <p class="say" style="color:#333">算出來的數值和解讀方式，都和 r 很接近。</p>
+  </section>
 
-<section class="slide slide-10" data-ch="8">
-  <div class="deco-dots-bottom"></div>
-  <div class="close-frame"><div class="deco-star"></div>
-    <h2 class="close-title keepcase">第 8 章<br>讀完了</h2>
-    <p class="close-subtitle">下一章:t 檢定</p>
-    <div class="close-row"><a class="close-btn alt" href="ch07.html">← 第 7 章</a><a class="close-btn" href="ch09.html">第 9 章 →</a><a class="close-btn alt" href="../index.html#ch8">這一章的講義</a></div></div></section>
+  <!-- 15 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">回到病房</span>
+    <h2>夜班越多，越疲勞？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>假設算出 r = 0.40</b>每月夜班數和疲勞量表分數：夜班多的人，<b>平均而言</b>比較疲勞。r² = 0.16，兩者共享 16% 的變異。</div>
+      <div class="card"><b>不能直接說</b>「夜班造成疲勞」。<b>年資</b>、<b>家庭照顧負荷</b>都可能是同時影響兩者的第三變項。</div>
+    </div>
+    <p class="big" style="margin-top:0.7em">報告相關時，用「有關」「伴隨」，不要用「導致」「造成」。</p>
+  </section>
 
-  </div>
+  <!-- 16 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. r = −0.60 和 r = +0.40，哪個關係比較強？</summary><p>−0.60 比較強。強度看絕對值，正負號只說方向。</p></details>
+      <details><summary>2. r 接近 0，可以說兩個變項沒有關係嗎？</summary><p>不行。可能是先升後降的曲線關係，或分數範圍被截斷。先看散布圖。</p></details>
+      <details><summary>3. N = 100、r = 0.25 達顯著，這個關係算強嗎？</summary><p>不算。r² 只有約 6%；顯著主要是因為樣本夠大。顯著和強度是兩回事。</p></details>
+      <details><summary>4. 冰淇淋賣越多，溺水越多。冰淇淋害人溺水嗎？</summary><p>不是。天氣熱同時讓人吃冰、去玩水，這是第三變項，相關不是因果。</p></details>
+    </div>
+  </section>
 
-  <script>
-    // BlockFrame's inline navigation, plus #chN / #N deep links.
-    let currentSlide = 0;
-    const slides = document.querySelectorAll('.slide');
-    const counter = document.getElementById('slideCounter');
-    const totalSlides = slides.length;
+  <!-- 17 帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">r 告訴你兩件事一起變動的方向和強度；r² 是它們重疊多少。但一起變動，不代表誰造成誰。</p>
+      <ul class="gloss">
+        <li>散布圖 scattergram</li>
+        <li>正相關・負相關</li>
+        <li>皮爾森 r Pearson r</li>
+        <li>交乘積 cross products</li>
+        <li>共變數 covariance</li>
+        <li>因果關係 causation</li>
+        <li>曲線關係 curvilinear</li>
+        <li>全距限縮 truncated range</li>
+        <li>決定係數 r²</li>
+        <li>斯皮爾曼 rho・phi・點二系列</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：t 檢定，比較兩組的平均數差多少才算真的不同。</p>
+      <div class="links">
+        <a href="ch07.html">← 第 7 章</a>
+        <a class="go" href="ch09.html">第 9 章 →</a>
+        <a href="../index.html#ch8">這一章的講義</a>
+      </div>
+    </div>
+  </section>
 
-    function updateSlide() {
-      slides.forEach((slide, index) => {
-        slide.classList.toggle('active', index === currentSlide);
-      });
-      const ch = slides[currentSlide].dataset.ch;
-      counter.textContent = (ch ? 'CH ' + ch.padStart(2, '0') + ' · ' : '') + String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
-      document.querySelectorAll('#chMenu a').forEach(a => a.classList.toggle('on', !!ch && a.getAttribute('href') === '#ch' + ch));
-      try { history.replaceState(null, '', '#' + (currentSlide + 1)); } catch (e) {}
-      window.scrollTo(0, 0);
-    }
+</main>
+<p class="count" data-count>1 / 17</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
 
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % totalSlides;
-      updateSlide();
-    }
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+  // 固定的亂數（每次打開都一樣）
+  const seeded = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const gauss = (rnd) => { let u = 0; while (!u) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+  const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+  const psd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((v) => (v - m) ** 2))); };
+  const corr = (x, y) => { const mx = mean(x), my = mean(y), sx = psd(x), sy = psd(y); return mean(x.map((v, i) => (v - mx) / sx * (y[i] - my) / sy)); };
+  const fmt = (v, d = 2) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+  // 散布圖的框
+  const frame = (xl, yl, xt, yt, X, Y) => {
+    let g = `<line x1="50" y1="215" x2="385" y2="215" stroke="#111" stroke-width="3"/><line x1="50" y1="15" x2="50" y2="215" stroke="#111" stroke-width="3"/>`;
+    xt.forEach((v) => g += T(X(v), 234, v, 13, 'text-anchor="middle"'));
+    yt.forEach((v) => g += T(44, Y(v) + 5, v, 13, 'text-anchor="end"'));
+    return g + T(385, 254, xl, 14, 'text-anchor="end" font-weight="700"') + T(58, 30, yl, 14, 'font-weight="700"');
+  };
+  const dot = (x, y, fill = "#ff8fe6", r = 5.5) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${fill}" stroke="#111" stroke-width="1.5"/>`;
 
-    function prevSlide() {
-      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
-      updateSlide();
-    }
+  { // 散布圖：拉桿改 r
+    const rnd = seeded(8), n = 40;
+    let a = Array.from({ length: n }, () => gauss(rnd)), b = Array.from({ length: n }, () => gauss(rnd));
+    const std = (v) => { const m = mean(v), s = psd(v); return v.map((x) => (x - m) / s); };
+    a = std(a); b = std(b);
+    const ab = mean(a.map((v, i) => v * b[i]));
+    b = std(b.map((v, i) => v - ab * a[i])); // 和 a 完全無關
+    const svg = el("[data-c08-sc]"), r = el("[data-c08-r]"), out = el("[data-c08-rv]");
+    const X = (h) => 50 + (h - 4) / 6 * 330, Y = (s) => 215 - (s - 40) / 60 * 195;
+    const draw = () => {
+      const rr = +r.value, q = Math.sqrt(Math.max(0, 1 - rr * rr));
+      let g = frame("睡眠（小時）", "分數", [4, 6, 8, 10], [40, 70, 100], X, Y);
+      a.forEach((z, i) => { const h = Math.min(10, Math.max(4, 7 + z)), s = Math.min(100, Math.max(40, 70 + 10 * (rr * z + q * b[i]))); g += dot(X(h), Y(s)); });
+      svg.innerHTML = g;
+      const ab = Math.abs(rr), dir = rr > 0 ? "正相關" : "負相關";
+      out.textContent = `r = ${fmt(rr)}｜` + (ab < 0.001 ? "沒有直線關係" : ab > 0.999 ? "完全" + dir : dir + "・" + (ab < 0.2 ? "弱" : ab <= 0.5 ? "中" : "強"));
+    };
+    r.oninput = draw; draw();
+  }
+  { // 交乘積：五個同學
+    const names = ["小甲", "小乙", "小丙", "小丁", "小戊"], sleep = [5, 6, 7, 8, 9], base = [62, 58, 75, 70];
+    const svg = el("[data-c08-xp]"), tab = el("[data-c08-tab]"), r = el("[data-c08-e]");
+    const X = (h) => 50 + (h - 4) / 6 * 330, Y = (s) => 215 - (s - 40) / 60 * 195;
+    const draw = () => {
+      const score = [...base, +r.value];
+      const mx = mean(sleep), my = mean(score), sx = psd(sleep), sy = psd(score);
+      const zx = sleep.map((v) => (v - mx) / sx), zy = score.map((v) => (v - my) / sy), p = zx.map((v, i) => v * zy[i]);
+      let g = `<rect x="${X(mx)}" y="15" width="${385 - X(mx)}" height="${Y(my) - 15}" fill="#ffd6f5"/><rect x="50" y="${Y(my)}" width="${X(mx) - 50}" height="${215 - Y(my)}" fill="#ffd6f5"/>`;
+      g += `<rect x="50" y="15" width="${X(mx) - 50}" height="${Y(my) - 15}" fill="#d9eeff"/><rect x="${X(mx)}" y="${Y(my)}" width="${385 - X(mx)}" height="${215 - Y(my)}" fill="#d9eeff"/>`;
+      g += frame("睡眠（小時）", "分數", [4, 6, 8, 10], [40, 70, 100], X, Y);
+      g += `<line x1="${X(mx)}" y1="15" x2="${X(mx)}" y2="215" stroke="#111" stroke-width="2" stroke-dasharray="6 5"/><line x1="50" y1="${Y(my)}" x2="385" y2="${Y(my)}" stroke="#111" stroke-width="2" stroke-dasharray="6 5"/>`;
+      g += T(372, 34, "＋", 18, 'text-anchor="end" font-weight="900"') + T(66, 205, "＋", 18, 'font-weight="900"') + T(66, 34, "−", 20, 'font-weight="900"') + T(372, 205, "−", 20, 'text-anchor="end" font-weight="900"');
+      score.forEach((s, i) => { g += dot(X(sleep[i]), Y(s), p[i] >= 0 ? "#ff8fe6" : "#7cc7ff", 6.5) + T(X(sleep[i]) + 9, Y(s) - 9, names[i], 13, 'font-weight="700"'); });
+      svg.innerHTML = g;
+      let h = `<tr><th>人</th><th>z 睡眠</th><th>z 分數</th><th>相乘</th></tr>`;
+      names.forEach((nm, i) => h += `<tr><td>${nm}</td><td>${fmt(zx[i])}</td><td>${fmt(zy[i])}</td><td style="background:${p[i] >= 0 ? "#ffd6f5" : "#d9eeff"}"><b>${fmt(p[i])}</b></td></tr>`);
+      h += `<tr><th colspan="3">平均＝r</th><th><span class="out" data-c08-xr>${fmt(mean(p))}</span></th></tr>`;
+      tab.innerHTML = h;
+      el("[data-c08-ev]").textContent = r.value + " 分";
+    };
+    r.oninput = draw; draw();
+  }
+  { // 鸛鳥與嬰兒
+    const box = (x, y, w, s, fill) => `<rect x="${x}" y="${y}" width="${w}" height="46" fill="${fill}" stroke="#111" stroke-width="3"/>` + T(x + w / 2, y + 30, s, 18, 'text-anchor="middle" font-weight="700"');
+    const arrow = (x1, y1, x2, y2) => { const a = Math.atan2(y2 - y1, x2 - x1), L = 12; const p = (d) => `${(x2 - L * Math.cos(a + d)).toFixed(1)},${(y2 - L * Math.sin(a + d)).toFixed(1)}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="3"/><polygon points="${x2},${y2} ${p(0.45)} ${p(-0.45)}" fill="#111"/>`; };
+    el("[data-c08-stork]").innerHTML =
+      box(140, 14, 120, "寒冬", "#f7ca45") + box(14, 150, 130, "鸛鳥變多", "#7cc7ff") + box(256, 150, 130, "嬰兒變多", "#ff8fe6") +
+      arrow(170, 62, 92, 146) + arrow(230, 62, 308, 146) +
+      `<line x1="148" y1="173" x2="252" y2="173" stroke="#e0379c" stroke-width="3" stroke-dasharray="7 6"/>` +
+      T(200, 162, "只是相關", 14, 'text-anchor="middle" fill="#e0379c" font-weight="700"') + T(200, 220, "第三變項同時影響兩者", 14, 'text-anchor="middle"') +
+      T(102, 110, "影響", 13, 'text-anchor="end"') + T(298, 110, "影響", 13);
+  }
+  { // 曲線關係
+    const rnd = seeded(91), n = 21, ax = Array.from({ length: n }, (_, i) => 1 + 9 * i / (n - 1)), noise = ax.map(() => gauss(rnd) * 3.5);
+    const svg = el("[data-c08-cv]"), r = el("[data-c08-k]"), out = el("[data-c08-kv]");
+    const X = (v) => 50 + v / 10.5 * 330, Y = (s) => 215 - (s - 30) / 70 * 195;
+    const draw = () => {
+      const k = +r.value, ys = ax.map((x, i) => (1 - k) * (30 + 6 * x) + k * (90 - 2.4 * (x - 5.5) ** 2) + noise[i]);
+      let g = frame("焦慮程度", "表現", [0, 5, 10], [30, 65, 100], X, Y);
+      ys.forEach((y, i) => g += dot(X(ax[i]), Y(y)));
+      svg.innerHTML = g;
+      out.textContent = "r = " + fmt(corr(ax, ys));
+    };
+    r.oninput = draw; draw();
+  }
+  { // 天花板效應
+    const rnd = seeded(23), n = 30, hrs = Array.from({ length: n }, () => rnd() * 10), tru = hrs.map((h) => 48 + 5 * h + gauss(rnd) * 6);
+    const svg = el("[data-c08-ce]"), r = el("[data-c08-c]"), out = el("[data-c08-cvv]");
+    const X = (h) => 50 + h / 10.5 * 330, Y = (s) => 215 - (s - 30) / 80 * 195;
+    const draw = () => {
+      const c = +r.value, sc = tru.map((v) => Math.min(100, v + c));
+      let g = frame("讀書時間（小時）", "分數", [0, 5, 10], [30, 60, 100], X, Y);
+      g += `<line x1="50" y1="${Y(100)}" x2="385" y2="${Y(100)}" stroke="#e0379c" stroke-width="2.5" stroke-dasharray="7 5"/>` + T(100, Y(100) + 20, "滿分 100", 13, 'fill="#e0379c" font-weight="700"');
+      sc.forEach((s, i) => g += dot(X(hrs[i]), Y(s), s >= 100 ? "#f7ca45" : "#ff8fe6"));
+      svg.innerHTML = g;
+      out.textContent = `每人 +${c} 分，r = ${fmt(corr(hrs, sc))}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 相關的 t 檢定
+    const lgam = (x) => { const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5]; let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015; c.forEach((v) => s += v / ++y); return -t + Math.log(2.5066282746310005 * s / x); };
+    const cf = (a, b, x) => { let c = 1, d = 1 - (a + b) * x / (a + 1); if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+      for (let m = 1; m <= 300; m++) { const m2 = 2 * m; let aa = m * (b - m) * x / ((a - 1 + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+        aa = -(a + m) * (a + b + m) * x / ((a + m2) * (a + 1 + m2)); d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+        const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-12) break; } return h; };
+    const ibeta = (x, a, b) => { if (x <= 0) return 0; if (x >= 1) return 1; const bt = Math.exp(lgam(a + b) - lgam(a) - lgam(b) + a * Math.log(x) + b * Math.log(1 - x));
+      return x < (a + 1) / (a + b + 2) ? bt * cf(a, b, x) / a : 1 - bt * cf(b, a, 1 - x) / b; };
+    const pT = (t, df) => ibeta(df / (df + t * t), df / 2, 0.5); // 雙尾
+    const rr = el("[data-c08-tr]"), nn = el("[data-c08-tn]");
+    const draw = () => {
+      const r = +rr.value, N = +nn.value, df = N - 2, t = r * Math.sqrt(df / (1 - r * r)), p = pT(t, df);
+      el("[data-c08-trv]").textContent = r.toFixed(2); el("[data-c08-tnv]").textContent = N + " 對";
+      el("[data-c08-tt]").textContent = t.toFixed(2); el("[data-c08-tdf]").textContent = df;
+      el("[data-c08-tp]").textContent = p < 0.001 ? "< .001" : p.toFixed(3).replace(/^0/, "");
+      el("[data-c08-tsig]").textContent = p < 0.05 ? "p < .05：達顯著" : "p ≥ .05：未達顯著";
+    };
+    rr.oninput = draw; nn.oninput = draw; draw();
+  }
+  { // 決定係數：兩個圓重疊
+    const R = 72, svg = el("[data-c08-venn]"), r = el("[data-c08-vr]");
+    const lens = (d) => 2 * R * R * Math.acos(d / (2 * R)) - d / 2 * Math.sqrt(4 * R * R - d * d);
+    const draw = () => {
+      const r2 = (+r.value) ** 2, target = r2 * Math.PI * R * R;
+      let lo = 0, hi = 2 * R; for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; lens(m) > target ? lo = m : hi = m; }
+      const d = (lo + hi) / 2, c1 = 200 - d / 2, c2 = 200 + d / 2;
+      svg.innerHTML = `<circle cx="${c1}" cy="118" r="${R}" fill="#ff8fe6" fill-opacity="0.6" stroke="#111" stroke-width="3"/>` +
+        `<circle cx="${c2}" cy="118" r="${R}" fill="#7cc7ff" fill-opacity="0.6" stroke="#111" stroke-width="3"/>` +
+        T(c1 - 40, 222, "變項 X", 15, 'text-anchor="middle" font-weight="700"') + T(c2 + 40, 222, "變項 Y", 15, 'text-anchor="middle" font-weight="700"') +
+        T(200, 26, `重疊 ${Math.round(r2 * 100)}%`, 18, 'text-anchor="middle" font-weight="900"');
+      el("[data-c08-vv]").textContent = `r = ${fmt(+r.value)}，r² = ${r2.toFixed(2)}`;
+    };
+    r.oninput = draw; draw();
+  }
 
-    function fromHash() {
-      const ch = location.hash.match(/^#ch(\d+)$/), num = location.hash.match(/^#(\d+)$/);
-      if (ch) {
-        const i = [...slides].findIndex(s => s.dataset.ch === ch[1]);
-        if (i >= 0) currentSlide = i;
-      } else if (num) {
-        currentSlide = Math.min(totalSlides - 1, Math.max(0, +num[1] - 1));
-      }
-    }
-
-    // Jump a whole chapter: dir = +1 next chapter start, -1 start of this / previous chapter
-    function jumpChapter(dir) {
-      const starts = [...slides].map((s, i) => (s.dataset.ch && (i === 0 || slides[i - 1].dataset.ch !== s.dataset.ch)) ? i : -1).filter(i => i >= 0);
-      const t = dir > 0 ? starts.find(i => i > currentSlide) : [...starts].reverse().find(i => i < currentSlide);
-      if (t !== undefined) { currentSlide = t; updateSlide(); }
-    }
-    const chBtn = document.getElementById('chBtn'), chMenu = document.getElementById('chMenu');
-    function toggleMenu(open) { chMenu.hidden = !open; chBtn.setAttribute('aria-expanded', String(open)); }
-    chBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(chMenu.hidden); });
-    chMenu.addEventListener('click', (e) => { if (e.target.closest('a')) toggleMenu(false); });
-    document.addEventListener('click', (e) => { if (!chMenu.hidden && !e.target.closest('#chMenu')) toggleMenu(false); });
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        nextSlide();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevSlide();
-      } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        jumpChapter(1);
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault();
-        jumpChapter(-1);
-      } else if (e.key === 'Escape') {
-        toggleMenu(false);
-      }
-    });
-
-    // Touch / swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-    let touchStartY = 0;
-
-    document.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-      touchStartY = e.changedTouches[0].screenY;
-    });
-
-    document.addEventListener('touchend', (e) => {
-      touchEndX = e.changedTouches[0].screenX;
-      if (Math.abs(e.changedTouches[0].screenY - touchStartY) > Math.abs(touchEndX - touchStartX)) return;
-      if (e.target.closest('#chMenu')) return;
-      if (touchStartX - touchEndX > 50) {
-        nextSlide();
-      } else if (touchEndX - touchStartX > 50) {
-        prevSlide();
-      }
-    });
-
-    window.addEventListener('hashchange', () => { fromHash(); updateSlide(); });
-    fromHash();
-    updateSlide();
-
-  </script>
-
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
 </body>
 </html>

@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH05 標準化與 z 分數 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 5 章</span>
+      <h1>標準化與 z 分數 <span class="en">Standardization and z Scores</span></h1>
+      <p class="big">生物考 65 分、統計考 42 分，哪一科考得比較好？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 接第 4 章：一把尺 -->
+  <section class="slide">
+    <span class="tag">接著第 4 章</span>
+    <div class="split">
+      <div>
+        <h2>標準差是一把尺</h2>
+        <p>第 4 章：國三女生平均 160 公分，SD 6 公分。標準差就是<b>一把 6 公分的尺</b>。</p>
+        <div class="term"><b>z 分數</b><span class="en">z score</span>
+          <span>白話：離平均<b>幾把尺</b>（幾個標準差）。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-ruler viewBox="0 0 400 210" aria-label="身高曲線下面排出一把一把 6 公分的尺，拉桿選身高，看離平均幾個標準差"></svg></div>
+        <div class="ctl"><span>身高</span><input type="range" min="142" max="178" step="1" value="172" data-c05-h aria-label="身高（公分）"><span class="out" data-c05-hv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-ho></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 生物 vs 統計 -->
+  <section class="slide yellow">
+    <span class="tag">書上的例子</span>
+    <div class="split">
+      <div>
+        <h2>兩科都比平均高 5 分</h2>
+        <p>生物 65 分：全班平均 60，SD 10。<br>統計 42 分：全班平均 37，SD 5。</p>
+        <p>統計班大家分數很擠，高 5 分就很突出。</p>
+        <div class="term"><b>標準化</b><span class="en">standardization</span>
+          <span>把不同量尺的分數，都換成「幾個標準差」，放到<b>同一把尺</b>上比。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-two viewBox="0 0 400 170" aria-label="兩科分數換成 z 分數後，放在同一條數線上比較"></svg></div>
+        <div class="ctl"><span>生物</span><input type="range" min="30" max="90" step="1" value="65" data-c05-bio aria-label="生物分數"><span class="out" data-c05-biov></span></div>
+        <div class="ctl" style="margin-top:0.3em"><span>統計</span><input type="range" min="22" max="52" step="1" value="42" data-c05-sta aria-label="統計分數"><span class="out" data-c05-stav></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-two-o></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 公式 -->
+  <section class="slide">
+    <span class="tag">把它寫成公式</span>
+    <h2>z = (原始分數 − 平均數) ÷ 標準差</h2>
+    <div class="row">
+      <div class="card"><b>原始分數</b><span class="en">raw score</span>真的量到、還沒換算的分數，寫成 X。</div>
+      <div class="card"><b>母體</b><span class="en">population</span>z = (X − μ) ÷ σ<br><span class="soft">μ 母體平均數，σ 母體標準差</span></div>
+      <div class="card"><b>樣本</b><span class="en">sample</span>z = (X − <span style="display:inline-block;border-top:0.09em solid;line-height:1.05">X</span>) ÷ s<br><span class="soft"><span style="display:inline-block;border-top:0.09em solid;line-height:1.05">X</span> 樣本平均數，s 樣本標準差</span></div>
+    </div>
+    <p class="say" style="margin-top:0.8em">先減：離平均幾分。再除：這幾分等於幾把尺。z 分數又叫<b>標準分數</b>（standard score）。</p>
+    <p class="say" style="margin-top:0">例：統計 (42 − 37) ÷ 5 = 1.0；生物 (65 − 60) ÷ 10 = 0.5。</p>
+  </section>
+
+  <!-- 5 正負號 -->
+  <section class="slide pink">
+    <span class="tag">怎麼讀 z</span>
+    <h2>看正負號，再看數字大小</h2>
+    <div class="row">
+      <div class="card"><b>z = 0.29</b>比平均<b>高</b> 0.29 個標準差。正的：在平均數右邊。</div>
+      <div class="card"><b>z = 0</b>剛好等於平均數。</div>
+      <div class="card"><b>z = −1.5</b>比平均<b>低</b> 1.5 個標準差。負的：在平均數左邊。</div>
+    </div>
+    <p class="big" style="margin-top:0.8em">數字離 0 越遠，在常態分布裡就越少見。</p>
+  </section>
+
+  <!-- 6 整群標準化 -->
+  <section class="slide">
+    <span class="tag">整群一起換</span>
+    <div class="split">
+      <div>
+        <h2>換完：平均 0、SD 1</h2>
+        <p>把每個人都換成 z 分數，<b>排隊的順序和形狀都不變</b>，只是換了刻度。</p>
+        <p>新的平均數一定是 0，標準差一定是 1。拉拉看，不管怎麼改都一樣。</p>
+        <p class="say">8 個人的睡眠時數，數字是練習用的。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-std viewBox="0 0 400 220" aria-label="上面是原始的睡眠時數，下面是換成 z 分數後的位置"></svg></div>
+        <div class="ctl"><span>第 8 人</span><input type="range" min="6" max="12" step="0.5" value="10" data-c05-p8 aria-label="第 8 個人的睡眠時數"><span class="out" data-c05-p8v></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-stdo></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 相對位置 -->
+  <section class="slide yellow">
+    <span class="tag">小心</span>
+    <h2>z 只說你排在哪，不說你多厲害</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>拼字測驗 z = 1.0</b>聽起來不錯，比平均高 1 個標準差。</div>
+      <div class="card"><b>可是……</b>滿分 50 題，平均只答對 12 題；而且一起考的都是 7 歲小孩。</div>
+    </div>
+    <p class="big" style="margin-top:0.8em">看 z 之前，先問：跟誰比？考試多難？</p>
+  </section>
+
+  <!-- 8 z 表 -->
+  <section class="slide">
+    <span class="tag">查表</span>
+    <div class="split">
+      <div>
+        <h2>z 表：比 z 小的有多少</h2>
+        <div class="term"><b>標準常態分布</b><span class="en">standard normal distribution</span>
+          <span>平均 0、標準差 1 的常態分布。z 表就是照它算的（書的附錄 A）。</span></div>
+        <div class="term"><b>p 值</b><span class="en">p value</span>
+          <span>右邊尾巴的比例 = 1 − 表上的數字。z 越大，p 越小。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-tbl viewBox="0 0 400 220" aria-label="標準常態分布，塗出比所選 z 小的部分"></svg></div>
+        <div class="ctl"><span>z</span><input type="range" min="-3" max="3" step="0.01" value="0.15" data-c05-z aria-label="z 分數"><span class="out" data-c05-zv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-zo></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 百分位 → 分數 -->
+  <section class="slide">
+    <span class="tag">反過來查</span>
+    <div class="split">
+      <div>
+        <h2>第 90 百分位要幾分？</h2>
+        <div class="term"><b>百分位數</b><span class="en">percentile score</span>
+          <span>有特定比例的人在它下面的那個分數。</span></div>
+        <p>SAT 數學：平均 517，SD 100。<br>先查表找 z，再換回分數：</p>
+        <p><b>X = μ + z × σ</b></p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-pct viewBox="0 0 400 210" aria-label="SAT 分數曲線，拉桿選百分位，塗出下面那一塊"></svg></div>
+        <div class="ctl"><span>第</span><input type="range" min="1" max="99" step="1" value="90" data-c05-p aria-label="百分位"><span class="out" data-c05-pv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-po></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 分數 → 百分位 -->
+  <section class="slide yellow">
+    <span class="tag">分數換百分位</span>
+    <div class="split">
+      <div>
+        <h2>考 425 分，排在哪？</h2>
+        <p>z = (425 − 517) ÷ 100 = <b>−0.92</b></p>
+        <p>z 表只列正的 z。左右對稱：<b>比 −0.92 小</b>的比例，等於<b>比 +0.92 大</b>的比例。</p>
+        <p>1 − 0.8212 = 0.1788，大約<b>第 18 百分位</b>。</p>
+      </div>
+      <div class="chart"><svg data-c05-sym viewBox="0 0 400 220" aria-label="左尾 z 小於 −0.92 和右尾 z 大於 0.92 面積一樣"></svg></div>
+    </div>
+  </section>
+
+  <!-- 11 兩個分數之間 -->
+  <section class="slide">
+    <span class="tag">兩個分數之間</span>
+    <div class="split">
+      <div>
+        <h2>先畫圖，再決定加或減</h2>
+        <p>417 到 567 分：z 是 −1.00 和 0.50，分在平均數<b>兩邊</b>，兩塊相加：0.3413 + 0.1915 = 53.28%。</p>
+        <p>567 到 617 分：在<b>同一邊</b>，大減小：0.3413 − 0.1915 = 14.98%。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c05-btw viewBox="0 0 400 210" aria-label="SAT 分數曲線，塗出兩個分數之間的部分"></svg></div>
+        <div class="ctl"><span>從</span><input type="range" min="217" max="817" step="10" value="417" data-c05-lo aria-label="較低的分數"><span class="out" data-c05-lov></span></div>
+        <div class="ctl" style="margin-top:0.3em"><span>到</span><input type="range" min="217" max="817" step="10" value="567" data-c05-hi aria-label="較高的分數"><span class="out" data-c05-hiv></span></div>
+        <p class="say" style="margin-top:0.3em"><span class="out" data-c05-btwo></span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 偏態時 -->
+  <section class="slide pink">
+    <span class="tag">資料歪一邊時</span>
+    <h2>偏態的題目，z 左右不對稱</h2>
+    <table>
+      <tr><th>題目（1–8 分）</th><th>平均</th><th>SD</th><th>1 分的 z</th><th>8 分的 z</th></tr>
+      <tr><td>測驗會顯示我有多聰明</td><td>5.38</td><td>2.35</td><td>−1.86</td><td>1.12</td></tr>
+      <tr><td>考好很重要</td><td>7.28</td><td>1.33</td><td><b>−4.72</b></td><td><b>0.54</b></td></tr>
+    </table>
+    <p style="margin-top:0.7em">「考好很重要」平均 7.28，貼近滿分 8：答 1 分的 7 個人 z 到 −4.72，滿分的人 z 卻只有 0.54。</p>
+    <p class="say">在常態分布裡 z 離 0 越遠越少見；偏態的資料就不一定。</p>
+  </section>
+
+  <!-- 13 非常態 -->
+  <section class="slide">
+    <span class="tag">z 表的前提</span>
+    <h2>不是常態，就不要查 z 表</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>接近常態</b><span class="en">normal</span>算 z，查 z 表，就能換成百分位數。</div>
+      <div class="card"><b>不是常態</b><span class="en">not normal</span>改用<b>排序法</b>：從小排到大，直接數到第幾 % 的那個人。和第 2 章找中位數一樣。</div>
+    </div>
+    <p class="say" style="margin-top:0.8em">像上一頁「考好很重要」那題，用 z 表算百分位會不準。</p>
+  </section>
+
+  <!-- 14 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">臨床上的例子</span>
+    <div class="split">
+      <div>
+        <h2>兒童生長曲線</h2>
+        <p>體重 <b>z = −2</b>：比同年齡、同性別的平均低 2 個標準差，大約<b>第 2 百分位</b>。</p>
+        <p>100 個同齡孩子裡，只有大約 2 個比他輕。</p>
+        <p class="say">骨密度報告的 Z 值、T 值也是同一個想法：把檢查結果換成「和別人比的位置」。</p>
+      </div>
+      <div class="chart"><svg data-c05-grow viewBox="0 0 400 220" aria-label="標準常態曲線，塗出 z 小於 −2 的左尾，大約 2%"></svg></div>
+    </div>
+  </section>
+
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 兩科都比平均高 5 分，z 為什麼可能差一倍？</summary><p>要除以標準差。SD 10 的 z = 0.5，SD 5 的 z = 1.0。</p></details>
+      <details><summary>2. 平均 7.28、SD 1.33、滿分 8，滿分的 z 為什麼只有約 0.5？</summary><p>平均已經貼近上限，資料嚴重負偏，不能用 z 表換百分位。</p></details>
+      <details><summary>3. SAT 平均 517、SD 100，417 到 567 分之間有多少人？</summary><p>z 是 −1.00 和 0.50，在兩邊，相加：0.3413 + 0.1915 = 53.28%。</p></details>
+      <details><summary>4. 孩子體重 z = −2，代表什麼？</summary><p>比同齡同性別平均低 2 個標準差，大約第 2 百分位。</p></details>
+    </div>
+  </section>
+
+  <!-- 16 今天帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">z 分數就是「離平均幾個標準差」；資料接近常態時，才能用 z 表換成百分位。</p>
+      <ul class="gloss">
+        <li>z 分數 z score</li>
+        <li>標準分數 standard score</li>
+        <li>標準化 standardization</li>
+        <li>原始分數 raw score</li>
+        <li>標準常態分布（平均 0、SD 1）</li>
+        <li>z 表：比 z 小的比例</li>
+        <li>百分位數 percentile</li>
+        <li>p 值 p value</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：標準誤，一個樣本的平均數有多罕見。</p>
+      <div class="links">
+        <a href="ch04.html">← 第 4 章</a>
+        <a class="go" href="ch06.html">第 6 章 →</a>
+        <a href="../index.html#ch5">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 16</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 15, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, w = 3, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111" stroke-width="${w}" ${extra}/>`;
+  const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const invPhi = (p) => { let a = -6, b = 6; for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (Phi(m) < p) a = m; else b = m; } return (a + b) / 2; };
+  const sgn = (z, dp = 2) => (z < 0 ? "−" : "") + Math.abs(z).toFixed(dp);
+  // 標準常態曲線：z = −3.4 … 3.4 → x = 20 … 380
+  const base = 180, ZX = (z) => 200 + z * 52, XZ = (x) => (x - 200) / 52;
+  const bellY = (z, pk = 150) => base - Math.exp(-z * z / 2) * pk;
+  const bellPath = (pk = 150) => { let d = ""; for (let x = 20; x <= 380; x += 2) d += (d ? "L" : "M") + x + " " + bellY(XZ(x), pk).toFixed(1); return d; };
+  const areaEl = (za, zb, fill) => {
+    const a = ZX(Math.max(za, -3.46)), b = ZX(Math.min(zb, 3.46)); if (b <= a) return "";
+    let d = `M${a.toFixed(1)} ${base}`; for (let x = a; x < b; x += 2) d += `L${x.toFixed(1)} ${bellY(XZ(x)).toFixed(1)}`;
+    return `<path d="${d}L${b.toFixed(1)} ${bellY(XZ(b)).toFixed(1)}L${b.toFixed(1)} ${base}Z" fill="${fill}"/>`;
+  };
+  const bellAxis = (labels) => { let g = L(15, base, 385, base) + `<path d="${bellPath()}" fill="none" stroke="#111" stroke-width="3"/>`; labels.forEach(([z, s]) => g += L(ZX(z), base, ZX(z), base + 7, 2) + T(ZX(z), base + 25, s, 13, 'text-anchor="middle"')); return g; };
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 一把 6 公分的尺
+    const svg = el("[data-c05-ruler]"), r = el("[data-c05-h]");
+    const X = (cm) => 20 + (cm - 142) * 10, b = 140;
+    const draw = () => {
+      const h = +r.value, z = (h - 160) / 6;
+      let d = ""; for (let cm = 142; cm <= 178; cm += 0.5) d += (d ? "L" : "M") + X(cm) + " " + (b - Math.exp(-(((cm - 160) / 6) ** 2) / 2) * 105).toFixed(1);
+      let g = `<path d="${d} L380 ${b} L20 ${b}Z" fill="#ffd6f5" stroke="#111" stroke-width="2.5"/>` + L(15, b, 385, b);
+      const dir = Math.sign(h - 160), full = Math.floor(Math.abs(h - 160) / 6), rest = Math.abs(h - 160) - full * 6;
+      for (let k = 0; k < full; k++) { const a = 160 + dir * k * 6, c = a + dir * 6; g += `<rect x="${Math.min(X(a), X(c))}" y="${b + 6}" width="60" height="20" fill="${k % 2 ? "#ff8fe6" : "#f7ca45"}" stroke="#111" stroke-width="2"/>` + T((X(a) + X(c)) / 2, b + 21, "1", 13, 'text-anchor="middle" font-weight="700"'); }
+      if (rest > 0) { const a = 160 + dir * full * 6; g += `<rect x="${Math.min(X(a), X(h))}" y="${b + 6}" width="${rest * 10}" height="20" fill="#fff" stroke="#111" stroke-width="2" stroke-dasharray="4 3"/>`; }
+      [142, 148, 154, 160, 166, 172, 178].forEach((cm) => g += T(X(cm), b + 46, cm, 13, 'text-anchor="middle"'));
+      g += L(X(160), 25, X(160), b, 2, 'stroke-dasharray="5 4"');
+      g += L(X(h), 22, X(h), b + 28, 3, 'stroke="#e0379c"') + T(Math.min(Math.max(X(h), 60), 340), 16, "z = " + sgn(z), 15, 'text-anchor="middle" fill="#e0379c" font-weight="900"');
+      g += T(388, b + 64, "公分", 13, 'text-anchor="end"');
+      svg.innerHTML = g;
+      el("[data-c05-hv]").textContent = h + " 公分";
+      el("[data-c05-ho]").textContent = `離平均 ${h - 160 > 0 ? "+" : h < 160 ? "−" : ""}${Math.abs(h - 160)} 公分 ÷ 6 = ${sgn(z)} 個標準差`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 生物 vs 統計
+    const svg = el("[data-c05-two]"), rb = el("[data-c05-bio]"), rs = el("[data-c05-sta]");
+    const X = (z) => 200 + z * 55;
+    const draw = () => {
+      const zb = (+rb.value - 60) / 10, zs = (+rs.value - 37) / 5;
+      let g = L(25, 100, 375, 100);
+      for (let z = -3; z <= 3; z++) g += L(X(z), 100, X(z), 108, 2) + T(X(z), 128, z === 0 ? "0" : sgn(z, 0), 14, 'text-anchor="middle"');
+      g += T(375, 150, "z（幾個標準差）", 13, 'text-anchor="end"');
+      [[zb, 40, "生物", "#7cc7ff"], [zs, 82, "統計", "#ff8fe6"]].forEach(([z, y, lab, c]) => {
+        g += L(X(z), y, X(z), 100, 1.5, 'stroke-dasharray="3 3"') + `<circle cx="${X(z)}" cy="${y}" r="10" fill="${c}" stroke="#111" stroke-width="2.5"/>`;
+        g += T(z > 1.2 ? X(z) - 16 : X(z) + 16, y + 5, lab + " z = " + sgn(z), 14, `text-anchor="${z > 1.2 ? "end" : "start"}" font-weight="700"`);
+      });
+      svg.innerHTML = g;
+      el("[data-c05-biov]").textContent = rb.value + " 分";
+      el("[data-c05-stav]").textContent = rs.value + " 分";
+      el("[data-c05-two-o]").textContent = zb === zs ? "兩科一樣好" : (zs > zb ? "統計" : "生物") + "比較好（z 比較大）";
+    };
+    rb.oninput = draw; rs.oninput = draw; draw();
+  }
+  { // 整群標準化
+    const svg = el("[data-c05-std]"), r = el("[data-c05-p8]");
+    const RX = (h) => 30 + (h - 3) * 37.5, ZXs = (z) => 200 + z * 55;
+    const draw = () => {
+      const v = [5, 6, 6, 7, 7, 7, 8, +r.value], n = v.length;
+      const m = v.reduce((s, x) => s + x, 0) / n, s = Math.sqrt(v.reduce((a, x) => a + (x - m) ** 2, 0) / (n - 1));
+      const z = v.map((x) => (x - m) / s), zm = z.reduce((a, x) => a + x, 0) / n, zs = Math.sqrt(z.reduce((a, x) => a + (x - zm) ** 2, 0) / (n - 1));
+      let g = L(20, 60, 380, 60) + L(20, 165, 380, 165);
+      for (let h = 3; h <= 12; h++) g += L(RX(h), 60, RX(h), 66, 2) + T(RX(h), 82, h, 13, 'text-anchor="middle"');
+      for (let k = -3; k <= 3; k++) g += L(ZXs(k), 165, ZXs(k), 171, 2) + T(ZXs(k), 188, k === 0 ? "0" : sgn(k, 0), 13, 'text-anchor="middle"');
+      g += T(20, 18, "原始分數（小時）", 14, 'font-weight="700"') + T(20, 120, "z 分數", 14, 'font-weight="700"');
+      const seenR = {}, seenZ = {};
+      v.forEach((x, i) => {
+        const kr = x, kz = z[i].toFixed(3); seenR[kr] = (seenR[kr] || 0) + 1; seenZ[kz] = (seenZ[kz] || 0) + 1;
+        const yr = 50 - (seenR[kr] - 1) * 12, yz = 155 - (seenZ[kz] - 1) * 12;
+        g += `<line x1="${RX(x).toFixed(1)}" y1="${yr}" x2="${ZXs(z[i]).toFixed(1)}" y2="${yz}" stroke="#999" stroke-width="1.5"/>`;
+        const c = i === 7 ? "#ff8fe6" : "#7cc7ff";
+        g += `<circle cx="${RX(x).toFixed(1)}" cy="${yr}" r="6" fill="${c}" stroke="#111" stroke-width="2"/><circle cx="${ZXs(z[i]).toFixed(1)}" cy="${yz}" r="6" fill="${c}" stroke="#111" stroke-width="2"/>`;
+      });
+      g += L(RX(m), 28, RX(m), 60, 2.5, 'stroke="#e0379c"') + L(ZXs(0), 128, ZXs(0), 165, 2.5, 'stroke="#e0379c"');
+      g += T(388, 206, "平均都在粉紅線", 13, 'text-anchor="end" fill="#e0379c" font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-c05-p8v]").textContent = r.value + " 小時";
+      el("[data-c05-stdo]").textContent = `原始：平均 ${m.toFixed(2)}、SD ${s.toFixed(2)} → z：平均 ${Math.abs(zm) < 5e-3 ? "0.00" : zm.toFixed(2)}、SD ${zs.toFixed(2)}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // z 表
+    const svg = el("[data-c05-tbl]"), r = el("[data-c05-z]");
+    const draw = () => {
+      const z = +r.value, p = Phi(z);
+      let g = areaEl(-9, z, "#f7ca45") + areaEl(z, 9, "#ff8fe6") + bellAxis([[-3, "−3"], [-2, "−2"], [-1, "−1"], [0, "0"], [1, "1"], [2, "2"], [3, "3"]]);
+      g += L(ZX(z), 20, ZX(z), base, 3, 'stroke="#e0379c"');
+      g += T(ZX(z) < 200 ? ZX(z) + 8 : ZX(z) - 8, 22, "z = " + sgn(z), 15, `text-anchor="${ZX(z) < 200 ? "start" : "end"}" fill="#e0379c" font-weight="900"`);
+      g += T(388, 214, "z", 13, 'text-anchor="end"');
+      svg.innerHTML = g;
+      el("[data-c05-zv]").textContent = sgn(z);
+      el("[data-c05-zo]").textContent = `黃色（比 z 小）${p.toFixed(4)}・粉紅（右尾 p）${(1 - p).toFixed(4)}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 百分位 → SAT 分數
+    const svg = el("[data-c05-pct]"), r = el("[data-c05-p]");
+    const draw = () => {
+      const p = +r.value / 100, z = Math.round(invPhi(p) * 100) / 100, x = 517 + z * 100;
+      let g = areaEl(-9, z, "#f7ca45") + bellAxis([[-3, "217"], [-2, "317"], [-1, "417"], [0, "517"], [1, "617"], [2, "717"], [3, "817"]]);
+      g += L(ZX(z), 20, ZX(z), base, 3, 'stroke="#e0379c"');
+      g += T(ZX(z) < 200 ? ZX(z) + 8 : ZX(z) - 8, 22, Math.round(x) + " 分", 15, `text-anchor="${ZX(z) < 200 ? "start" : "end"}" fill="#e0379c" font-weight="900"`);
+      svg.innerHTML = g;
+      el("[data-c05-pv]").textContent = r.value + " 百分位";
+      el("[data-c05-po]").textContent = `z ≈ ${sgn(z)} → X = 517 + (${sgn(z)}) × 100 ≈ ${Math.round(x)} 分`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 對稱：−0.92 和 +0.92
+    let g = areaEl(-9, -0.92, "#7cc7ff") + areaEl(0.92, 9, "#7cc7ff") + bellAxis([[-0.92, "−0.92"], [0, "0"], [0.92, "+0.92"]]);
+    g += T(ZX(-2.4), 132, "17.88%", 14, 'text-anchor="middle" font-weight="700"') + T(ZX(2.4), 132, "17.88%", 14, 'text-anchor="middle" font-weight="700"');
+    g += L(ZX(-0.92), 60, ZX(-0.92), base, 2.5, 'stroke="#e0379c"') + T(ZX(-0.92) - 6, 72, "425 分", 14, 'text-anchor="end" fill="#e0379c" font-weight="700"') + T(200, 18, "左右一樣大", 15, 'text-anchor="middle" font-weight="700"');
+    el("[data-c05-sym]").innerHTML = g;
+  }
+  { // 兩個分數之間
+    const svg = el("[data-c05-btw]"), ra = el("[data-c05-lo]"), rb = el("[data-c05-hi]");
+    const draw = () => {
+      const a = Math.min(+ra.value, +rb.value), b = Math.max(+ra.value, +rb.value), za = (a - 517) / 100, zb = (b - 517) / 100;
+      const r4 = (v) => Math.round(v * 1e4) / 1e4, pr = r4(Phi(zb)) - r4(Phi(za)); // 和 z 表一樣取 4 位
+      let g = areaEl(za, zb, "#9be38f") + bellAxis([[-3, "217"], [-2, "317"], [-1, "417"], [0, "517"], [1, "617"], [2, "717"], [3, "817"]]);
+      g += L(ZX(za), 30, ZX(za), base, 2.5, 'stroke="#e0379c"') + L(ZX(zb), 30, ZX(zb), base, 2.5, 'stroke="#e0379c"');
+      g += T(Math.min(Math.max((ZX(za) + ZX(zb)) / 2, 60), 340), 22, (pr * 100).toFixed(2) + "%", 17, 'text-anchor="middle" font-weight="900"');
+      svg.innerHTML = g;
+      el("[data-c05-lov]").textContent = ra.value + " 分";
+      el("[data-c05-hiv]").textContent = rb.value + " 分";
+      const how = za >= 0 || zb <= 0 ? "同一邊：大減小" : "兩邊：相加";
+      el("[data-c05-btwo]").textContent = za === zb ? "兩個分數一樣，中間是 0%" : `z = ${sgn(za)} 到 ${sgn(zb)}，${how}，${(pr * 100).toFixed(2)}%`;
+    };
+    ra.oninput = draw; rb.oninput = draw; draw();
+  }
+  { // 生長曲線 z = −2
+    let g = areaEl(-9, -2, "#ff8fe6") + bellAxis([[-3, "−3"], [-2, "−2"], [-1, "−1"], [0, "0"], [1, "1"], [2, "2"], [3, "3"]]);
+    g += L(ZX(-2), 60, ZX(-2), base, 3, 'stroke="#e0379c"');
+    g += T(ZX(-2) - 4, 52, "z = −2：約 2%", 15, 'text-anchor="middle" fill="#c2187a" font-weight="900"');
+    g += T(200, 22, "同齡同性別的平均", 14, 'text-anchor="middle"') + L(200, 28, 200, base, 2, 'stroke-dasharray="5 4"');
+    el("[data-c05-grow]").innerHTML = g;
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>

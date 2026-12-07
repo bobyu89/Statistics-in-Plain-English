@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CH10 單因子變異數分析 · 白話統計學</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff8fe6;
+    --yellow: #f7ca45;
+    --cream: #fffbf2;
+    --ink: #111;
+    --soft: #555;
+    --blue: #7cc7ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    font-size: clamp(17px, 2vw, 28px);
+    line-height: 1.5;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 5vh 6vw 11vh;
+    flex-direction: column; justify-content: center;
+    background: var(--cream);
+  }
+  .slide.on { display: flex; }
+  .slide.pink { background: var(--pink); }
+  .slide.yellow { background: var(--yellow); }
+  .tag {
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
+  }
+  h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  p { margin: 0.3em 0; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
+  .soft { color: var(--soft); }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
+  .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
+  .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+  svg { width: 100%; height: auto; display: block; }
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
+  }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
+  th { background: var(--yellow); }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
+  .q summary { cursor: pointer; font-weight: 700; }
+  .q details p { color: #7a3b1f; font-weight: 700; }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
+  .nav button, .count {
+    font: inherit; font-size: 0.8em; font-weight: 700;
+    border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
+    padding: 0.2em 0.7em; cursor: pointer;
+  }
+  .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
+  .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+  .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
+  .links a.go { background: var(--yellow); }
+  .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
+
+  /* 手機直著看：一頁一頁往下捲 */
+  @media (max-aspect-ratio: 1/1), (max-width: 760px) {
+    body { font-size: 18px; }
+    .deck { height: auto; overflow: visible; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
+    h1 { font-size: 2em; }
+    h2 { font-size: 1.4em; }
+    .nav, .count { display: none; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<main class="deck">
+
+  <!-- 1 封面 -->
+  <section class="slide pink">
+    <div class="cover">
+      <a class="home" href="../index.html">← 學習計畫</a><br>
+      <span class="tag">第 10 章</span>
+      <h1>單因子變異數分析 <span class="en">One-Way Analysis of Variance</span></h1>
+      <p class="big">三組以上的平均數，怎麼一次比完？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
+    </div>
+  </section>
+
+  <!-- 2 三種洋芋片 -->
+  <section class="slide">
+    <span class="tag">先想像一下</span>
+    <h2>三種口味的洋芋片，哪一種最好吃？</h2>
+    <div class="split">
+      <div>
+        <p>找一群人，<b>每人只吃一種</b>口味，給 1–7 分。</p>
+        <div class="term"><b>自變項</b><span class="en">independent variable</span>
+          <span>用來分組的類別：這裡是「口味」。</span></div>
+        <div class="term"><b>依變項</b><span class="en">dependent variable</span>
+          <span>量出來的連續分數：這裡是「喜好分數」。</span></div>
+      </div>
+      <div>
+        <div class="term"><b>單因子變異數分析</b><span class="en">one-way ANOVA</span>
+          <span>只有<b>一個</b>自變項，分成兩組以上，比各組依變項的<b>平均數</b>有沒有不同。</span></div>
+        <p class="say">只比兩組時，它和 t 檢定的結論一樣：F 值就是 t 值的平方。所以通常三組以上才用它。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 型一錯誤膨脹 -->
+  <section class="slide yellow">
+    <span class="tag">為什麼不做好幾次 t 檢定？</span>
+    <div class="split">
+      <div>
+        <h2>比越多次，越容易冤枉</h2>
+        <p>三組要兩兩比 <b>3 次</b>。每一次都有一點機會把「其實沒差」說成「有差」。</p>
+        <div class="term"><b>型一錯誤</b><span class="en">Type I error</span>
+          <span>其實沒有差異，卻判定有顯著差異。</span></div>
+        <p>次數一多，機會會累積，叫<b>型一錯誤膨脹</b>。ANOVA 用<b>一個 F 檢定</b>一次比完。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-infl viewBox="0 0 400 240" aria-label="組數越多，至少誤判一次的機會越高"></svg></div>
+        <div class="ctl"><span>組數</span><input type="range" min="2" max="7" step="1" value="3" data-c10-k aria-label="組數"><span class="out" data-c10-kout></span></div>
+        <p class="say" style="margin-top:0.3em">粗略估算：每次都用 .05，而且假設彼此無關。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 組間 vs 組內 -->
+  <section class="slide">
+    <span class="tag">ANOVA 的核心想法</span>
+    <div class="split">
+      <div>
+        <h2>差距是真的，還是雜訊？</h2>
+        <div class="term"><b>組間</b><span class="en">between group</span>
+          <span>各組<b>平均數</b>彼此差多少。</span></div>
+        <div class="term"><b>組內</b><span class="en">within-group</span>
+          <span>同一組的人彼此差多少，當作<b>隨機誤差</b>（random error）。</span></div>
+        <p><b>F 值</b> ≈ 組間 ÷ 組內。組和組差很多、組裡又很整齊，F 就大。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-bw viewBox="0 0 400 250" aria-label="三組的點圖，拉桿改變組間差距和組內散開程度"></svg></div>
+        <div class="ctl"><span>組間</span><input type="range" min="0" max="2.5" step="0.1" value="1.5" data-c10-d aria-label="組平均數拉開的距離"><span>組內</span><input type="range" min="0.2" max="1.2" step="0.1" value="1" data-c10-s aria-label="組內散開的程度"></div>
+        <p style="font-size:0.85em">F = <span class="out" data-c10-f></span>　<span data-c10-fv></span></p>
+      </div>
+    </div>
+    <p class="say">每組 5 人、共 3 組，數字是練習用的。</p>
+  </section>
+
+  <!-- 5 拆一個人的分數 -->
+  <section class="slide pink">
+    <span class="tag">把差距拆成兩段</span>
+    <h2>小明比全校高 15 分，是哪裡來的？</h2>
+    <div class="split">
+      <div>
+        <p>全校平均 70，班平均 80，小明考 85。</p>
+        <p><b>15</b> = 班級比全校高 <b>10</b> ＋ 小明比自己班高 <b>5</b></p>
+        <div class="term"><b>總平均數</b><span class="en">grand mean</span>
+          <span>所有組的人合起來的平均，符號 <u style="text-decoration:overline">X</u><sub>T</sub>。</span></div>
+        <p class="say">數字是練習用的。</p>
+      </div>
+      <div class="chart"><svg data-c10-dev viewBox="0 0 400 240" aria-label="總離差等於組間離差加組內離差"></svg></div>
+    </div>
+  </section>
+
+  <!-- 6 平方和 -->
+  <section class="slide">
+    <span class="tag">把每個人的差距加起來</span>
+    <h2>平方和：差距平方後全部加總</h2>
+    <p>差距有正有負，直接加會抵消，所以先<b>平方</b>再加，叫<b>平方和</b>（sum of squares, SS）。</p>
+    <div class="row">
+      <div class="card"><b>組間平方和</b><span class="en">sum of squares between</span>SSb = Σ n(<u style="text-decoration:overline">X</u> − <u style="text-decoration:overline">X</u><sub>T</sub>)²<br><span class="soft" style="font-size:0.85em">組平均離總平均多遠；組裡每個人都帶著這段差距，所以乘上人數 n。</span></div>
+      <div class="card"><b>誤差平方和</b><span class="en">sum of squares error</span>SSe = Σ(X − <u style="text-decoration:overline">X</u>)²<br><span class="soft" style="font-size:0.85em">每個人離自己組平均多遠，每組算完再加總。</span></div>
+      <div class="card"><b>總平方和</b><span class="en">sum of squares total</span>SST = Σ(X − <u style="text-decoration:overline">X</u><sub>T</sub>)²<br><span class="soft" style="font-size:0.85em">每個人離總平均多遠。</span></div>
+    </div>
+    <p class="big" style="margin-top:0.7em">關鍵等式：SST = SSb + SSe</p>
+  </section>
+
+  <!-- 7 均方與 F -->
+  <section class="slide yellow">
+    <span class="tag">總量換成平均量</span>
+    <div class="split">
+      <div>
+        <h2>均方：平方和 ÷ 自由度</h2>
+        <p>人多的班總分一定高，比總分不公平。平方和也一樣，要先「平均」才能比。</p>
+        <div class="term"><b>均方</b><span class="en">mean square</span>
+          <span>平方和除以<b>自由度</b>（degrees of freedom, df）。</span></div>
+        <p class="say" style="color:#333">K = 組數，N = 所有人數。誤差均方也叫組內均方（mean square within, MSw）。</p>
+      </div>
+      <div>
+        <table>
+          <tr><th></th><th>平方和</th><th>自由度</th><th>均方</th></tr>
+          <tr><td>組間</td><td>SSb</td><td>K − 1</td><td>MSb</td></tr>
+          <tr><td>誤差</td><td>SSe</td><td>N − K</td><td>MSe</td></tr>
+        </table>
+        <div class="card" style="margin-top:0.8em"><b>F = MSb ÷ MSe</b><br>組間均方 ÷ 誤差均方</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 F 分布與臨界值 -->
+  <section class="slide">
+    <span class="tag">F 要多大才算數？</span>
+    <div class="split">
+      <div>
+        <h2>查表：和臨界值比</h2>
+        <div class="term"><b>虛無假設</b><span class="en">null hypothesis</span>
+          <span>各組的母體平均數都一樣。這時 F 多半在 1 附近。</span></div>
+        <div class="term"><b>臨界值</b><span class="en">critical value</span>
+          <span>用組間、誤差<b>兩個自由度</b>查 F 表。算出來的 F 比它大，才說有顯著差異。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-fd viewBox="0 0 400 240" aria-label="自由度 2 和 12 的 F 分布，塗出比所選 F 值更大的部分"></svg></div>
+        <div class="ctl"><span>F</span><input type="range" min="0.2" max="8" step="0.02" value="4.94" data-c10-fx aria-label="算出來的 F 值"><span class="out" data-c10-fp></span></div>
+      </div>
+    </div>
+    <p class="say">圖是 df = 2 和 12 的 F 分布，臨界值 3.88（α = .05）。</p>
+  </section>
+
+  <!-- 9 一起算：冰淇淋 -->
+  <section class="slide yellow">
+    <span class="tag">一起算（書上的例子）</span>
+    <h2>5、8、12 歲孩子，喜不喜歡泡泡糖口味冰淇淋？</h2>
+    <div class="split">
+      <div>
+        <div class="card" style="font-size:0.85em" data-c10-steps>
+          <p>① 三組各 5 人，1–5 分；平均 4.2、3.8、2.4</p>
+          <p>② 總平均數 <u style="text-decoration:overline">X</u><sub>T</sub> = 3.47</p>
+          <p>③ SSb = 8.90，SSe = 10.8</p>
+          <p>④ df：組間 3 − 1 = 2，誤差 15 − 3 = 12</p>
+          <p>⑤ MSb = 8.90 ÷ 2 = 4.45</p>
+          <p>⑥ MSe = 10.8 ÷ 12 = 0.90</p>
+          <p>⑦ F = 4.45 ÷ 0.90 = <b>4.94</b></p>
+          <p>⑧ 4.94 &gt; 臨界值 3.88 → <b>顯著</b></p>
+        </div>
+        <div class="ctl"><button type="button" data-c10-next>下一步</button><button type="button" data-c10-reset>重來</button><span>第 <span class="out" data-c10-sn>1</span> / 8 步</span></div>
+      </div>
+      <div class="chart"><svg data-c10-ice viewBox="0 0 400 240" aria-label="三組的平均喜好分數和總平均數"></svg></div>
+    </div>
+  </section>
+
+  <!-- 10 Tukey HSD -->
+  <section class="slide">
+    <span class="tag">F 顯著之後</span>
+    <div class="split">
+      <div>
+        <h2>到底是哪兩組不同？</h2>
+        <div class="term"><b>事後比較</b><span class="en">post hoc tests</span>
+          <span>F 顯著只說「至少有兩組不同」，要再一對一對檢查。</span></div>
+        <div class="term"><b>Tukey HSD（誠實顯著差異）</b><span class="en">Tukey HSD</span>
+          <span>（兩組平均數相減）÷ √(MSe ÷ n<sub>g</sub>)，n<sub>g</sub> 是每組人數。再和<b>學生化全距統計量</b>（studentized range statistic）的臨界值比。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-tk viewBox="0 0 400 240" aria-label="冰淇淋例子三組平均數，選一對看 Tukey 值是否超過臨界值 3.77"></svg></div>
+        <div class="ctl"><button type="button" data-c10-pair="0">5 歲 vs 8 歲</button><button type="button" data-c10-pair="1" class="on">5 歲 vs 12 歲</button><button type="button" data-c10-pair="2">8 歲 vs 12 歲</button></div>
+        <p class="say">Tukey HSD 假設各組人數相同；人數不等時，要改用別的事後比較。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 事前比較 -->
+  <section class="slide pink">
+    <span class="tag">另一種比法</span>
+    <h2>事後找，還是事前就計畫好？</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>事後比較</b><span class="en">post hoc tests</span>F 顯著後，每一對都比一比。各種方法都是「兩組平均數相減 ÷ 標準誤」，差在標準誤怎麼算、嚴格還是寬鬆。</div>
+      <div class="card"><b>事前比較</b><span class="en">a priori contrast</span>研究前就依假設計畫好要比哪些，可以<b>把幾組合起來</b>再比。例：兩個美國城市合起來，和兩個歐洲城市比披薩喜好。</div>
+    </div>
+  </section>
+
+  <!-- 12 η² -->
+  <section class="slide">
+    <span class="tag">差多大？</span>
+    <div class="split">
+      <div>
+        <h2>η²：分組解釋了多少</h2>
+        <p>虛構藥物實驗：75 名三年級生分三組，學習興趣平均：大劑量 2.76、小劑量 3.60、安慰劑 2.60。</p>
+        <p>F(2, 72) = 5.379，p = .007</p>
+        <div class="term"><b>η²（eta 平方）</b><span class="en">eta squared</span>
+          <span>依變項的變異裡，可以用分組解釋的比例；和<b>決定係數</b> r² 是同一個概念。</span></div>
+      </div>
+      <div>
+        <div class="chart"><svg data-c10-eta viewBox="0 0 400 230" aria-label="三組平均數，以及總變異裡分組解釋 13%"></svg></div>
+        <p class="say">Tukey：小劑量高於大劑量（p = .033）和安慰劑（p = .009），後兩組沒有差異。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 臨床 -->
+  <section class="slide yellow">
+    <span class="tag">臨床上的例子</span>
+    <h2>翻身頻率和壓傷風險評分</h2>
+    <p>比較每 2、3、4 小時翻身一次的病人，壓傷風險評分有沒有不同：</p>
+    <div class="row">
+      <div class="card"><b>① 先看整體</b>用單因子變異數分析，看三組平均有沒有差。不要直接跑 3 次 t 檢定。</div>
+      <div class="card"><b>② 再找是誰</b>F 顯著後，用 Tukey HSD 找出哪兩種頻率之間不同。</div>
+      <div class="card"><b>③ 說差多大</b>報告 η²：分組解釋了多少比例的變異。</div>
+    </div>
+  </section>
+
+  <!-- 14 陷阱 -->
+  <section class="slide pink">
+    <span class="tag">常見的誤會</span>
+    <h2>這四件事要記得</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>F 顯著 ≠ 每組都不同</b>只代表至少有兩組不同，要做事後比較。</div>
+      <div class="card"><b>不要用多次 t 檢定</b>三組以上這樣做，型一錯誤會累積。</div>
+      <div class="card"><b>Tukey 要人數相等</b>各組人數不等時，改用其他事後比較。</div>
+      <div class="card"><b>顯著 ≠ 效果大</b>還要看 η² 解釋了多少變異。</div>
+    </div>
+  </section>
+
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 比三組平均數，為什麼不直接做三次 t 檢定？</summary><p>每做一次都可能誤判；做三次，型一錯誤的機會會累積變大。ANOVA 用一個 F 檢定一次比完。</p></details>
+      <details><summary>2. F = MSb ÷ MSe 很大，代表什麼？</summary><p>組和組之間的差距，比組內的雜訊大很多，各組平均數不太像都一樣。</p></details>
+      <details><summary>3. 算組間平方和時，為什麼要乘上該組人數？</summary><p>組平均和總平均的差距，是組裡每個人都共同帶著的；乘上人數，SSb + SSe 才會等於 SST。</p></details>
+      <details><summary>4. F 顯著、η² = .13，接下來要做什麼？</summary><p>做事後比較（例如 Tukey HSD）找出是哪兩組不同；並說明分組大約解釋依變項 13% 的變異。</p></details>
+    </div>
+  </section>
+
+  <!-- 16 帶走 -->
+  <section class="slide pink">
+    <div class="cover">
+      <span class="tag">今天帶走</span>
+      <p class="big">把「組和組差多少」和「組裡自己亂多少」相比：F 夠大才算有差，再用事後比較找出是誰，用 η² 說差多大。</p>
+      <ul class="gloss">
+        <li>單因子變異數分析 one-way ANOVA</li>
+        <li>組間・組內 between / within</li>
+        <li>總平均數 grand mean</li>
+        <li>SST = SSb + SSe 平方和</li>
+        <li>均方 MSb・MSe</li>
+        <li>F 值 = MSb ÷ MSe</li>
+        <li>事後比較・Tukey HSD</li>
+        <li>η² 效應量 eta squared</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：多因子變異數分析，兩個自變項一起看，還能看到交互作用。</p>
+      <div class="links">
+        <a href="ch09.html">← 第 9 章</a>
+        <a class="go" href="ch11.html">第 11 章 →</a>
+        <a href="../index.html#ch10">這一章的講義</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+<p class="count" data-count>1 / 16</p>
+<nav class="nav" aria-label="翻頁">
+  <button type="button" data-prev aria-label="上一頁">←</button>
+  <button type="button" data-next aria-label="下一頁">→</button>
+</nav>
+
+<script>
+  // 畫圖
+  const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
+  const L = (x1, y1, x2, y2, extra = 'stroke="#111" stroke-width="3"') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 型一錯誤膨脹
+    const svg = el("[data-c10-infl]"), r = el("[data-c10-k]"), out = el("[data-c10-kout]");
+    const draw = () => {
+      const K = +r.value;
+      let g = L(20, 200, 385, 200) + T(22, 24, "至少誤判一次的機會", 14);
+      for (let k = 2; k <= 7; k++) {
+        const m = k * (k - 1) / 2, p = 1 - 0.95 ** m, h = p / 0.7 * 160, x = 40 + (k - 2) * 58;
+        g += `<rect x="${x}" y="${(200 - h).toFixed(1)}" width="44" height="${h.toFixed(1)}" fill="${k === K ? "#f7ca45" : "#ffd6f5"}" stroke="#111" stroke-width="2"/>`;
+        g += T(x + 22, 194 - h, Math.round(p * 100) + "%", 14, 'text-anchor="middle" font-weight="700"');
+        g += T(x + 22, 222, k + " 組", 14, 'text-anchor="middle"');
+      }
+      svg.innerHTML = g;
+      const m = K * (K - 1) / 2;
+      out.textContent = `${K} 組要比 ${m} 次，約 ${((1 - 0.95 ** m) * 100).toFixed(1)}%`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 組間 vs 組內
+    const svg = el("[data-c10-bw]"), rd = el("[data-c10-d]"), rs = el("[data-c10-s]");
+    const X = (v) => 50 + v * 33, rows = [50, 115, 180], off = [-2, -1, 0, 1, 2];
+    const draw = () => {
+      const d = +rd.value, s = +rs.value, means = [5 - d, 5, 5 + d];
+      let g = `<line x1="${X(5)}" y1="18" x2="${X(5)}" y2="205" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/>` + T(X(5) + 5, 16, "總平均", 13, 'fill="#555"');
+      let sse = 0, ssb = 0;
+      means.forEach((m, k) => {
+        const y = rows[k];
+        g += T(8, y + 5, "ABC"[k] + " 組", 14, 'font-weight="700"');
+        g += L(X(m), y - 20, X(m), y + 20, 'stroke="#e0379c" stroke-width="4"');
+        off.forEach((o) => { g += `<circle cx="${X(m + o * s).toFixed(1)}" cy="${y}" r="6" fill="#7cc7ff" stroke="#111" stroke-width="1.5"/>`; sse += (o * s) ** 2; });
+        ssb += 5 * (m - 5) ** 2;
+      });
+      g += L(45, 212, 385, 212);
+      [0, 2, 4, 6, 8, 10].forEach((v) => g += T(X(v), 234, v, 13, 'text-anchor="middle"'));
+      svg.innerHTML = g;
+      const msb = ssb / 2, mse = sse / 12, F = msb / mse;
+      el("[data-c10-f]").textContent = F >= 100 ? Math.round(F) : F.toFixed(2);
+      el("[data-c10-fv]").textContent = `（MSb ${msb.toFixed(2)} ÷ MSe ${mse.toFixed(2)}）`;
+    };
+    rd.oninput = draw; rs.oninput = draw; draw();
+  }
+  { // 拆差距
+    const X = (v) => 120 + (v - 70) * 12;
+    const arrow = (x1, x2, y, c) => L(x1, y, x2, y, `stroke="${c}" stroke-width="4"`) + `<path d="M${x2} ${y}l-10 -6v12z" fill="${c}"/>`;
+    let g = L(30, 140, 380, 140);
+    [[70, "全校平均", "70"], [80, "班平均", "80"], [85, "小明", "85"]].forEach(([v, a, b]) => {
+      g += `<circle cx="${X(v)}" cy="140" r="7" fill="#fff" stroke="#111" stroke-width="3"/>`;
+      g += T(X(v), 166, b, 15, 'text-anchor="middle" font-weight="700"');
+    });
+    g += T(X(70), 186, "全校平均", 14, 'text-anchor="middle"') + T(X(80) - 6, 186, "班平均", 14, 'text-anchor="middle"') + T(X(85) + 14, 186, "小明", 14, 'text-anchor="middle"');
+    g += arrow(X(70), X(80) - 8, 105, "#e0379c") + T((X(70) + X(80)) / 2, 92, "組間 +10", 15, 'text-anchor="middle" fill="#e0379c" font-weight="700"');
+    g += arrow(X(80), X(85) - 8, 105, "#2a7fd4") + T(X(82.5) + 10, 60, "組內 +5", 15, 'text-anchor="middle" fill="#2a7fd4" font-weight="700"') + T(X(82.5) + 10, 80, "（隨機誤差）", 13, 'text-anchor="middle" fill="#2a7fd4"');
+    g += arrow(X(70), X(85) - 8, 212, "#111") + T((X(70) + X(85)) / 2, 234, "總共 +15", 15, 'text-anchor="middle" font-weight="700"');
+    g += T(20, 30, "總離差 = 組間離差 + 組內離差", 15, 'font-weight="700"');
+    el("[data-c10-dev]").innerHTML = g;
+  }
+  { // F 分布 df(2,12)
+    const svg = el("[data-c10-fd]"), r = el("[data-c10-fx]"), out = el("[data-c10-fp]");
+    const X = (f) => 30 + f * 43.75, b = 200;
+    const pdf = (f) => (1 + f / 6) ** -7, tail = (f) => (1 + f / 6) ** -6;
+    const Y = (f) => Math.max(30, b - pdf(f) * 420);
+    const path = (f0, f1) => { let d = ""; for (let f = f0; f <= f1 + 1e-9; f += 0.04) d += (d ? "L" : "M") + X(f).toFixed(1) + " " + Y(f).toFixed(1); return d; };
+    const draw = () => {
+      const f = +r.value, p = tail(f);
+      let g = `<path d="M${X(f)} ${b}${path(f, 8).replace("M", "L")}L${X(8)} ${b}Z" fill="${p < 0.05 ? "#f7ca45" : "#ffd6f5"}"/>`;
+      g += `<path d="${path(0, 8)}" fill="none" stroke="#111" stroke-width="3"/>` + L(25, b, 385, b);
+      g += L(X(3.88), 70, X(3.88), b, 'stroke="#555" stroke-width="2" stroke-dasharray="6 5"') + T(X(3.88) + 5, 66, "臨界值 3.88", 14, 'fill="#555"');
+      g += L(X(f), 95, X(f), b, 'stroke="#e0379c" stroke-width="3"') + T(X(0.75), 22, "↑ 左邊高峰太高，上面截掉", 13, 'fill="#555"');
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].forEach((v) => g += T(X(v), 222, v, 13, 'text-anchor="middle"'));
+      svg.innerHTML = g;
+      out.textContent = `= ${f.toFixed(2)}，p ${p < 0.001 ? "< .001" : "= " + p.toFixed(3).replace(/^0/, "")}，${p < 0.05 ? "顯著" : "不顯著"}`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 冰淇淋：一步一步
+    const steps = [...el("[data-c10-steps]").querySelectorAll("p")];
+    let k = 1;
+    const show = () => { steps.forEach((p, j) => p.style.visibility = j < k ? "visible" : "hidden"); el("[data-c10-sn]").textContent = k; };
+    el("[data-c10-next]").onclick = () => { k = Math.min(steps.length, k + 1); show(); };
+    el("[data-c10-reset]").onclick = () => { k = 1; show(); };
+    show();
+    const Y = (v) => 200 - v / 5 * 170;
+    let g = L(20, 200, 385, 200);
+    [["5 歲", 4.2], ["8 歲", 3.8], ["12 歲", 2.4]].forEach(([a, v], j) => {
+      const x = 55 + j * 110;
+      g += `<rect x="${x}" y="${Y(v)}" width="70" height="${200 - Y(v)}" fill="${["#ff8fe6", "#f7ca45", "#7cc7ff"][j]}" stroke="#111" stroke-width="2"/>`;
+      g += T(x + 35, Y(v) - 8, v.toFixed(1), 15, 'text-anchor="middle" font-weight="700"') + T(x + 35, 222, a, 14, 'text-anchor="middle"');
+    });
+    g += L(20, Y(3.47), 385, Y(3.47), 'stroke="#111" stroke-width="2.5" stroke-dasharray="7 5"') + T(285, Y(3.47) - 8, "總平均 3.47", 14, 'font-weight="700"');
+    el("[data-c10-ice]").innerHTML = g;
+  }
+  { // Tukey HSD
+    const svg = el("[data-c10-tk]");
+    const G = [["5 歲", 4.2], ["8 歲", 3.8], ["12 歲", 2.4]];
+    const P = [[0, 1, 0.95], [0, 2, 4.29], [1, 2, 3.33]];
+    const X = (v) => 40 + (v - 2) * 128, Q = (v) => 40 + v / 5 * 330;
+    const draw = (k) => {
+      const [a, c, tv] = P[k], sig = tv > 3.77;
+      let g = T(20, 22, "三組平均數", 14, 'font-weight="700"') + L(30, 90, 380, 90);
+      [2, 3, 4].forEach((v) => g += T(X(v), 112, v, 13, 'text-anchor="middle"'));
+      g += L(X(G[c][1]), 52, X(G[a][1]), 52, 'stroke="#e0379c" stroke-width="4"');
+      G.forEach(([n, v], j) => {
+        const on = j === a || j === c;
+        g += `<circle cx="${X(v)}" cy="90" r="8" fill="${on ? "#e0379c" : "#fff"}" stroke="#111" stroke-width="2"/>`;
+        g += T(X(v) + (j === 0 ? 8 : j === 1 ? -8 : 0), 76, n, 13, `text-anchor="${j === 0 ? "start" : j === 1 ? "end" : "middle"}"`);
+      });
+      g += T(20, 150, "Tukey 值", 14, 'font-weight="700"') + L(30, 190, 380, 190);
+      g += `<rect x="${Q(0)}" y="166" width="${Q(tv) - Q(0)}" height="22" fill="${sig ? "#f7ca45" : "#ffd6f5"}" stroke="#111" stroke-width="2"/>`;
+      g += L(Q(3.77), 156, Q(3.77), 198, 'stroke="#111" stroke-width="2.5" stroke-dasharray="5 4"') + T(Q(3.77) - 4, 216, "臨界值 3.77", 13, 'text-anchor="middle"');
+      g += T(Q(tv), 160, tv.toFixed(2), 15, 'font-weight="900" text-anchor="middle"');
+      g += T(200, 238, sig ? `${tv} > 3.77：這一對顯著不同` : `${tv} < 3.77：這一對沒有顯著差異`, 15, 'text-anchor="middle" font-weight="700"');
+      svg.innerHTML = g;
+      document.querySelectorAll("[data-c10-pair]").forEach((b) => b.classList.toggle("on", +b.dataset.c10Pair === k));
+    };
+    document.querySelectorAll("[data-c10-pair]").forEach((b) => b.onclick = () => draw(+b.dataset.c10Pair));
+    draw(1);
+  }
+  { // η²
+    const Y = (v) => 120 - v / 4 * 100;
+    let g = L(20, 120, 385, 120);
+    [["大劑量", 2.76], ["小劑量", 3.60], ["安慰劑", 2.60]].forEach(([a, v], j) => {
+      const x = 45 + j * 115;
+      g += `<rect x="${x}" y="${Y(v)}" width="80" height="${120 - Y(v)}" fill="${j === 1 ? "#f7ca45" : "#ffd6f5"}" stroke="#111" stroke-width="2"/>`;
+      g += T(x + 40, Y(v) - 6, v.toFixed(2), 14, 'text-anchor="middle" font-weight="700"') + T(x + 40, 140, a, 14, 'text-anchor="middle"');
+    });
+    g += T(20, 172, "總變異", 14, 'font-weight="700"');
+    g += `<rect x="20" y="180" width="360" height="30" fill="#fff" stroke="#111" stroke-width="2"/><rect x="20" y="180" width="${360 * 0.13}" height="30" fill="#e0379c" stroke="#111" stroke-width="2"/>`;
+    g += T(75, 201, "η² = .13：分組解釋 13%", 14, 'font-weight="700"');
+    el("[data-c10-eta]").innerHTML = g;
+  }
+
+  // 翻頁
+  const slides = [...document.querySelectorAll(".slide")];
+  const count = el("[data-count]");
+  let i = 0;
+  const go = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    count.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, "", `#${i + 1}`);
+  };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(i + 1); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(i - 1); }
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  });
+  el("[data-prev]").onclick = () => go(i - 1);
+  el("[data-next]").onclick = () => go(i + 1);
+  go((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
