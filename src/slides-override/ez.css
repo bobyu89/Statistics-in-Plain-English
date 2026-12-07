@@ -1,0 +1,50 @@
+/* 手做單章簡報（src/slides-override/chNN.html）放進全書簡報時用的樣式，只作用在 .slide.ez 裡 */
+.slide.ez {
+  --ez-pink: #ff8fe6; --ez-yellow: #f7ca45; --ez-cream: #fffbf2; --ez-ink: #111; --ez-soft: #555;
+  background: var(--ez-cream); color: var(--ez-ink);
+  font-family: 'Noto Sans TC', system-ui, sans-serif;
+  font-size: clamp(18px, 2.2vw, 30px); line-height: 1.5;
+  padding: 80px 7vw 100px;
+  flex-direction: column; justify-content: center;
+}
+.slide.ez.ez-pink { background: var(--ez-pink); }
+.slide.ez.ez-yellow { background: var(--ez-yellow); }
+.ez-in { display: flex; flex-direction: column; width: 100%; }
+.ez h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
+.ez h2 { font-size: 1.8em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+.ez p { margin: 0.3em 0; }
+.ez .tag { align-self: flex-start; display: inline-block; padding: 0.2em 0.7em; border: 3px solid var(--ez-ink); background: #fff; box-shadow: 5px 5px 0 var(--ez-ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.8em; }
+.ez .big { font-size: 1.25em; font-weight: 700; }
+.ez .soft { color: var(--ez-soft); }
+.ez .card { background: #fff; border: 3px solid var(--ez-ink); box-shadow: 6px 6px 0 var(--ez-ink); padding: 0.8em 1em; }
+.ez .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
+.ez .row .card > b:first-of-type { display: block; font-size: 1.2em; margin-bottom: 0.2em; }
+.ez .emoji { font-size: 1.8em; line-height: 1; display: block; margin-bottom: 0.2em; }
+.ez .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
+.ez svg { width: 100%; height: auto; display: block; }
+.ez .chart { background: #fff; border: 3px solid var(--ez-ink); box-shadow: 6px 6px 0 var(--ez-ink); padding: 0.6em; }
+.ez .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ez-ink); background: var(--ez-yellow); font-weight: 700; }
+.ez table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ez-ink); }
+.ez td, .ez th { border: 3px solid var(--ez-ink); padding: 0.4em 0.7em; text-align: left; }
+.ez th { background: var(--ez-yellow); }
+.ez .q { display: grid; gap: 0.7em; }
+.ez .q details { background: #fff; border: 3px solid var(--ez-ink); box-shadow: 5px 5px 0 var(--ez-ink); padding: 0.5em 0.9em; }
+.ez .q summary { cursor: pointer; font-weight: 700; }
+.ez .q details p { color: #7a3b1f; font-weight: 700; }
+.ez .cover { background: var(--ez-cream); border: 4px solid var(--ez-ink); box-shadow: 10px 10px 0 var(--ez-ink); padding: 1.4em 1.6em; max-width: 46em; }
+.ez .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--ez-yellow); border: 3px solid var(--ez-ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+.ez .say { margin-top: 0.8em; font-size: 0.85em; color: var(--ez-soft); }
+.ez .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
+.ez .links a { color: var(--ez-ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ez-ink); background: #fff; box-shadow: 4px 4px 0 var(--ez-ink); padding: 0.2em 0.8em; }
+.ez .links a.go { background: var(--ez-yellow); }
+@media (max-height: 760px) and (min-width: 821px) {
+  .slide.ez { font-size: clamp(16px, 1.9vw, 24px); }
+}
+@media (max-width: 820px), (max-height: 520px) {
+  .slide.ez { font-size: 18px; padding: 76px 18px 100px; }
+  .slide.ez.active { justify-content: flex-start; }
+  .ez .row, .ez .split { grid-template-columns: 1fr; gap: 1em; }
+  .ez h1 { font-size: 2em; }
+  .ez h2 { font-size: 1.45em; }
+  .ez td, .ez th { padding: 0.35em 0.5em; }
+}
