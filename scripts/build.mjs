@@ -226,6 +226,24 @@ B.chapters.forEach((c, i) => {
   <div class="team-grid">${c.quiz.slice(0, 3).map((z, k) => `<div class="team-card"><div class="team-avatar">Q${k + 1}</div><div class="team-name">${esc(z.q)}</div><details><summary>看答案</summary><div class="team-bio">${esc(z.a)}</div></details></div>`).join('')}</div></section>`);
 });
 
+// a hand-made deck in src/slides-override/chNN.html also replaces that chapter in the full deck
+let ezCss = '', ezJs = '';
+B.chapters.forEach(c => {
+  const ov = R(`src/slides-override/ch${no(c.n)}.html`);
+  if (!fs.existsSync(ov)) return;
+  const html = fs.readFileSync(ov, 'utf8');
+  const secs = [...html.matchAll(/<section class="slide([^"]*)">([\s\S]*?)<\/section>/g)].map(([, cls, inner]) =>
+    `<section class="slide ez${cls.replace(/\b(pink|yellow)\b/g, 'ez-$1')}" data-ch="${c.n}"><div class="ez-in">${inner
+      .replace(/<a class="home"[^>]*>[^<]*<\/a><br>\s*/, '')
+      .replace(/href="ch(\d+)\.html"/g, (_, n) => `href="#ch${+n}"`)
+      .replaceAll('href="../', 'href="')}</div></section>`);
+  const at = S.findIndex(x => x.includes(`data-ch="${c.n}"`));
+  S.splice(at, S.filter(x => x.includes(`data-ch="${c.n}"`)).length, ...secs);
+  const js = html.match(/<script>([\s\S]*?)\/\/ 翻頁/);
+  if (js) ezJs += `{\n${js[1]}\n}\n`;
+  ezCss = read('src/slides-override/ez.css');
+});
+
 S.push(`<section class="slide slide-9">
   <div class="slide-header"><div class="nb-label nb-label-pink">決策表</div><h2 class="nb-heading-lg" style="margin-top:16px;">該用哪個檢定?</h2></div>
   <div class="team-grid g5">${D.map(d => `<div class="team-card"><div class="team-avatar">${no(d.ch)}</div><div class="team-name">${esc(d.test)}</div><div class="team-bio">${esc(d.q)}</div></div>`).join('')}</div></section>`);
@@ -246,7 +264,7 @@ S.push(`<section class="slide slide-10">
 const nav = read('src/slides.nav.js');
 const menu = (href, cur, home) => `    <a href="${home}">全書簡報(目錄與版本比對)</a>
 ${B.parts.map(p => `    <div class="ch-part" style="background:${PCOL[p.id]};">${esc(p.title)}</div>\n` + p.chapters.map(n => B.chapters.find(c => c.n === n)).filter(Boolean).map(c => `    <a href="${href(c)}"${c.n === cur ? ' class="here"' : ''}><b>${no(c.n)}</b>${esc(c.title_tw)}</a>`).join('\n')).join('\n')}`;
-function deck({ file, title, slides, up, menuHTML }) {
+function deck({ file, title, slides, up, menuHTML, extraCss = '', extraJs = '' }) {
   fs.mkdirSync(path.dirname(R(file)), { recursive: true });
   fs.writeFileSync(R(file), `<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -256,7 +274,7 @@ function deck({ file, title, slides, up, menuHTML }) {
   <title>${esc(title)}</title>
   <!-- Built by scripts/build.mjs from content/. Template: BlockFrame (github.com/zarazhangrui/beautiful-html-templates, MIT). -->
   <style>
-${css}
+${css}${extraCss ? '\n' + extraCss : ''}
   </style>
 </head>
 <body>
@@ -280,7 +298,7 @@ ${slides.join('\n\n')}
   </div>
 
   <script>
-${nav}
+${nav}${extraJs ? '\n' + extraJs : ''}
   </script>
 
 </body>
@@ -288,7 +306,7 @@ ${nav}
 `);
 }
 // full deck
-deck({ file: 'slides.html', title: '白話統計學 · 簡報', slides: S, up: '', menuHTML: menu(c => `#ch${c.n}`, 0, '#1') });
+deck({ file: 'slides.html', title: '白話統計學 · 簡報', slides: S, up: '', menuHTML: menu(c => `#ch${c.n}`, 0, '#1'), extraCss: ezCss, extraJs: ezJs });
 // one standalone deck per chapter: slides/chNN.html
 fs.rmSync(R('slides'), { recursive: true, force: true });
 B.chapters.forEach((c, i) => {
