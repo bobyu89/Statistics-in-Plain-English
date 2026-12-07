@@ -301,6 +301,9 @@ B.chapters.forEach((c, i) => {
     <p class="close-subtitle">${next ? `下一章:${esc(next.title_tw)}` : '全書 15 章到這裡結束。'}</p>
     <div class="close-row">${prev ? `<a class="close-btn alt" href="ch${no(prev.n)}.html">← 第 ${prev.n} 章</a>` : ''}${next ? `<a class="close-btn" href="ch${no(next.n)}.html">第 ${next.n} 章 →</a>` : `<a class="close-btn" href="../slides.html#ch1">回全書簡報</a>`}<a class="close-btn alt" href="../index.html#ch${c.n}">這一章的講義</a></div></div></section>`);
   deck({ file: `slides/ch${no(c.n)}.html`, title: `CH${no(c.n)} ${c.title_tw} · 白話統計學`, slides: own, up: '../', menuHTML: menu(x => `ch${no(x.n)}.html`, c.n, '../slides.html') });
+  // a hand-made deck in src/slides-override/chNN.html replaces the generated one
+  const ov = R(`src/slides-override/ch${no(c.n)}.html`);
+  if (fs.existsSync(ov)) fs.copyFileSync(ov, R(`slides/ch${no(c.n)}.html`));
 });
 
 // ---------------------------------------------------------------- Heptabase markdown cards
