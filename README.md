@@ -10,9 +10,9 @@ Timothy C. Urdan《Statistics in Plain English》的讀書筆記站。內容來�
 |---|---|
 | `index.html` | 首頁「我的學習計畫」:15 章卡片(點開是講義:兩張圖、比喻、三個重點、對照表、章節路線、公式、術語表)、完成進度、搜尋、版本比對、術語表、隨堂小考 |
 | `whiteboard.html` | Heptabase 風格學習白板:章節卡、術語卡、公式卡,可拖曳、縮放、連線 |
-| `slides.html` | BlockFrame 簡報:版本差異、學習地圖、目錄頁、每章十一頁、檢定決策表(共 175 頁)。← → 翻頁,↑ ↓ 跳章,右上角「章節」選單可直接跳 |
+| `slides.html` | BlockFrame 簡報:版本差異、學習地圖、目錄頁、每章十一頁(第 4 章 16 頁)、檢定決策表(共 180 頁)。← → 翻頁,↑ ↓ 跳章,右上角「章節」選單可直接跳 |
 | `slides/ch01.html` … `ch15.html` | 每章各自獨立的簡報檔(12 頁:章首、圖解、比喻與術語、對照表、第二張圖、更多術語、公式、逐節重點、書中例子、常見誤解、自我檢核、結尾),可單獨分享;手機上每頁改成直向捲動的版面 |
-| `slides/ch04.html` | 第 4 章改成簡單版(11 頁,國中生聽得懂的說法,對應台灣三版 p.56–69),來源是 `src/slides-override/ch04.html`;全書簡報 `slides.html` 的第 4 章也是這 11 頁(樣式在 `src/slides-override/ez.css`) |
+| `slides/ch04.html` | 第 4 章手做版(16 頁:先用生活例子,再帶出中英文專有名詞;6 頁有可操作的圖,例如拉桿調標準差、按鈕看 68–95–99.7;對應台灣三版 p.56–69),來源是 `src/slides-override/ch04.html`;全書簡報 `slides.html` 的第 4 章也是這 16 頁(樣式在 `src/slides-override/ez.css`) |
 | `heptabase/`、`heptabase-cards.zip` | 可匯入 Heptabase 的 Markdown 卡片包,匯入步驟見 `heptabase/README.md` |
 
 三個 HTML 都是單一檔案、資料已內嵌,直接用瀏覽器開即可(字體從 Google Fonts 載入)。學習進度與白板排版存在瀏覽器的 localStorage。

@@ -14,7 +14,6 @@
     --ink: #111;
     --soft: #555;
     --blue: #7cc7ff;
-    --green: #9be38f;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -22,14 +21,14 @@
     font-family: "Noto Sans TC", system-ui, sans-serif;
     color: var(--ink);
     background: var(--cream);
-    font-size: clamp(18px, 2.2vw, 30px);
+    font-size: clamp(17px, 2vw, 28px);
     line-height: 1.5;
   }
   .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
   .slide {
     position: absolute; inset: 0;
     display: none;
-    padding: 6vh 7vw 12vh;
+    padding: 5vh 6vw 11vh;
     flex-direction: column; justify-content: center;
     background: var(--cream);
   }
@@ -37,75 +36,71 @@
   .slide.pink { background: var(--pink); }
   .slide.yellow { background: var(--yellow); }
   .tag {
-    align-self: flex-start;
-    display: inline-block;
-    padding: 0.2em 0.7em;
-    border: 3px solid var(--ink);
-    background: #fff;
-    box-shadow: 5px 5px 0 var(--ink);
-    font-weight: 700;
-    font-size: 0.7em;
-    margin-bottom: 0.8em;
+    align-self: flex-start; display: inline-block;
+    padding: 0.2em 0.7em; border: 3px solid var(--ink); background: #fff;
+    box-shadow: 5px 5px 0 var(--ink); font-weight: 700; font-size: 0.7em; margin-bottom: 0.7em;
   }
   h1 { font-size: 2.6em; line-height: 1.2; margin: 0 0 0.3em; font-weight: 900; }
-  h2 { font-size: 1.8em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
+  h2 { font-size: 1.6em; line-height: 1.25; margin: 0 0 0.5em; font-weight: 900; }
   p { margin: 0.3em 0; }
-  .big { font-size: 1.25em; font-weight: 700; }
+  .en { font-weight: 500; font-size: 0.75em; color: var(--soft); font-style: italic; }
+  .big { font-size: 1.2em; font-weight: 700; }
   .soft { color: var(--soft); }
-  .card {
-    background: #fff;
-    border: 3px solid var(--ink);
-    box-shadow: 6px 6px 0 var(--ink);
-    padding: 0.8em 1em;
-  }
+  .card { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.7em 1em; }
   .row { display: grid; gap: 1em; grid-template-columns: repeat(var(--n, 3), 1fr); }
-  .row .card > b:first-of-type { display: block; font-size: 1.2em; margin-bottom: 0.2em; }
-  .emoji { font-size: 1.8em; line-height: 1; display: block; margin-bottom: 0.2em; }
+  .row .card > b:first-of-type { display: block; font-size: 1.15em; }
+  .row .card > .en:first-of-type { display: block; margin-bottom: 0.3em; }
   .split { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2em; align-items: center; }
   svg { width: 100%; height: auto; display: block; }
-  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.6em; }
-  .pill {
-    display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink);
-    background: var(--yellow); font-weight: 700;
+  .chart { background: #fff; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0.5em; }
+  .term {
+    background: #fff; border: 3px solid var(--ink); border-left: 12px solid var(--yellow);
+    box-shadow: 5px 5px 0 var(--ink); padding: 0.45em 0.8em; margin: 0.5em 0;
   }
-  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); }
-  td, th { border: 3px solid var(--ink); padding: 0.4em 0.7em; text-align: left; }
+  .term b { font-size: 1.05em; }
+  .term .en { margin-left: 0.4em; }
+  .term span { display: block; font-size: 0.85em; }
+  .pill { display: inline-block; padding: 0.05em 0.5em; border: 2px solid var(--ink); background: var(--yellow); font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; background: #fff; box-shadow: 6px 6px 0 var(--ink); font-size: 0.9em; }
+  td, th { border: 3px solid var(--ink); padding: 0.35em 0.6em; text-align: left; }
   th { background: var(--yellow); }
-  .q { display: grid; gap: 0.7em; }
-  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.5em 0.9em; }
+  .q { display: grid; gap: 0.5em; }
+  .q details { background: #fff; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); padding: 0.35em 0.9em; }
   .q summary { cursor: pointer; font-weight: 700; }
   .q details p { color: #7a3b1f; font-weight: 700; }
-  .cover {
-    background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink);
-    padding: 1.4em 1.6em; max-width: 46em;
-  }
-  .page { display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
-  .nav {
-    position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5;
-  }
+  .cover { background: var(--cream); border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); padding: 1.3em 1.6em; max-width: 48em; }
+  .page { align-self: flex-start; display: inline-block; margin-top: 0.8em; padding: 0.1em 0.7em; background: var(--yellow); border: 3px solid var(--ink); transform: rotate(-2deg); font-weight: 700; font-size: 0.8em; }
+  .nav { position: fixed; right: 2vw; bottom: 2.5vh; display: flex; gap: 0.6em; z-index: 5; }
   .nav button, .count {
     font: inherit; font-size: 0.8em; font-weight: 700;
     border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink);
     padding: 0.2em 0.7em; cursor: pointer;
   }
   .count { position: fixed; left: 2vw; bottom: 2.5vh; cursor: default; z-index: 5; }
+  .say { margin-top: 0.7em; font-size: 0.85em; color: var(--soft); }
   .links { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
   .links a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ink); background: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 0.2em 0.8em; }
   .links a.go { background: var(--yellow); }
   .home { display: inline-block; margin-bottom: 0.8em; color: var(--ink); font-weight: 700; font-size: 0.7em; }
-  .say { margin-top: 0.8em; font-size: 0.85em; color: var(--soft); }
+  .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.7em; margin-top: 0.7em; font-size: 0.85em; }
+  .ctl button { font: inherit; font-weight: 700; border: 3px solid var(--ink); background: #fff; box-shadow: 3px 3px 0 var(--ink); padding: 0.1em 0.7em; cursor: pointer; color: var(--ink); }
+  .ctl button.on { background: var(--yellow); }
+  .ctl input[type=range] { flex: 1 1 10em; min-width: 8em; accent-color: #e0379c; height: 1.6em; }
+  .out { font-weight: 900; }
+  .gloss { columns: 2; column-gap: 1.5em; font-size: 0.8em; margin: 0; padding: 0; list-style: none; }
+  .gloss li { break-inside: avoid; margin-bottom: 0.25em; }
 
   /* 手機直著看：一頁一頁往下捲 */
   @media (max-aspect-ratio: 1/1), (max-width: 760px) {
     body { font-size: 18px; }
     .deck { height: auto; overflow: visible; }
-    .slide { position: relative; display: flex; min-height: auto; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
-    .row { grid-template-columns: 1fr; }
-    .split { grid-template-columns: 1fr; gap: 1em; }
+    .slide { position: relative; display: flex; padding: 2.2em 1.1em 2.4em; border-bottom: 3px dashed var(--ink); }
+    .row, .split { grid-template-columns: 1fr; gap: 1em; }
     h1 { font-size: 2em; }
-    h2 { font-size: 1.45em; }
+    h2 { font-size: 1.4em; }
     .nav, .count { display: none; }
-    td, th { padding: 0.35em 0.5em; }
+    td, th { padding: 0.3em 0.45em; }
+    .gloss { columns: 1; }
   }
 </style>
 </head>
@@ -116,141 +111,241 @@
   <section class="slide pink">
     <div class="cover">
       <a class="home" href="../index.html">← 學習計畫</a><br>
-      <span class="tag">第 4 章・簡單版</span>
-      <h1>常態分布</h1>
+      <span class="tag">第 4 章</span>
+      <h1>常態分布 <span class="en">Normal Distribution</span></h1>
       <p class="big">為什麼大家都擠在中間？</p>
+      <p>先用生活例子看懂，再把名詞學起來。</p>
       <span class="page">台灣三版 p.56–69</span>
     </div>
   </section>
 
-  <!-- 2 排身高 -->
+  <!-- 2 排身高 → 次數分布 -->
   <section class="slide">
     <span class="tag">先想像一下</span>
     <div class="split">
       <div>
         <h2>全班照身高排隊</h2>
-        <p>把身高一樣的人站在同一排。</p>
-        <p class="big">中間那幾排最長，<br>越高、越矮的人越少。</p>
+        <p>身高一樣的人站同一排：<b>中間那幾排最長</b>，越高、越矮的人越少。</p>
+        <div class="term"><b>次數分布</b><span class="en">frequency distribution</span>
+          <span>白話：每個數值各有幾個人。橫軸是數值（身高），縱軸是次數（人數）。</span></div>
       </div>
-      <div class="chart"><svg data-bars viewBox="0 0 400 240" aria-label="身高長條圖：中間最高，兩邊越來越低"></svg></div>
+      <div>
+        <div class="chart"><svg data-hist viewBox="0 0 400 240" aria-label="身高的次數分布，按按鈕加人，會慢慢長成鐘形"></svg></div>
+        <div class="ctl"><button type="button" data-add="10">再來 10 人</button><button type="button" data-add="300">再來 300 人</button><button type="button" data-hreset>重來</button><span>目前 <span class="out" data-hn>0</span> 人</span></div>
+      </div>
     </div>
   </section>
 
-  <!-- 3 變成一口鐘 -->
+  <!-- 3 常態分布、理論分布 -->
   <section class="slide">
     <span class="tag">把長條圖畫成一條線</span>
     <div class="split">
       <div>
         <h2>像一口鐘 🔔</h2>
-        <p>人很多的時候，把長條的頂端連起來，就是一條平滑的線。</p>
-        <p class="big">這個形狀叫做<span class="pill">常態分布</span></p>
+        <div class="term"><b>常態分布</b><span class="en">normal distribution</span>
+          <span>人很多時，把長條頂端連起來的平滑曲線，也叫<b>鐘形曲線</b>（bell curve）。</span></div>
+        <div class="term"><b>理論分布</b><span class="en">theoretical distribution</span>
+          <span>用數學畫出來的理想形狀。真實資料只會「接近」它，不會一模一樣。</span></div>
       </div>
       <div class="chart"><svg data-bell viewBox="0 0 400 240" aria-label="鐘形曲線"></svg></div>
     </div>
   </section>
 
-  <!-- 4 三個特徵 -->
+  <!-- 4 三個性質 -->
   <section class="slide yellow">
-    <span class="tag">記住三件事就好</span>
-    <h2>這口鐘的三個特徵</h2>
+    <span class="tag">常態分布的三個性質</span>
+    <h2>左右一樣、只有一座山、尾巴碰不到地</h2>
     <div class="row">
-      <div class="card"><span class="emoji">🪞</span><b>左右一樣</b>從中間對折，兩邊剛好重疊。</div>
-      <div class="card"><span class="emoji">⛰️</span><b>中間最高</b>平均數就在正中間，也是人最多的地方。</div>
-      <div class="card"><span class="emoji">🐍</span><b>尾巴很長</b>越往兩邊越低，但永遠不會碰到地板。</div>
+      <div class="card"><b>對稱</b><span class="en">symmetrical</span>從中間對折，左右兩半剛好重疊。</div>
+      <div class="card"><b>單峰</b><span class="en">unimodal</span>只有一個最高點，就在正中間。</div>
+      <div class="card"><b>漸近</b><span class="en">asymptotic</span>兩邊尾巴越來越貼近橫軸，但永遠不會碰到。再極端的值都有可能，只是機會很小。</div>
     </div>
   </section>
 
-  <!-- 5 標準差是一把尺 -->
+  <!-- 5 平均數 中位數 眾數 -->
   <section class="slide">
-    <span class="tag">要先認識一把尺</span>
+    <span class="tag">三個「代表大家」的數字</span>
     <div class="split">
       <div>
-        <h2>標準差：<br>大家離平均多遠</h2>
-        <p>標準差小：大家都差不多，鐘<b>又高又瘦</b>。</p>
-        <p>標準差大：大家差很多，鐘<b>又矮又胖</b>。</p>
-        <p class="say">接下來就用「幾把尺」來數距離。</p>
+        <h2>在常態分布裡，三個疊在同一點</h2>
+        <div class="term"><b>平均數</b><span class="en">mean</span><span>全部加起來，除以人數。</span></div>
+        <div class="term"><b>中位數</b><span class="en">median</span><span>從小排到大，排在正中間的那個。</span></div>
+        <div class="term"><b>眾數</b><span class="en">mode</span><span>出現最多次的那個值，也就是最高點。</span></div>
       </div>
-      <div class="chart"><svg data-two viewBox="0 0 400 240" aria-label="兩條鐘形曲線：一條又高又瘦，一條又矮又胖"></svg></div>
+      <div class="chart"><svg data-mmm viewBox="0 0 400 240" aria-label="鐘形曲線的正中間，同時是平均數、中位數、眾數"></svg></div>
     </div>
   </section>
 
-  <!-- 6 68-95-99.7 -->
+  <!-- 6 標準差 -->
+  <section class="slide">
+    <span class="tag">量「散得多開」的尺</span>
+    <div class="split">
+      <div>
+        <h2>標準差：大家離平均多遠</h2>
+        <div class="term"><b>標準差</b><span class="en">standard deviation, SD</span>
+          <span>大家「平常大概」離平均多遠。今天把它想成<b>一把尺</b>。</span></div>
+        <p>標準差小：大家差不多，鐘<b>又高又瘦</b>。標準差大：大家差很多，鐘<b>又矮又胖</b>。</p>
+        <p class="say">符號：母體寫 σ（sigma），樣本寫 s。</p>
+      </div>
+      <div>
+        <div class="chart"><svg data-sdsvg viewBox="0 0 400 240" aria-label="平均 160 公分的身高曲線，拉桿改變標準差"></svg></div>
+        <div class="ctl"><span>SD</span><input type="range" min="3" max="12" step="0.5" value="6" data-sd aria-label="標準差（公分）"><span class="out" data-sdv>6 公分</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 68-95-99.7 -->
   <section class="slide">
     <span class="tag">最重要的一頁</span>
-    <h2>離中間幾把尺，裡面有多少人？</h2>
-    <div class="split">
-      <div class="chart"><svg data-rule viewBox="0 0 400 250" aria-label="鐘形曲線上標出一把尺 68%、兩把尺 95%、三把尺 99.7%"></svg></div>
-      <table>
-        <tr><th>往兩邊量</th><th>裡面大約有</th></tr>
-        <tr><td>1 把尺</td><td><b>68%</b>：3 個人裡有 2 個</td></tr>
-        <tr><td>2 把尺</td><td><b>95%</b>：20 個人裡有 19 個</td></tr>
-        <tr><td>3 把尺</td><td><b>99.7%</b>：幾乎全部</td></tr>
-      </table>
-    </div>
-  </section>
-
-  <!-- 7 生活例子：健康檢查 -->
-  <section class="slide">
-    <span class="tag">生活裡的例子</span>
-    <h2>健康的人抽血，也可能有紅字</h2>
-    <div class="row" style="--n:2">
-      <div class="card"><span class="emoji">🧪</span><b>「正常值」怎麼來的？</b>找一大群健康的人來驗，取<b>中間的 95%</b>。</div>
-      <div class="card"><span class="emoji">🚩</span><b>所以呢？</b>每一項檢查，本來就有大約 <b>20 個健康的人裡 1 個</b>落在外面。</div>
-    </div>
-    <p class="say">有一個紅字不一定是生病，要看整體情況，問醫師或護理師。</p>
-  </section>
-
-  <!-- 8 歪一邊 -->
-  <section class="slide">
-    <span class="tag">不是每種資料都像鐘</span>
+    <h2>68–95–99.7：離平均幾個標準差，有多少人</h2>
     <div class="split">
       <div>
-        <h2>有些資料會歪一邊</h2>
-        <p>例如住院天數：大部分人住幾天就回家，少數人住很久。</p>
-        <p class="big">尾巴拖在哪邊，<br>就叫「偏」哪邊。</p>
-        <p class="soft">尾巴在右邊（數字大的那邊）＝正偏<br>尾巴在左邊（數字小的那邊）＝負偏</p>
+        <div class="chart"><svg data-rule viewBox="0 0 400 250" aria-label="鐘形曲線，按按鈕塗出平均數左右幾個標準差的範圍"></svg></div>
+        <div class="ctl" data-kbtns><button type="button" data-k="1" class="on">± 1 SD</button><button type="button" data-k="2">± 2 SD</button><button type="button" data-k="3">± 3 SD</button></div>
       </div>
-      <div class="chart"><svg data-skew viewBox="0 0 400 240" aria-label="右偏的曲線：高峰在左邊，尾巴拖到右邊"></svg></div>
+      <table>
+        <tr><th>範圍</th><th>大約有</th><th>白話</th></tr>
+        <tr><td>平均數 ± 1 SD</td><td><b>68%</b></td><td>3 個人裡 2 個</td></tr>
+        <tr><td>平均數 ± 2 SD</td><td><b>95%</b></td><td>20 個人裡 19 個</td></tr>
+        <tr><td>平均數 ± 3 SD</td><td><b>99.7%</b></td><td>幾乎全部</td></tr>
+      </table>
     </div>
+    <p class="say">這叫<b>經驗法則</b>（empirical rule）。只有資料接近常態分布時才成立。</p>
   </section>
 
-  <!-- 9 平均數被拉走 -->
+  <!-- 8 一起算 -->
+  <section class="slide yellow">
+    <span class="tag">一起算</span>
+    <h2>國三女生平均身高 160 公分，SD 6 公分</h2>
+    <div class="split">
+      <div class="q">
+        <details><summary>1. 154 到 166 公分之間，大約多少人？</summary><p>160 ± 6，就是平均數 ± 1 SD，大約 68%。</p></details>
+        <details><summary>2. 148 到 172 公分之間呢？</summary><p>160 ± 12，就是平均數 ± 2 SD，大約 95%。</p></details>
+        <details><summary>3. 比 172 公分還高的，大約多少？</summary><p>± 2 SD 外面剩 5%，左右各一半，大約 2.5%。</p></details>
+      </div>
+      <div>
+        <div class="chart"><svg data-tail viewBox="0 0 400 240" aria-label="身高曲線，塗出比所選身高還高的部分"></svg></div>
+        <div class="ctl"><span>比</span><input type="range" min="142" max="178" step="1" value="172" data-cut aria-label="身高（公分）"><span>還高：<span class="out" data-cutv></span></span></div>
+      </div>
+    </div>
+    <p class="say">假設身高接近常態分布，數字是練習用的。</p>
+  </section>
+
+  <!-- 9 參考區間 -->
+  <section class="slide">
+    <span class="tag">臨床上的例子</span>
+    <h2>健康的人抽血，也可能有紅字</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>參考區間</b><span class="en">reference interval</span>檢驗單上的「正常值」：找一大群健康的人來驗，取<b>中間的 95%</b>。資料接近常態時，差不多就是平均數 ± 2 SD。</div>
+      <div class="card"><b>所以呢？</b>每一項，本來就有大約 <b>20 個健康的人裡 1 個</b>落在外面。一次驗很多項呢？
+        <div class="ctl"><span>驗</span><input type="range" min="1" max="30" step="1" value="20" data-tests aria-label="檢驗項目數"><span class="out" data-testsn>20 項</span></div>
+        <p>至少一個紅字的機會：<span class="out" data-testsp></span></p>
+        <p class="say" style="margin-top:0">假設各項彼此無關；真實的檢驗彼此有關，會比這個低一些。</p></div>
+    </div>
+    <p class="say">有一個紅字不一定是生病，要看整體情況。</p>
+  </section>
+
+  <!-- 10 偏態 -->
+  <section class="slide">
+    <span class="tag">不是每種資料都像鐘</span>
+    <h2>偏態：尾巴拖向哪邊</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>正偏</b><span class="en">positively skewed</span>
+        <svg data-skewr viewBox="0 0 400 200" aria-label="正偏：高峰在左，長尾拖到右邊"></svg>
+        長尾在右邊（數字大的那邊）。例：住院天數，大部分人住幾天，少數人住很久。</div>
+      <div class="card"><b>負偏</b><span class="en">negatively skewed</span>
+        <svg data-skewl viewBox="0 0 400 200" aria-label="負偏：高峰在右，長尾拖到左邊"></svg>
+        長尾在左邊（數字小的那邊）。例：很簡單的考試，大部分人考很高，少數人考很低。</div>
+    </div>
+    <p class="say"><b>偏態</b>（skew）：看<b>長尾巴</b>在哪邊，不是看山峰在哪邊。</p>
+  </section>
+
+  <!-- 11 平均數被拉走 -->
   <section class="slide yellow">
     <span class="tag">歪掉的時候要小心</span>
-    <h2>平均數會被尾巴拉走</h2>
+    <h2>平均數會被長尾拉走，中位數不太動</h2>
     <div class="row" style="--n:2">
       <div class="card">
         <b>10 個同學的零用錢</b>
-        <p>9 個人：每週 100 元</p>
-        <p>1 個人：每週 10,000 元</p>
+        <p>9 個人每週 100 元，第 10 個人：</p>
+        <div class="ctl" style="margin-top:0"><input type="range" min="100" max="20000" step="100" value="10000" data-rich aria-label="第 10 個人的零用錢"><span class="out" data-richv></span></div>
+        <svg data-money viewBox="0 0 400 122" aria-label="零用錢的點圖，標出平均數和中位數"></svg>
+        <p>平均數：<span class="out" data-mean></span>　中位數：<span class="out">100 元</span></p>
       </div>
       <div class="card">
-        <b>算算看</b>
-        <p>平均數：<b>1,090 元</b>（沒有人拿這麼多！）</p>
-        <p>中位數（排中間的）：<b>100 元</b></p>
+        <b>記這三行</b>
+        <p>正偏：平均數 <b>&gt;</b> 中位數</p>
+        <p>負偏：平均數 <b>&lt;</b> 中位數</p>
+        <p>常態：平均數 <b>=</b> 中位數</p>
       </div>
     </div>
-    <p class="big" style="margin-top:0.8em">資料歪一邊時，「排中間的」比平均數更能代表大家。</p>
+    <p class="big" style="margin-top:0.7em">資料偏一邊時，報告用中位數比較能代表大家。</p>
   </section>
 
-  <!-- 10 小測驗 -->
+  <!-- 12 峰度 -->
   <section class="slide">
-    <span class="tag">換你答</span>
-    <h2>三題小測驗</h2>
-    <div class="q">
-      <details><summary>1. 常態分布最高的地方在哪裡？</summary><p>正中間，也就是平均數的位置。</p></details>
-      <details><summary>2. 離平均 2 把尺以內，大約有多少人？</summary><p>大約 95%，20 個人裡有 19 個。</p></details>
-      <details><summary>3. 全班零用錢有一個人特別多，該用平均數還是中位數？</summary><p>中位數。平均數會被那一個人拉高。</p></details>
+    <span class="tag">知道名字就好</span>
+    <div class="split">
+      <div>
+        <h2>峰度：山頂尖不尖</h2>
+        <div class="term"><b>峰度</b><span class="en">kurtosis</span><span>和常態分布比，形狀更尖或更平的程度。</span></div>
+        <div class="term"><b>高狹峰</b><span class="en">leptokurtic</span><span>比常態更尖、更高。</span></div>
+        <div class="term"><b>低闊峰</b><span class="en">platykurtic</span><span>比常態更平、更扁。</span></div>
+      </div>
+      <div class="chart"><svg data-kurt viewBox="0 0 400 240" aria-label="三條曲線：高狹峰最尖，常態居中，低闊峰最平"></svg></div>
     </div>
   </section>
 
-  <!-- 11 一句話 -->
+  <!-- 13 為什麼重要：描述 vs 推論 -->
+  <section class="slide">
+    <span class="tag">為什麼要學常態分布</span>
+    <h2>從一小群人，推到一大群人</h2>
+    <div class="row">
+      <div class="card"><b>樣本／母體</b><span class="en">sample / population</span>我們真的量到的那群人叫樣本；想知道的全部的人叫母體。</div>
+      <div class="card"><b>描述統計</b><span class="en">descriptive statistics</span>只說手上這群人。像不像常態不太重要。</div>
+      <div class="card"><b>推論統計</b><span class="en">inferential statistics</span>用樣本猜母體，要算<b>機率</b>（probability）。很多方法都假設常態分布。</div>
+    </div>
+  </section>
+
+  <!-- 14 抽樣 -->
+  <section class="slide">
+    <span class="tag">另一個前提</span>
+    <h2>樣本要能代表母體</h2>
+    <div class="row" style="--n:2">
+      <div class="card"><b>隨機抽樣</b><span class="en">random sampling</span>每個人被抽到的機會一樣。樣本和母體的差別只是運氣，不會一直偏向某一邊。</div>
+      <div class="card"><b>便利抽樣</b><span class="en">convenience sampling</span>誰方便就抽誰。容易一直抽到同一種人，變成<b>有偏誤的樣本</b>（biased）。</div>
+    </div>
+    <p class="say">例：只在一家醫學中心收資料，就拿來說「全台灣的病人」，就要小心。</p>
+  </section>
+
+  <!-- 15 小測驗 -->
+  <section class="slide">
+    <span class="tag">換你答</span>
+    <h2>小測驗</h2>
+    <div class="q">
+      <details><summary>1. 常態分布的三個性質是什麼？</summary><p>對稱、單峰、漸近。</p></details>
+      <details><summary>2. 平均數 ± 2 個標準差內，大約有多少人？</summary><p>大約 95%，20 個人裡 19 個。</p></details>
+      <details><summary>3. 住院天數是正偏，平均數和中位數哪個大？</summary><p>平均數比較大，被住很久的少數人拉高了。</p></details>
+      <details><summary>4. 只想描述自己病房這 100 位病人，需要擔心不是常態嗎？</summary><p>不太需要。這是描述統計，只講這群人。要推論到母體時才要擔心。</p></details>
+    </div>
+  </section>
+
+  <!-- 16 名詞小抄＋一句話 -->
   <section class="slide pink">
     <div class="cover">
-      <span class="tag">今天帶走一句話</span>
-      <h1 style="font-size:2em">大部分的人擠在中間，<br>離中間越遠越少。</h1>
-      <p class="big">但資料歪一邊的時候，這個規則就不準了。</p>
-      <p class="say" style="color:#333">下一章：z 分數，算出「我離平均有幾把尺」。</p>
+      <span class="tag">今天帶走</span>
+      <p class="big">大部分的人擠在中間，離中間越遠越少；但資料偏一邊、或樣本不能代表母體時，常態分布的機率就不準了。</p>
+      <ul class="gloss">
+        <li>常態分布 normal distribution</li>
+        <li>對稱・單峰・漸近</li>
+        <li>平均數・中位數・眾數</li>
+        <li>標準差 SD</li>
+        <li>經驗法則 68–95–99.7</li>
+        <li>正偏・負偏 skew</li>
+        <li>峰度 kurtosis</li>
+        <li>樣本・母體・推論統計</li>
+      </ul>
+      <p class="say" style="color:#333">下一章：z 分數，算出「離平均幾個標準差」。</p>
       <div class="links">
         <a href="ch03.html">← 第 3 章</a>
         <a class="go" href="ch05.html">第 5 章 →</a>
@@ -260,83 +355,148 @@
   </section>
 
 </main>
-
-<p class="count" data-count>1 / 11</p>
+<p class="count" data-count>1 / 16</p>
 <nav class="nav" aria-label="翻頁">
   <button type="button" data-prev aria-label="上一頁">←</button>
   <button type="button" data-next aria-label="下一頁">→</button>
 </nav>
 
 <script>
-  // 畫圖：常態曲線
-  const W = 400, H = 240, base = 205;
+  // 畫圖
+  const base = 205;
   const pdf = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2) / s;
-  const curve = (m, s, peak, x0 = 20, x1 = 380) => {
-    const top = pdf(m, m, s);
-    let d = "";
-    for (let x = x0; x <= x1; x += 2) {
-      const y = base - (pdf(x, m, s) / top) * peak;
-      d += (d ? "L" : "M") + x + " " + y.toFixed(1);
-    }
-    return d;
-  };
+  const line = (f, x0 = 20, x1 = 380) => { let d = ""; for (let x = x0; x <= x1; x += 2) d += (d ? "L" : "M") + x + " " + f(x).toFixed(1); return d; };
+  const curve = (m, s, peak) => line((x) => base - pdf(x, m, s) / pdf(m, m, s) * peak);
   const axis = `<line x1="15" y1="${base}" x2="385" y2="${base}" stroke="#111" stroke-width="3"/>`;
   const el = (q) => document.querySelector(q);
+  const T = (x, y, s, size = 16, extra = "") => `<text x="${x}" y="${y}" font-size="${size}" ${extra}>${s}</text>`;
 
-  // 長條圖
-  {
-    let s = axis;
-    const n = 11, w = 30;
-    for (let i = 0; i < n; i++) {
-      const x = 35 + i * 30;
-      const h = Math.round(pdf(i, 5, 2) / pdf(5, 5, 2) * 160);
-      s += `<rect x="${x}" y="${base - h}" width="${w - 4}" height="${h}" fill="${i === 5 ? "#f7ca45" : "#ff8fe6"}" stroke="#111" stroke-width="2.5"/>`;
-    }
-    s += `<text x="40" y="232" font-size="16">矮</text><text x="352" y="232" font-size="16">高</text>`;
-    el("[data-bars]").innerHTML = s;
+  const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
+  const pct = (v) => (v * 100 >= 10 ? Math.round(v * 100) : (v * 100).toFixed(1)) + "%";
+  const hx = (cm) => 20 + (cm - 130) / 60 * 360; // 130–190 公分 → x
+  // 互動元件：拖拉桿和按鍵不要觸發翻頁
+  document.querySelectorAll(".ctl input, .ctl button").forEach((c) => {
+    ["keydown", "touchstart", "touchend"].forEach((ev) => c.addEventListener(ev, (e) => e.stopPropagation()));
+  });
+
+  { // 次數分布：一個一個加人
+    const svg = el("[data-hist]"), nOut = el("[data-hn]"), bins = new Array(16).fill(0);
+    let n = 0;
+    const rnd = () => { let u = 0, v = 0; while (!u) u = Math.random(); v = Math.random(); return 160 + 6 * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const draw = () => {
+      const mx = Math.max(1, ...bins); let g = axis;
+      bins.forEach((c, i) => { const h = c / mx * 165; g += `<rect x="${32 + i * 21.5}" y="${(base - h).toFixed(1)}" width="19" height="${h.toFixed(1)}" fill="${i === 7 || i === 8 ? "#f7ca45" : "#ff8fe6"}" stroke="#111" stroke-width="2"/>`; });
+      g += `<line x1="15" y1="20" x2="15" y2="${base}" stroke="#111" stroke-width="3"/>` + T(22, 28, "人數", 14);
+      [140, 160, 180].forEach((cm, k) => g += T(32 + [0, 8, 16][k] * 21.5, 230, cm, 14, 'text-anchor="middle"'));
+      svg.innerHTML = g; nOut.textContent = n;
+    };
+    const add = (k) => { for (let j = 0; j < k; j++) { const b = Math.floor((rnd() - 140) / 2.5); if (b >= 0 && b < 16) bins[b]++; n++; } draw(); };
+    document.querySelectorAll("[data-add]").forEach((b) => b.onclick = () => add(+b.dataset.add));
+    el("[data-hreset]").onclick = () => { bins.fill(0); n = 0; add(30); };
+    add(30);
   }
-  // 鐘
+  { // 標準差拉桿
+    const svg = el("[data-sdsvg]"), r = el("[data-sd]"), out = el("[data-sdv]");
+    const draw = () => {
+      const sd = +r.value, ref = pdf(160, 160, 3);
+      const f = (cm) => base - pdf(cm, 160, sd) / ref * 185;
+      const g6 = (cm) => base - pdf(cm, 160, 6) / ref * 185;
+      let g = axis + `<path d="${line((x) => g6(130 + (x - 20) / 360 * 60))}" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="6 5"/>`;
+      g += `<path d="${line((x) => f(130 + (x - 20) / 360 * 60))} L380 ${base} L20 ${base}Z" fill="#ff8fe6" fill-opacity="0.75" stroke="#e0379c" stroke-width="3.5"/>`;
+      g += `<line x1="${hx(160 - sd)}" y1="${base - 6}" x2="${hx(160 + sd)}" y2="${base - 6}" stroke="#111" stroke-width="3"/>`;
+      [130, 145, 160, 175, 190].forEach((cm) => g += T(hx(cm), 230, cm, 13, 'text-anchor="middle"'));
+      svg.innerHTML = g;
+      out.textContent = `${sd} 公分：68% 在 ${160 - sd}–${160 + sd}`;
+    };
+    r.oninput = draw; draw();
+  }
   el("[data-bell]").innerHTML = axis +
     `<path d="${curve(200, 55, 170)} L380 ${base} L20 ${base}Z" fill="#ff8fe6" stroke="#111" stroke-width="3"/>` +
-    `<line x1="200" y1="35" x2="200" y2="${base}" stroke="#111" stroke-dasharray="6 5" stroke-width="2"/>` +
-    `<text x="200" y="232" font-size="16" text-anchor="middle">平均數</text>`;
-  // 高瘦 vs 矮胖
-  el("[data-two]").innerHTML = axis +
-    `<path d="${curve(200, 75, 90)}" fill="none" stroke="#111" stroke-width="4"/>` +
-    `<path d="${curve(200, 30, 180)}" fill="none" stroke="#e0379c" stroke-width="4"/>` +
-    `<text x="225" y="40" font-size="16" fill="#e0379c">標準差小</text>` +
-    `<text x="300" y="150" font-size="16">標準差大</text>`;
-  // 68-95-99.7
-  {
-    const m = 200, s = 55, pk = 165, top = pdf(m, m, s);
-    const area = (a, b, fill) => {
-      let d = `M${a} ${base}`;
-      for (let x = a; x <= b; x += 2) d += `L${x} ${(base - pdf(x, m, s) / top * pk).toFixed(1)}`;
-      return `<path d="${d}L${b} ${base}Z" fill="${fill}" stroke="none"/>`;
+    T(200, 232, "平均數", 16, 'text-anchor="middle"');
+  el("[data-mmm]").innerHTML = axis +
+    `<path d="${curve(200, 55, 170)} L380 ${base} L20 ${base}Z" fill="#ffd6f5" stroke="#111" stroke-width="3"/>` +
+    `<line x1="200" y1="35" x2="200" y2="${base}" stroke="#111" stroke-dasharray="6 5" stroke-width="2.5"/>` +
+    `<line x1="205" y1="62" x2="262" y2="62" stroke="#111" stroke-width="1.5"/>` + T(268, 46, "平均數", 15) + T(268, 67, "中位數", 15) + T(268, 88, "眾數", 15) +
+    T(200, 232, "正中間", 16, 'text-anchor="middle" font-weight="700"');
+  { // 68-95-99.7：按按鈕
+    const m = 200, sd = 55, pk = 165, svg = el("[data-rule]");
+    const f = (x) => base - pdf(x, m, sd) / pdf(m, m, sd) * pk;
+    const area = (a, b, fill) => `<path d="M${a} ${base}${line(f, a, b).replace("M", "L")}L${b} ${base}Z" fill="${fill}"/>`;
+    const P = { 1: "68%", 2: "95%", 3: "99.7%" };
+    const draw = (k) => {
+      let g = axis + area(m - k * sd, m + k * sd, ["", "#ff8fe6", "#f7ca45", "#9be38f"][k]);
+      g += `<path d="${curve(m, sd, pk)}" fill="none" stroke="#111" stroke-width="3"/>`;
+      [-3, -2, -1, 0, 1, 2, 3].forEach((j) => {
+        const x = m + j * sd;
+        g += `<line x1="${x}" y1="${base}" x2="${x}" y2="${base + 8}" stroke="#111" stroke-width="2"/>`;
+        g += T(x, base + 26, j === 0 ? "平均" : (j > 0 ? "+" : "−") + Math.abs(j) + "SD", 13, 'text-anchor="middle"');
+      });
+      g += `<line x1="${m - k * sd}" y1="${base - 4}" x2="${m + k * sd}" y2="${base - 4}" stroke="#111" stroke-width="3"/>`;
+      g += T(200, 140, P[k], 24, 'font-weight="900" text-anchor="middle"');
+      svg.innerHTML = g;
+      document.querySelectorAll("[data-k]").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
     };
-    let g = axis + area(m - 3 * s, m + 3 * s, "#fde7b0") + area(m - 2 * s, m + 2 * s, "#f7ca45") + area(m - s, m + s, "#ff8fe6");
-    g += `<path d="${curve(m, s, pk)}" fill="none" stroke="#111" stroke-width="3"/>`;
-    [-3, -2, -1, 0, 1, 2, 3].forEach((k) => {
-      const x = m + k * s;
-      g += `<line x1="${x}" y1="${base}" x2="${x}" y2="${base + 8}" stroke="#111" stroke-width="2"/>`;
-      g += `<text x="${x}" y="${base + 26}" font-size="14" text-anchor="middle">${k === 0 ? "平均" : (k > 0 ? "+" : "−") + Math.abs(k)}</text>`;
-    });
-    g += `<text x="200" y="150" font-size="20" font-weight="700" text-anchor="middle">68%</text>`;
-    g += `<text x="${m - 1.5 * s}" y="${base - 22}" font-size="13" font-weight="700" text-anchor="middle">95%</text>`;
-    g += `<text x="200" y="${base - 12}" font-size="15" text-anchor="middle">← 1 把尺 →</text>`;
-    el("[data-rule]").innerHTML = g;
+    document.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => draw(+b.dataset.k));
+    draw(1);
   }
-  // 右偏
-  {
-    // 換算高度
-    const pts = [];
-    let max = 0;
-    for (let x = 20; x <= 380; x += 2) { const t = (x - 20) / 360 * 10; const y = t ** 1.6 * Math.exp(-t / 1.2); pts.push([x, y]); max = Math.max(max, y); }
-    const path = pts.map(([x, y], i) => (i ? "L" : "M") + x + " " + (base - y / max * 165).toFixed(1)).join("");
-    el("[data-skew]").innerHTML = axis +
-      `<path d="${path} L380 ${base} L20 ${base}Z" fill="#7cc7ff" stroke="#111" stroke-width="3"/>` +
-      `<text x="260" y="150" font-size="16">尾巴拖到右邊 →</text>` +
-      `<text x="30" y="232" font-size="15">住幾天</text><text x="330" y="232" font-size="15">住很久</text>`;
+  { // 比某個身高還高
+    const svg = el("[data-tail]"), r = el("[data-cut]"), out = el("[data-cutv]");
+    const f = (cm) => base - pdf(cm, 160, 6) / pdf(160, 160, 6) * 165;
+    const X = (x) => 130 + (x - 20) / 360 * 60;
+    const draw = () => {
+      const c = +r.value, xc = hx(c);
+      let g = axis + `<path d="M${xc} ${base}${line((x) => f(X(x)), xc, 380).replace("M", "L")}L380 ${base}Z" fill="#f7ca45"/>`;
+      g += `<path d="${line((x) => f(X(x)))}" fill="none" stroke="#111" stroke-width="3"/>`;
+      g += `<line x1="${xc}" y1="25" x2="${xc}" y2="${base}" stroke="#e0379c" stroke-width="3"/>`;
+      [142, 148, 154, 160, 166, 172, 178].forEach((cm) => g += T(hx(cm), 230, cm, 13, 'text-anchor="middle"'));
+      svg.innerHTML = g;
+      const z = (c - 160) / 6;
+      out.textContent = `${pct(1 - Phi(z))}（離平均 ${z > 0 ? "+" : z < 0 ? "−" : ""}${Math.abs(z).toFixed(1).replace(".0", "")} SD）`;
+    };
+    r.oninput = draw; draw();
+  }
+  { // 驗幾項
+    const r = el("[data-tests]");
+    const draw = () => { const n = +r.value; el("[data-testsn]").textContent = n + " 項"; el("[data-testsp]").textContent = pct(1 - 0.95 ** n); };
+    r.oninput = draw; draw();
+  }
+  { // 零用錢：平均數被拉走
+    const r = el("[data-rich]"), svg = el("[data-money]");
+    const draw = () => {
+      const v = +r.value, mean = (900 + v) / 10, X = (y) => 20 + Math.min(y, 20000) / 20000 * 360;
+      let g = `<line x1="15" y1="98" x2="385" y2="98" stroke="#111" stroke-width="3"/>`;
+      for (let k = 0; k < 9; k++) g += `<circle cx="${X(100)}" cy="${89 - k * 9.5}" r="4.5" fill="#ff8fe6" stroke="#111" stroke-width="1.5"/>`;
+      g += `<circle cx="${X(v)}" cy="89" r="4.5" fill="#7cc7ff" stroke="#111" stroke-width="1.5"/>`;
+      g += `<line x1="${X(mean)}" y1="6" x2="${X(mean)}" y2="104" stroke="#e0379c" stroke-width="3"/>` + T(X(mean) + 7, 22, "平均數", 13, 'fill="#e0379c" font-weight="700"');
+      g += T(X(100) - 6, 118, "↑ 中位數（9 個人都在這）", 13, 'font-weight="700"');
+      svg.innerHTML = g;
+      el("[data-richv]").textContent = v.toLocaleString() + " 元";
+      el("[data-mean]").textContent = Math.round(mean).toLocaleString() + " 元";
+    };
+    r.oninput = draw; draw();
+  }
+  { // 偏態
+    const shape = (flip) => {
+      const pts = []; let max = 0;
+      for (let x = 20; x <= 380; x += 2) { const t = ((flip ? 400 - x : x) - 20) / 360 * 10; const y = t ** 1.6 * Math.exp(-t / 1.2); pts.push([x, y]); max = Math.max(max, y); }
+      const b = 180;
+      return `<line x1="15" y1="${b}" x2="385" y2="${b}" stroke="#111" stroke-width="3"/>` +
+        `<path d="${pts.map(([x, y], i) => (i ? "L" : "M") + x + " " + (b - y / max * 160).toFixed(1)).join("")} L380 ${b} L20 ${b}Z" fill="#7cc7ff" stroke="#111" stroke-width="3"/>` +
+        T(flip ? 40 : 250, 120, flip ? "← 長尾" : "長尾 →", 18, 'font-weight="700"');
+    };
+    el("[data-skewr]").innerHTML = shape(false);
+    el("[data-skewl]").innerHTML = shape(true);
+  }
+  { // 峰度
+    const lap = (x) => Math.exp(-Math.abs(x - 200) / 28);
+    const flat = (x) => Math.exp(-(((x - 200) / 85) ** 4));
+    const nor = (x) => pdf(x, 200, 50) / pdf(200, 200, 50);
+    el("[data-kurt]").innerHTML = axis +
+      `<path d="${line((x) => base - flat(x) * 95)}" fill="none" stroke="#2a7fd4" stroke-width="4"/>` +
+      `<path d="${line((x) => base - nor(x) * 130)}" fill="none" stroke="#111" stroke-width="3" stroke-dasharray="7 5"/>` +
+      `<path d="${line((x) => base - lap(x) * 180)}" fill="none" stroke="#e0379c" stroke-width="4"/>` +
+      T(215, 35, "高狹峰", 15, 'fill="#e0379c" font-weight="700"') + T(285, 95, "常態", 15) +
+      T(300, 135, "低闊峰", 15, 'fill="#2a7fd4" font-weight="700"');
   }
 
   // 翻頁
