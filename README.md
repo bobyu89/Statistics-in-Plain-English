@@ -34,9 +34,15 @@ content/briefs.json        每章的比喻、三個重點、對照表
 src/figs.js                每章一張圖(SVG)
 src/slides-override/chNN.html  手做的單章簡報;有這個檔案時,build 會用它取代 slides/chNN.html 和全書簡報裡的那一章
 src/slides-override/ez.css     手做簡報放進全書簡報時用的樣式
+src/sims/                  每章「動手玩」互動模擬(core.js 共用核心、chNN.js 各章、sims.css)
+content/quiz/chNN.json     每章三題「情境小測驗」
 src/                       三個頁面的樣板、共用程式、BlockFrame CSS
 scripts/build.mjs          產生 index.html / whiteboard.html / slides.html / heptabase/
 ```
+
+## 動手玩與情境小測驗
+
+講義(`index.html` 的章節抽屜)每章有「動手玩」互動模擬(先猜 → 動手玩 → 看結果 → 一句話帶走)和三題護理情境小測驗;全書簡報與單章簡報每章也多一頁「動手玩」。寫法、API 和檢查方式見 [`docs/SIMS.md`](docs/SIMS.md),數學與格式自我檢查:`node scripts/test-sims.mjs`。
 
 改完 `content/` 或 `src/` 後重建:
 

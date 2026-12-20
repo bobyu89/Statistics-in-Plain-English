@@ -1,0 +1,129 @@
+/* 互動模擬共用樣式(index.html 講義抽屜、slides.html、slides/chNN.html 共用)。只作用在 .sim / .sim-* 裡。 */
+.sim, .sim-quiz {
+  --s-ink: #111; --s-blue: #bfe6ff; --s-lilac: #e8c6ff; --s-yel: #ffe08a; --s-grn: #b9f0b4; --s-pink: #ffc2d6;
+  --s-paper: #fcfcfa; --s-soft: #4a4c52; --s-acc: #e0379c; --s-ok: #1f8a3b; --s-bad: #c0392b;
+  font-family: 'Outfit', 'Noto Sans TC', system-ui, sans-serif;
+  color: var(--s-ink); font-size: 15px; line-height: 1.55; text-align: left;
+}
+.sim *, .sim-quiz * { box-sizing: border-box; }
+.sim { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "predict" "main" "result" "take"; width: 100%; align-items: start; }
+/* .sim-side 只是分組用;實際排版交給外層 grid:窄版 先猜 → 動手玩 → 看結果 → 帶走 */
+.sim .sim-side { display: contents; }
+.sim .sim-predict { grid-area: predict; }
+.sim .sim-main { grid-area: main; min-width: 0; }
+.sim .sim-result { grid-area: result; }
+.sim .sim-take { grid-area: take; }
+.sim-card { background: #fff; border: 2px solid var(--s-ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--s-ink); padding: 12px 14px; min-width: 0; }
+.sim-step { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-size: 14px; font-weight: 700; letter-spacing: .04em; margin-bottom: 6px; }
+.sim-step i { font-style: normal; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px; background: var(--s-ink); color: #fff; display: inline-grid; place-items: center; font-size: 14px; }
+.sim-hint { font-weight: 500; letter-spacing: 0; color: var(--s-soft); font-size: 14px; }
+.sim-q { font-size: 1.02em; font-weight: 600; margin: 0 0 8px; line-height: 1.5; }
+.sim-choices { display: grid; gap: 6px; }
+.sim-choice { font: inherit; font-size: 15px; color: var(--s-ink); text-align: left; display: flex; align-items: center; gap: 10px; min-height: 44px; width: 100%; padding: 8px 12px; border: 2px solid var(--s-ink); border-radius: 10px; background: #fff; cursor: pointer; line-height: 1.4; }
+.sim-choice:hover { background: #f4f4f2; }
+.sim-choice .sim-ck { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--s-ink); display: grid; place-items: center; font-size: 14px; font-weight: 700; background: #fff; }
+.sim-choice[aria-pressed="true"] { background: var(--s-yel); }
+.sim-choice.is-right { background: var(--s-grn); }
+.sim-choice.is-right .sim-ck { background: var(--s-ink); color: #fff; }
+.sim-choice.is-wrong { background: var(--s-pink); text-decoration: line-through; text-decoration-thickness: 1px; }
+.sim-choice[aria-disabled="true"] { cursor: default; }
+.sim-fb { font-size: 14px; line-height: 1.6; margin-top: 8px; }
+.sim-fb:empty { display: none; }
+.sim-fb b { font-weight: 700; }
+.sim-fb-go { display: block; color: var(--s-soft); margin-top: 2px; }
+/* 猜完後只留「你選的」和「正確答案」,版面比較短 */
+.sim-predict.is-done .sim-choice:not([aria-pressed="true"]):not(.is-right) { display: none; }
+
+.sim-play { padding-bottom: 10px; }
+.sim-stage { min-width: 0; }
+.sim-stage .sim-svg, .sim-svg { display: block; width: 100%; height: auto; background: var(--s-paper); border: 1px solid #e3e3e1; border-radius: 10px; }
+.sim-tools:empty { display: none; }
+.sim-tools, .sim-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.sim-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--s-ink); min-height: 44px; padding: 8px 14px; border: 2px solid var(--s-ink); border-radius: 10px; background: var(--s-yel); box-shadow: 2px 2px 0 var(--s-ink); cursor: pointer; line-height: 1.25; }
+.sim-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--s-ink); }
+.sim-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--s-ink); }
+.sim-btn[aria-pressed="true"] { background: var(--s-pink); }
+.sim-btn-ghost { background: #fff; }
+.sim-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.sim-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-seg .sim-btn { background: #fff; }
+.sim-seg .sim-btn[aria-pressed="true"] { background: var(--s-yel); }
+
+/* 拉桿:拇指 30px、整條可點高度 44px */
+.sim-slider { margin-top: 10px; min-width: 0; }
+.sim-sl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; }
+.sim-sl-val { font-weight: 800; font-variant-numeric: tabular-nums; background: var(--s-yel); border: 2px solid var(--s-ink); border-radius: 999px; padding: 0 10px; white-space: nowrap; }
+.sim-sl-hint { font-size: 14px; color: var(--s-soft); }
+.sim input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+.sim input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: #fff; border: 2px solid var(--s-ink); }
+.sim input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: #fff; border: 2px solid var(--s-ink); }
+.sim input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: var(--s-pink); border: 2px solid var(--s-ink); box-shadow: 2px 2px 0 var(--s-ink); }
+.sim input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--s-pink); border: 2px solid var(--s-ink); box-shadow: 2px 2px 0 var(--s-ink); }
+.sim input[type=range]:focus-visible { outline: 3px solid #2a7be4; outline-offset: 2px; border-radius: 8px; }
+.sim :focus-visible { outline: 3px solid #2a7be4; outline-offset: 2px; }
+
+/* 看結果 */
+.sim-result.is-locked { background: #f4f4f2; border-style: dashed; box-shadow: none; }
+.sim-lock { font-size: 14px; color: var(--s-soft); margin: 0; }
+.sim-result:not(.is-locked) .sim-lock { display: none; }
+.sim-result.is-locked .sim-live { display: none; }
+.sim-live p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.6; }
+.sim-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.sim-num { border: 2px solid var(--s-ink); border-radius: 10px; padding: 4px 8px; background: #fff; }
+.sim-num span { display: block; font-size: 14px; color: var(--s-soft); font-weight: 600; }
+.sim-num b { display: block; font-size: 1.12em; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.sim-num.t-pink { background: var(--s-pink); } .sim-num.t-yel { background: var(--s-yel); } .sim-num.t-grn { background: var(--s-grn); }
+.sim-num.t-blue { background: var(--s-blue); } .sim-num.t-lilac { background: var(--s-lilac); }
+.sim-plain { background: var(--s-blue); border-radius: 10px; padding: 8px 10px; }
+.sim-plain b { display: inline-block; font-size: 14px; letter-spacing: .06em; background: #fff; border: 1.5px solid var(--s-ink); border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+.sim-take { background: var(--s-lilac); border: 2px solid var(--s-ink); border-radius: 14px; padding: 10px 14px; }
+.sim-take p { margin: 0; font-size: 1.02em; font-weight: 600; line-height: 1.5; }
+.sim-take[hidden] { display: none; }
+.sim-err { color: var(--s-bad); font-size: 14px; }
+.sim-intro { color: var(--s-soft); }
+
+/* 情境小測驗 */
+.sim-quiz { display: grid; gap: 10px; }
+.sim-qz-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sim-qz-score { margin: 0; font-size: 14px; color: var(--s-soft); }
+.sim-quiz .sim-btn { font-size: 14px; }
+
+/* 拖曳區 */
+.sim-drag { touch-action: none; cursor: grab; }
+.sim-drag:active { cursor: grabbing; }
+.sim-dot:focus { outline: none; }
+.sim-dot:focus-visible { outline: none; }
+.sim-dot:focus-visible circle, .sim-dot.is-focus circle { stroke: #2a7be4; stroke-width: 3.5; }
+
+/* ---------------- 簡報裡的「動手玩」頁 ---------------- */
+.sim-slide .sim-slide-in { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.sim-slide .sim-slide-in > h2 { margin-bottom: .35em; }
+.sim-slide .sim { font-size: clamp(14px, calc(.55vw + .7vh), 20px); }
+.sim[data-mode="slide"] .sim-q, .sim[data-mode="slide"] .sim-choice, .sim[data-mode="slide"] .sim-live p, .sim[data-mode="slide"] .sim-fb, .sim[data-mode="slide"] .sim-btn, .sim[data-mode="slide"] .sim-sl-top { font-size: max(14px, .95em); }
+.sim[data-mode="slide"] .sim-step { font-size: max(14px, .85em); }
+@media (min-width: 821px) and (min-height: 521px) {
+  /* 橫式簡報:左欄 先猜/看結果,右欄 動手玩/帶走 */
+  .sim[data-mode="slide"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); grid-template-areas: "predict main" "result main" "result take"; grid-template-rows: auto auto 1fr; gap: 10px 16px; }
+  .sim[data-mode="slide"] .sim-stage .sim-svg { max-height: calc(100vh - 440px); min-height: 160px; }
+  .sim[data-mode="slide"] .sim-choice { min-height: 40px; padding: 4px 10px; }
+  .sim[data-mode="slide"] .sim-card { padding: 9px 12px; }
+  .sim[data-mode="slide"] .sim-take { padding: 8px 12px; }
+  .sim[data-mode="slide"] .sim-fb-go { display: none; }
+  .sim[data-mode="slide"] .sim-slider { margin-top: 4px; display: grid; grid-template-columns: auto minmax(120px, 1fr); align-items: center; gap: 0 12px; }
+  .sim[data-mode="slide"] .sim-sl-hint { grid-column: 1 / -1; }
+  .sim[data-mode="slide"] .sim-tools { margin-top: 8px; }
+  .sim[data-mode="slide"] .sim-nums { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+}
+/* 全書簡報(.slide.ez)與單章簡報(.slide)共用:頁內太高時讓它自己捲,不要被切掉 */
+.slide.sim-slide { overflow-y: auto; justify-content: safe center; }
+.slide.sim-slide .tag { font-size: max(14px, .7em); }
+.slide.ez.sim-slide { padding-top: 64px; padding-bottom: 80px; }
+@media (max-height: 800px) and (min-width: 821px) {
+  .slide.ez.sim-slide { padding-top: 60px; padding-bottom: 76px; }
+  .slide.sim-slide .sim-slide-in > h2 { font-size: 1.35em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sim *, .sim-quiz * { transition: none !important; animation: none !important; }
+  .sim-btn:hover, .sim-btn:active { transform: none; }
+}
