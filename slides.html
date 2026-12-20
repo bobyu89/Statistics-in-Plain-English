@@ -1385,7 +1385,9 @@
 .ez .links a { color: var(--ez-ink); text-decoration: none; font-weight: 700; font-size: 0.8em; border: 3px solid var(--ez-ink); background: #fff; box-shadow: 4px 4px 0 var(--ez-ink); padding: 0.2em 0.8em; }
 .ez .links a.go { background: var(--ez-yellow); }
 @media (max-height: 800px) and (min-width: 821px) {
-  .slide.ez { font-size: clamp(15px, 1.75vw, 22px); }
+  /* 1280×720、1366×768 這類矮螢幕：字和上下留白縮一點，內容多的頁（例如 CH4 偏態、CH15 因素分析）才不會超出高度 */
+  .slide.ez { font-size: clamp(15px, 1.6vw, 21px); padding-top: 72px; padding-bottom: 88px; }
+  .slide.ez.tight .chart svg { max-height: 38vh; }
 }
 @media (max-width: 820px), (max-height: 520px) {
   .slide.ez { font-size: 18px; padding: 76px 18px 100px; }
@@ -4870,7 +4872,7 @@
     </div>
   </div></section>
 
-<section class="slide ez ez-pink" data-ch="15"><div class="ez-in">
+<section class="slide ez ez-pink tight" data-ch="15"><div class="ez-in">
     <span class="tag">把題目分堆</span>
     <h2>像整理抽屜：常一起出現的放一格</h2>
     <div class="split">
