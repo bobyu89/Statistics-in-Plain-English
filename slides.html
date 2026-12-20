@@ -1538,7 +1538,7 @@
 </head>
 <body>
 
-  <div class="slide-counter" id="slideCounter">01 / 254</div>
+  <div class="slide-counter" id="slideCounter">01 / 256</div>
   <a class="nb-label home-link" href="index.html">← 學習計畫</a>
   <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
   <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
@@ -4932,6 +4932,8 @@
     </div>
   </div></section>
 
+<section class="slide ez sim-slide" data-ch="14"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 14</span><h2>跌倒和防跌措施有關嗎?看觀察次數離期望次數多遠</h2><div class="sim-host" data-sim-mount="14" data-sim-mode="slide"></div></div></section>
+
 <section class="slide ez ez-pink" data-ch="14"><div class="ez-in">
     <div class="cover">
       <span class="tag">今天帶走</span>
@@ -5159,6 +5161,8 @@
       <details><summary>4. 20 題的問卷要做因素分析，大約需要多少人？</summary><p>30 + 10 × (20 − 1) = 220 人。</p></details>
     </div>
   </div></section>
+
+<section class="slide ez sim-slide" data-ch="15"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 15</span><h2>工作滿意度量表:題數和題間相關,怎麼決定 α?</h2><div class="sim-host" data-sim-mount="15" data-sim-mode="slide"></div></div></section>
 
 <section class="slide ez ez-pink" data-ch="15"><div class="ez-in">
     <div class="cover">
@@ -8016,6 +8020,392 @@ SIMS[2] = {
     ctx.onReveal(() => update());
     update();
     return { destroy() { cancel(); } };
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch14.js */
+(function () {
+// CH14 卡方獨立性檢定:跌倒 × 防跌措施的列聯表。按 + / − 改觀察次數,即時看期望次數、每格貢獻、χ²、df、p。
+// 資料全部是虛構的練習數字。
+const ROWS = ['有防跌措施', '沒有防跌措施'];
+const COLS = {
+  2: ['跌倒', '沒跌倒'],
+  3: ['沒跌倒', '跌倒未受傷', '跌倒受傷'],
+};
+const START = {
+  2: [[6, 54], [15, 45]],
+  3: [[54, 4, 2], [45, 9, 6]],
+};
+const MAXC = 400;
+
+// 純計算(測試也用這個):O 是 R×K 的觀察次數
+function chiCalc(O, D) {
+  const R = O.length, K = O[0].length;
+  const rowT = O.map(r => r.reduce((a, b) => a + b, 0));
+  const colT = O[0].map((_, j) => O.reduce((a, r) => a + r[j], 0));
+  const N = rowT.reduce((a, b) => a + b, 0);
+  const df = (R - 1) * (K - 1);
+  if (!N || rowT.some(t => t === 0) || colT.some(t => t === 0)) return { R, K, rowT, colT, N, df, ok: false };
+  const E = O.map((r, i) => r.map((_, j) => rowT[i] * colT[j] / N));
+  const part = O.map((r, i) => r.map((o, j) => (o - E[i][j]) ** 2 / E[i][j]));
+  const chi2 = part.flat().reduce((a, b) => a + b, 0);
+  const p = D.pChi2(chi2, df), crit = D.chi2Inv(0.95, df);
+  const V = Math.sqrt(chi2 / (N * (Math.min(R, K) - 1)));
+  const small = E.flat().filter(e => e < 5).length;
+  return { R, K, rowT, colT, N, df, ok: true, E, part, chi2, p, crit, V, small };
+}
+
+SIMS[14] = {
+  title: '跌倒和防跌措施有關嗎?看觀察次數離期望次數多遠',
+  hint: '按 + / − 改每一格的人數',
+  predict: {
+    q: '把列聯表每一格的人數都加倍(比例完全不變,只是人數變兩倍),χ² 會怎樣?',
+    choices: ['不變,因為比例一樣', '變成兩倍', '變成四倍', '變小'],
+    answer: 1,
+    why: 'χ² = Σ(O − E)² / E。每格的 O 和 E 都變兩倍:分子 (O − E)² 變四倍、分母 E 變兩倍,所以每格貢獻和 χ² 都剛好變兩倍,p 也跟著變小。',
+  },
+  takeaway: '比例不變、人數變多,χ² 就變大、p 變小;顯著不等於關聯很強,還要看效果量。',
+  _calc: chiCalc,
+
+  mount(el, ctx) {
+    const C = ctx.C, D = C.dist, { BLUE, PINK, YEL, GRN, LILAC, INK, GREY } = C.COL;
+    let K = 2, O = START[2].map(r => r.slice()), before = null, narrow = false, focusKey = null;
+
+    // 本章自己的小樣式(框架沒有每章 CSS 的掛勾,只加一次)
+    if (!document.getElementById('sim-c14-css')) {
+      const st = document.createElement('style'); st.id = 'sim-c14-css';
+      st.textContent = `
+.c14-tab{display:grid;gap:4px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+.c14-h{font-size:14px;font-weight:700;text-align:center;align-self:end;line-height:1.25;padding:0 2px}
+.c14-rl{font-size:14px;font-weight:700;line-height:1.3;align-self:center}
+.c14-rl small{display:block;font-weight:500;color:#4a4c52;font-size:14px}
+.c14-rl small span{display:block}
+.c14-e span{white-space:nowrap}
+.c14-cell{border:2px solid #111;border-radius:10px;background:#fff;padding:3px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.c14-cell.is-warn{background:#fff3c4;border-style:dashed}
+.c14-cell.is-row{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 8px}
+.c14-o{display:flex;align-items:center;justify-content:center;gap:4px}
+.c14-cell.is-row .c14-e span{display:block;text-align:left}
+.c14-note{font-size:14px;line-height:1.25;color:#4a4c52;align-self:end;background:#fff3c4;border:1.5px dashed #111;border-radius:8px;padding:1px 4px}
+.c14-h small{display:block;font-weight:500;color:#4a4c52;font-size:14px}
+.c14-tab .c14-pm{min-height:40px;min-width:40px;width:40px;padding:0;font-size:20px;line-height:1;box-shadow:1px 1px 0 #111;background:#fff}
+.c14-n{min-width:46px;min-height:40px;display:inline-grid;place-items:center;font-size:1.25em;font-weight:800;border-radius:8px;cursor:default}
+.c14-n:focus-visible{outline:3px solid #2a7be4;outline-offset:1px}
+.c14-e{font-size:14px;color:#333;text-align:center;line-height:1.3}
+.c14-e b{font-weight:800}
+.c14-k{display:inline-block;border:1.5px solid #111;border-radius:999px;padding:0 6px;margin-left:2px}
+.c14-ft{font-size:14px;color:#4a4c52;text-align:center;font-weight:600}
+.c14-tab.is-narrow .c14-o{flex-direction:column-reverse;gap:2px}
+.c14-tab.is-narrow .c14-e span{display:block;white-space:normal}
+.c14-tab.is-narrow .c14-k{margin-left:0;padding:0 4px}
+.c14-warn{font-size:14px;background:#fff3c4;border:1.5px dashed #111;border-radius:8px;padding:2px 8px;margin:0 0 6px}
+.c14-warn[hidden]{display:none}
+.sim[data-mode=slide] .sim-stage .sim-svg.c14-flat{min-height:0}`;
+      document.head.append(st);
+    }
+
+    const tab = C.h('div', { class: 'c14-tab', role: 'group', 'aria-label': '列聯表:防跌措施 × 跌倒,每格可以加減人數' });
+    const warn = C.h('p', { class: 'c14-warn', hidden: true });
+    const svgBox = C.h('div', {});
+    el.append(tab, warn, svgBox);
+
+    const seg = C.seg([{ v: 2, label: '2 × 2' }, { v: 3, label: '2 × 3' }], 2, v => { K = v; O = START[v].map(r => r.slice()); before = null; build(); update(); }, { label: '表格大小' });
+    const dblBtn = C.btn('每格人數 × 2', () => {
+      if (O.flat().some(x => x * 2 > MAXC)) return;
+      const c = chiCalc(O, D); before = c.ok ? { chi2: c.chi2, p: c.p, V: c.V, N: c.N } : null;
+      O = O.map(r => r.map(x => x * 2)); update(true);
+    });
+    const resetBtn = C.btn('還原', () => { O = START[K].map(r => r.slice()); before = null; update(); }, { cls: 'sim-btn-ghost' });
+    ctx.tools.append(seg.el, dblBtn, resetBtn);
+    ctx.reroll(r => {
+      // 虛構的一個病房:兩組各 40–80 人,跌倒率不同
+      const n = [r.int(40, 80), r.int(40, 80)], base = 0.06 + r() * 0.08, lift = r() * 0.16;
+      O = n.map((ni, i) => {
+        const pf = C.clamp(base + (i ? lift : 0) + r.normal(0, 0.015), 0.02, 0.6);
+        const f = C.clamp(Math.round(ni * pf), 1, ni - 1);
+        if (K === 2) return [f, ni - f];
+        const hurt = C.clamp(Math.round(f * (0.25 + r() * 0.3)), 0, f);
+        return [ni - f, f - hurt, hurt];
+      });
+      before = null; update();
+    }, '重新抽');
+
+    const key = (i, j) => i + '-' + j;
+    function build() {
+      const cols = COLS[K];
+      tab.style.gridTemplateColumns = narrow ? `minmax(64px, .9fr) repeat(${K}, minmax(0, 1fr))` : `minmax(96px, max-content) repeat(${K}, minmax(0, 1fr))`;
+      tab.classList.toggle('is-narrow', narrow);
+      let cells = [C.h('div', { class: 'c14-corner' })];
+      cols.forEach((c, j) => cells.push(C.h('div', { class: 'c14-h' }, c, C.h('small', { 'data-ct': j }))));
+      ROWS.forEach((rn, i) => {
+        cells.push(C.h('div', { class: 'c14-rl', 'data-rl': i }, rn, C.h('small', {})));
+        cols.forEach((cn, j) => {
+          const lab = `${rn}、${cn}`;
+          const minus = C.btn('−', () => step(i, j, -1), { cls: 'c14-pm', aria: `${lab}:減 1 人` });
+          const plus = C.btn('+', () => step(i, j, 1), { cls: 'c14-pm', aria: `${lab}:加 1 人` });
+          const num = C.h('span', { class: 'c14-n', tabindex: '0', role: 'slider', 'aria-label': `${lab}的觀察次數`, 'aria-valuemin': '0', 'aria-valuemax': String(MAXC), 'data-k': key(i, j) });
+          num.addEventListener('keydown', e => {
+            const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+            if (d === undefined) return; e.preventDefault(); focusKey = key(i, j); step(i, j, d);
+          });
+          cells.push(C.h('div', { class: 'c14-cell' + (narrow || K === 3 ? '' : ' is-row'), 'data-c': key(i, j) }, C.h('div', { class: 'c14-o' }, minus, num, plus), C.h('div', { class: 'c14-e' })));
+        });
+      });
+      tab.innerHTML = ''; tab.append(...cells);
+      seg.set(K);
+    }
+    function step(i, j, d) { O[i][j] = C.clamp(O[i][j] + d, 0, MAXC); before = null; update(); }
+
+    function paintTable(c) {
+      ROWS.forEach((_, i) => { const t = c.rowT[i], fall = K === 2 ? O[i][0] : O[i][1] + O[i][2]; tab.querySelector(`[data-rl="${i}"] small`).innerHTML = `<span>共 ${t} 人</span><span>跌倒 ${t ? C.fmt(fall / t * 100, 0) : '—'}%</span>`; });
+      c.colT.forEach((t, j) => { tab.querySelector(`[data-ct="${j}"]`).textContent = `共 ${t} 人`; });
+      const corner = tab.querySelector('.c14-corner'), nw = c.ok ? c.small : 0;
+      corner.className = 'c14-corner' + (nw ? ' c14-note' : ''); corner.textContent = nw ? '虛線格:期望 < 5' : '';
+      const maxPart = c.ok ? Math.max(...c.part.flat(), 1e-9) : 1;
+      for (let i = 0; i < 2; i++) for (let j = 0; j < K; j++) {
+        const cell = tab.querySelector(`[data-c="${key(i, j)}"]`), num = cell.querySelector('.c14-n'), o = O[i][j];
+        num.textContent = o; num.setAttribute('aria-valuenow', o); num.setAttribute('aria-valuetext', o + ' 人');
+        cell.querySelector('.c14-pm').disabled = o <= 0; cell.querySelectorAll('.c14-pm')[1].disabled = o >= MAXC;
+        const e = cell.querySelector('.c14-e');
+        if (!c.ok) { e.textContent = '期望 —'; cell.classList.remove('is-warn'); continue; }
+        const E = c.E[i][j], part = c.part[i][j], hot = part / maxPart;
+        const fill = hot > 0.66 ? PINK : hot > 0.33 ? YEL : '#fff';
+        e.innerHTML = `<span>期望 <b>${C.fmt(E, 1)}</b></span> <span>貢獻<i class="c14-k" style="background:${fill};font-style:normal">${C.fmt(part, 2)}</i></span>`;
+        cell.classList.toggle('is-warn', E < 5);
+      }
+      if (focusKey) { const f = tab.querySelector(`[data-k="${focusKey}"]`); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
+    }
+
+    // ---- 圖:左邊各列的組成比例(100% 長條),右邊 χ² 分布(猜完才標出 χ² 和 p)
+    function draw(c) {
+      const bars = narrow || ctx.mode === 'page'; // 簡報寬版只畫 χ² 分布,省高度(比例已寫在列標題)
+      const W = narrow ? 360 : 560, H = narrow ? 300 : bars ? 128 : 96, fs = narrow ? 15 : 13;
+      const cols = COLS[K], fills = K === 2 ? [PINK, BLUE] : [BLUE, YEL, PINK];
+      let g = '';
+      // 比例長條
+      const bx0 = narrow ? 16 : 10, bx1 = narrow ? W - 16 : 210, by = narrow ? 24 : 22, bh = narrow ? 22 : 18;
+      if (bars) g += C.T(bx0, by - 8, '各列的比例', { size: fs, w: 700, a: 'start' });
+      if (bars) ROWS.forEach((rn, i) => {
+        const y = by + 2 + i * (bh + 20), tot = c.rowT[i] || 1;
+        let x = bx0;
+        O[i].forEach((o, j) => { const w = (bx1 - bx0) * o / tot; if (w > 0) g += C.R(+x.toFixed(1), y + 14, +w.toFixed(1), bh, { fill: fills[j], w: 1.2 }); x += w; });
+        const share = K === 2 ? O[i][0] / tot : (O[i][1] + O[i][2]) / tot;
+        g += C.T(bx0, y + 10, `${rn}:跌倒 ${c.rowT[i] ? C.fmt(share * 100, 0) : '—'}%`, { size: fs - 1, a: 'start', fill: '#333' });
+      });
+      // 圖例
+      const ly = by + 2 + 2 * (bh + 20) + 6;
+      let lx = bx0;
+      if (bars) cols.forEach((cn, j) => { g += C.R(lx, ly, 12, 12, { fill: fills[j], w: 1.2 }) + C.T(lx + 16, ly + 11, cn, { size: fs - 2, a: 'start', fill: '#333' }); lx += 22 + [...cn].length * (fs - 2); });
+      // χ² 分布
+      const cx0 = narrow ? 24 : bars ? 250 : 24, cx1 = W - 14, cyTop = narrow ? 168 : bars ? 22 : 24, cyBase = narrow ? 262 : bars ? 98 : 70;
+      if (c.ok) {
+        const df = c.df, show = ctx.isRevealed();
+        const xmax = Math.max(c.crit * 2, show ? Math.min(c.chi2 * 1.15, 60) : 0, 8);
+        const sx = C.scale(0, xmax, cx0, cx1);
+        const ymax = df === 1 ? 0.5 : D.chi2Pdf(Math.max(df - 2, 0.0001), df) * 1.15;
+        const sy = C.scale(0, ymax, cyBase, cyTop);
+        const pdf = x => Math.min(D.chi2Pdf(Math.max(x, 1e-6), df), ymax);
+        g += C.T(cx0, cyTop - 6, `χ² 分布(df = ${df})`, { size: fs, w: 700, a: 'start' });
+        if (show) { const x0 = Math.min(c.chi2, xmax); if (x0 < xmax) g += C.P(C.curve(pdf, sx, sy, x0, xmax, 60, true), { fill: PINK, w: 0 }); }
+        g += C.P(C.curve(pdf, sx, sy, 0.02, xmax, 140), { w: 1.8 });
+        g += C.axisX(sx, cyBase, C.ticks(0, xmax, narrow ? 4 : 5), { size: fs - 1, x0: cx0, x1: cx1 });
+        const xc = +sx(c.crit).toFixed(1);
+        g += C.L(xc, cyTop + 14, xc, cyBase, { dash: '4 3', c: GREY }) + C.T(xc + 4, cyTop + 26, `臨界值 ${C.fmt(c.crit, 2)}`, { size: fs - 2, a: 'start', fill: '#444' });
+        if (show) {
+          const xo = +sx(Math.min(c.chi2, xmax)).toFixed(1);
+          const py = bars ? cyTop + 28 : cyTop - 2;
+          g += C.L(xo, py + 2, xo, cyBase, { w: 2.2 }) + C.pill(xo, py, `χ² = ${C.fmt(c.chi2, 2)}`, c.p < 0.05 ? PINK : GRN, { size: fs - 1, within: [cx0 - 10, cx1 + 10] });
+        }
+      } else {
+        g += C.T((cx0 + cx1) / 2, (cyTop + cyBase) / 2, '有一列或一欄合計是 0,算不出 χ²', { size: fs, fill: '#444' });
+      }
+      svgBox.innerHTML = C.svg({ cls: bars ? '' : 'c14-flat', w: W, h: H, label: (bars ? '兩組病人的跌倒比例長條;' : '') + 'χ² 分布與臨界值' + (ctx.isRevealed() ? '、這次算出的 χ²' : ''), body: g });
+    }
+
+    function results(c) {
+      if (!c.ok) { ctx.result(`<p>有一列或一欄的合計是 0:沒有人可以比較,期望次數算不出來。先在那一列/欄加幾個人。</p>`); return; }
+      const sig = c.p < 0.05, P = C.fmtP(c.p);
+      let html = C.nums([['χ²', C.fmt(c.chi2, 2), 'pink'], ['df', `(${c.R}−1)(${c.K}−1) = ${c.df}`], ['p', P.replace(/^p = /, '').replace(/^p /, ''), sig ? 'yel' : 'grn'], [c.K === 2 ? 'φ(效果量)' : 'Cramér’s V', C.fmtR(c.V, 2), 'lilac']]);
+      if (before) html += `<p>加倍前 χ² = ${C.fmt(before.chi2, 2)}(${C.fmtP(before.p)})→ 加倍後 <b>${C.fmt(c.chi2, 2)}</b>(${P}),${before.chi2 > 1e-12 ? `剛好 × ${C.fmt(c.chi2 / before.chi2, 2)}` : '0 的兩倍還是 0'};效果量 ${C.fmtR(before.V, 2)} → ${C.fmtR(c.V, 2)} 沒變。</p>`;
+      else html += `<p>N = ${c.N}。期望 = 列合計 × 欄合計 ÷ N;χ² = 每格 (O − E)² ÷ E 加總。臨界值 χ²(.05, ${c.df}) = ${C.fmt(c.crit, 2)}。</p>`;
+      let plain = sig
+        ? `χ² 超過臨界值(${P}):如果兩者真的無關,很少會看到差這麼多的表,所以說防跌措施和跌倒「有關聯」。`
+        : `χ² 沒超過臨界值(${P}):觀察次數和「無關聯」時的期望次數差不多,證據不足以說兩者有關。`;
+      if (before) plain = `比例一模一樣,只是人數加倍,χ² 就加倍、p 變小;效果量沒變,所以顯著不代表關聯變強。`;
+      if (c.small) plain += ` 有 ${c.small} 格期望次數 < 5(虛線格),卡方近似不準:要收更多人、合併類別,或改用 Fisher 精確檢定。`;
+      html += C.plain(plain);
+      ctx.result(html);
+    }
+
+    function update() {
+      const c = chiCalc(O, D);
+      paintTable(c); draw(c); results(c);
+      warn.hidden = !(c.ok && c.small) || ctx.mode === 'slide'; // 簡報版只用表格左上角的提示,省高度
+      if (c.ok && c.small) warn.textContent = `注意:有 ${c.small} 格期望次數 < 5:卡方的近似會不準。`;
+      dblBtn.disabled = O.flat().some(x => x * 2 > MAXC);
+    }
+
+    tab.addEventListener('focusout', () => setTimeout(() => { if (!tab.contains(document.activeElement)) focusKey = null; }, 0));
+    build();
+    ctx.onResize(w => { const n = w < 520; if (n !== narrow) { narrow = n; build(); update(); } });
+    ctx.onReveal(() => update());
+    update();
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch15.js */
+(function () {
+// CH15 因素分析與信度:工作滿意度量表的題間相關熱圖 + Cronbach's α。
+// 拉桿改題數 k 與題間平均相關 r̄,α = k·r̄ / (1 + (k − 1)·r̄) 即時變化;切到「兩個因素」看熱圖分成兩塊。
+// 資料全部是虛構的練習設定。
+const NAMES = ['薪水合理', '主管會傾聽', '福利完善', '主管給回饋', '升遷公平', '排班公平', '加班費合理', '主管支持進修', '獎金透明', '主管尊重我', '休假好安排', '團隊互相幫忙'];
+
+// 標準化 α(Spearman-Brown 形式)
+const alphaStd = (k, rbar) => k * rbar / (1 + (k - 1) * rbar);
+
+// 對稱矩陣特徵值(Jacobi 旋轉),由大到小
+function eigSym(M) {
+  const n = M.length, A = M.map(r => r.slice());
+  for (let sweep = 0; sweep < 100; sweep++) {
+    let off = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+    if (off < 1e-22) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(A[p][q]) < 1e-300) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+      const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+    }
+  }
+  return A.map((r, i) => r[i]).sort((a, b) => b - a);
+}
+
+// 純計算(測試也用):fac[i] = 第 i 題屬於哪個因素(0/1);two=false 時全部同一個因素
+function relCalc(k, r, rb, two, fac) {
+  const f = i => two ? fac[i] : 0;
+  const M = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => i === j ? 1 : f(i) === f(j) ? r : rb));
+  let s = 0; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) if (i !== j) s += M[i][j];
+  const rbar = s / (k * (k - 1));
+  const alpha = alphaStd(k, rbar);
+  const kA = two ? fac.slice(0, k).filter(x => x === 0).length : k, kB = k - kA;
+  const ev = eigSym(M);
+  return { M, rbar, alpha, kA, kB, aA: kA > 1 ? alphaStd(kA, r) : null, aB: kB > 1 ? alphaStd(kB, r) : null, ev, nBig: ev.filter(x => x > 1 + 1e-9).length };
+}
+
+SIMS[15] = {
+  title: '工作滿意度量表:題數和題間相關,怎麼決定 α?',
+  hint: '拉桿改題數與題間相關,切換一個/兩個因素',
+  predict: {
+    q: '一份工作滿意度量表 6 題,題間平均相關 r̄ = .30,α 約 .72。再加 6 題、平均相關一樣是 .30,α 會?',
+    choices: ['變高', '不變,因為相關沒變', '變低,題目越多越亂'],
+    answer: 0,
+    why: 'α = k·r̄ / (1 + (k − 1)·r̄)。r̄ 不變時,k 從 6 變 12,α 從 1.8/2.5 = .72 升到 3.6/4.3 ≈ .84。題目多,個別題目的雜訊互相抵消,總分就更穩定。',
+  },
+  takeaway: '題目多,α 就升高;α 高不代表只量一件事,要先用因素分析看題目分幾群。',
+  _calc: relCalc, _alpha: alphaStd, _eig: eigSym,
+
+  mount(el, ctx) {
+    const C = ctx.C, { BLUE, PINK, YEL, GRN, LILAC, INK, GREY } = C.COL;
+    let k = 6, r = 0.30, rb = 0.05, two = false, grouped = false, narrow = false;
+    let fac = [], hist = null;
+    // 每題屬於哪個因素:前一半薪資福利(0)、後一半主管支持(1),用種子亂數決定是哪幾題
+    const assign = rng => { const ids = rng.shuffle(Array.from({ length: 12 }, (_, i) => i)); fac = Array(12).fill(1); ids.slice(0, 6).forEach(i => { fac[i] = 0; }); };
+    assign(ctx.rng);
+    // 題數 k 時,前 k 題各屬哪個因素:讓兩群人數盡量一樣
+    const facK = () => { const out = [], cnt = [0, 0], cap = [Math.ceil(k / 2), Math.floor(k / 2)]; for (let i = 0; i < k; i++) { let f = fac[i]; if (cnt[f] >= cap[f]) f = 1 - f; out.push(f); cnt[f]++; } return out; };
+
+    const svgBox = C.h('div', {});
+    el.append(svgBox);
+    const slK = C.slider({ label: '題數 k', min: 2, max: 12, step: 1, value: k, fmt: v => v + ' 題', onInput: v => { k = v; update(); } });
+    const slR = C.slider({ label: '題間相關 r̄', min: 0, max: 0.9, step: 0.05, value: r, fmt: v => C.fmtR(v, 2), onInput: v => { r = v; if (rb > r) { rb = r; slB.set(rb, true); } update(); } });
+    const slB = C.slider({ label: '跨因素相關', min: 0, max: 0.9, step: 0.05, value: rb, fmt: v => C.fmtR(v, 2), onInput: v => { if (v > r) { v = r; slB.set(v, true); } rb = v; update(); } });
+    slB.el.style.display = 'none'; // 不能用 hidden:簡報版 .sim-slider 有 display:grid 會蓋掉
+    // 簡報寬版:拉桿兩欄並排,省高度
+    const sliders = C.h('div', { style: ctx.mode === 'slide' ? 'display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 18px' : '' }, slK.el, slR.el, slB.el);
+    el.append(sliders);
+    const seg = C.seg([{ v: false, label: '一個因素' }, { v: true, label: '兩個因素' }], false, v => { two = v; if (!v) grouped = false; update(); }, { label: '題目結構' });
+    const grpBtn = C.btn('依因素排列題目', () => { grouped = !grouped; update(); }, { pressed: false });
+    ctx.tools.append(seg.el, grpBtn);
+    ctx.reroll(rng => { assign(rng); update(); }, '重新抽題目順序');
+
+    const heat = v => { // 0 → 白,1 → 深藍(和 BLUE 同色系)
+      const a = [255, 255, 255], b = [42, 123, 228], t = C.clamp(v, 0, 1) ** 0.9;
+      return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(',')})`;
+    };
+
+    function draw(st, fk) {
+      const W = narrow ? 360 : 560, H = narrow ? 560 : 196, fs = narrow ? 15 : 13;
+      const order = Array.from({ length: k }, (_, i) => i);
+      if (two && grouped) order.sort((a, b) => fk[a] - fk[b] || a - b);
+      // 熱圖
+      const hx = narrow ? 44 : 40, hy = narrow ? 50 : 40, size = narrow ? 300 : 144, cs = size / k;
+      let g = C.T(narrow ? 16 : 10, narrow ? 22 : 18, `題間相關(${k} × ${k})`, { size: fs, w: 700, a: 'start' });
+      order.forEach((ii, a) => {
+        order.forEach((jj, b) => {
+          const v = st.M[ii][jj], x = hx + b * cs, y = hy + a * cs;
+          g += C.R(+x.toFixed(1), +y.toFixed(1), +cs.toFixed(1), +cs.toFixed(1), { fill: ii === jj ? '#e7e7e4' : heat(v), w: 0.8, c: '#fff' });
+          if (cs >= 27 && ii !== jj) g += C.T(+(x + cs / 2).toFixed(1), +(y + cs / 2 + 5).toFixed(1), C.fmtR(v, 2), { size: Math.min(fs, cs * 0.42), fill: v > 0.55 ? '#fff' : INK });
+        });
+        // 題號:格子夠大才寫字(字至少 13 單位,約 14px);太擠時只留顏色條
+        const chip = two && grouped ? (fk[ii] ? BLUE : PINK) : '#fff';
+        const lab = String(ii + 1), cy = hy + a * cs + cs / 2, showLab = cs >= 16, ch = Math.min(18, cs - 2);
+        g += C.R(hx - 26, +(cy - ch / 2).toFixed(1), 22, +ch.toFixed(1), { fill: chip, rx: Math.min(5, ch / 3), w: 1 });
+        if (showLab) g += C.T(hx - 15, +(cy + 5).toFixed(1), lab, { size: fs, w: 700 }) + C.T(+(hx + a * cs + cs / 2).toFixed(1), hy - 6, lab, { size: fs, fill: '#333' });
+      });
+      g += C.R(hx, hy, size, size, { w: 1.6 });
+      if (two && grouped) { // 兩塊框起來
+        const nA = fk.filter(x => x === 0).length;
+        g += C.R(hx, hy, nA * cs, nA * cs, { w: 2.6 }) + C.R(hx + nA * cs, hy + nA * cs, (k - nA) * cs, (k - nA) * cs, { w: 2.6 });
+      }
+      // 右邊(手機在下面):α 隨題數變化的曲線,猜完才畫
+      const ax0 = narrow ? 50 : 268, ax1 = W - 16, ay0 = narrow ? 510 : 146, ay1 = narrow ? 400 : 34;
+      const sx = C.scale(2, 20, ax0, ax1), sy = C.scale(0, 1, ay0, ay1);
+      g += C.T(ax0 - 30, ay1 - 14, 'α 隨題數變化(r̄ 固定)', { size: fs, w: 700, a: 'start' });
+      g += C.axisX(sx, ay0, [2, 5, 10, 15, 20], { size: fs - 1, label: '題數 k', lsize: fs - 1 });
+      g += C.axisY(sy, ax0, [0, 0.5, 0.7, 1], { size: fs - 1, fmt: v => v ? C.fmtR(v, 1) : '0' });
+      g += C.L(ax0, +sy(0.7).toFixed(1), ax1, +sy(0.7).toFixed(1), { dash: '3 4', c: GREY });
+      if (ctx.isRevealed()) {
+        const f = x => alphaStd(x, st.rbar);
+        g += C.P(C.curve(f, sx, sy, 2, 20, 72), { w: 2 });
+        const px = +sx(k).toFixed(1), py = +sy(st.alpha).toFixed(1);
+        g += C.Cc(px, py, narrow ? 7 : 6, { fill: PINK });
+        g += C.pill(px, Math.max(ay1 - 2, py - 32), `α = ${C.fmtR(st.alpha, 2)}`, YEL, { size: fs - 1, within: [ax0, ax1] });
+      } else {
+        g += C.T((ax0 + ax1) / 2, (ay0 + ay1) / 2, '先猜,再看曲線', { size: fs, fill: '#666' });
+      }
+      svgBox.innerHTML = C.svg({ w: W, h: H, label: `題間相關熱圖(${k} 題)${two ? ',兩個因素' : ''};右邊是 α 隨題數變化的曲線`, body: g });
+    }
+
+    function results(st, fk) {
+      const rows = [['題數 k', k + ' 題'], ['平均相關 r̄', C.fmtR(st.rbar, 3), 'blue'], ['Cronbach’s α', C.fmtR(st.alpha, 2), 'pink'], ['特徵值 > 1', st.nBig + ' 個', 'lilac']];
+      let html = C.nums(rows);
+      html += `<p>α = ${k} × ${C.fmtR(st.rbar, 3)} ÷ (1 + ${k - 1} × ${C.fmtR(st.rbar, 3)}) = <b>${C.fmtR(st.alpha, 3)}</b>。前兩個特徵值 ${C.fmt(st.ev[0], 2)}、${C.fmt(st.ev[1] ?? 0, 2)}。</p>`;
+      if (two) html += `<p>分開算:薪資福利 ${st.kA} 題 α = ${st.aA === null ? '—' : C.fmtR(st.aA, 2)},主管支持 ${st.kB} 題 α = ${st.aB === null ? '—' : C.fmtR(st.aB, 2)}。</p>`;
+      let plain;
+      if (two) plain = `熱圖分成兩塊:同一群的題目彼此相關高(${C.fmtR(r, 2)}),跨群只有 ${C.fmtR(rb, 2)}。因素分析會把它們分成兩個因素(特徵值 > 1 的有 ${st.nBig} 個)。整份量表 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ' 看起來還不錯,但它其實混了兩件事' : ''};分量表各自算 α 才合理。`;
+      else plain = `所有題目彼此相關都是 ${C.fmtR(r, 2)},只有一個因素。${k} 題的 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ',達到常用的 .70' : ',還不到常用的 .70'}。${hist && hist.k !== k && Math.abs(hist.r - r) < 1e-9 ? `題數 ${hist.k} → ${k}、r̄ 沒變,α ${C.fmtR(hist.a, 2)} → ${C.fmtR(st.alpha, 2)}:題目越多,α 越高。` : '試著只拉題數,看 α 怎麼變。'}`;
+      html += C.plain(plain);
+      ctx.result(html);
+    }
+
+    function update() {
+      const fk = facK(), st = relCalc(k, r, rb, two, fk);
+      if (!hist) hist = { k, r, a: st.alpha };
+      slB.el.style.display = two ? '' : 'none'; seg.set(two);
+      slR.el.querySelector('.sim-sl-lab').textContent = two ? '同因素相關' : '題間相關 r̄';
+      grpBtn.hidden = !two; grpBtn.setAttribute('aria-pressed', String(grouped)); grpBtn.textContent = grouped ? '打散題目順序' : '依因素排列題目';
+      draw(st, fk); results(st, fk);
+      if (Math.abs(hist.r - r) > 1e-9 || hist.two !== two) hist = { k, r, a: st.alpha, two };
+    }
+
+    ctx.onResize(w => { const n = w < 460; if (n !== narrow) { narrow = n; update(); } });
+    ctx.onReveal(() => update());
+    update();
   },
 };
 
