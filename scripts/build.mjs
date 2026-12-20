@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import vm from 'node:vm';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const R = (...p) => path.join(root, ...p);
@@ -33,6 +34,43 @@ for (const c of B.chapters) for (const t of [...(c.terms || []), ...(c.concepts 
 B.glossary = [...seen.values()].map(t => ({ en: t.en, tw: t.tw, ch: t.chs.join(', ') }));
 for (const c of B.chapters) delete c.terms;
 
+// ---------------------------------------------------------------- interactive sims: src/sims/core.js + chNN.js, content/quiz/chNN.json (docs/SIMS.md)
+// A missing or broken chapter module is skipped; it never breaks the build or the other chapters.
+const SIM = { ns: [], titles: {}, quiz: {}, core: '', css: '', src: {} };
+if (fs.existsSync(R('src/sims/core.js'))) {
+  SIM.core = read('src/sims/core.js'); SIM.css = fs.existsSync(R('src/sims/sims.css')) ? read('src/sims/sims.css') : '';
+  for (const f of fs.readdirSync(R('src/sims')).filter(f => /^ch\d\d\.js$/.test(f)).sort()) {
+    const n = +f.slice(2, 4); if (!has.has(n)) continue;
+    const src = read('src/sims/' + f);
+    try { // load in a DOM-less sandbox just to read the title and check it registers itself
+      const box = { console, Math, JSON }; box.globalThis = box; vm.createContext(box);
+      vm.runInContext(SIM.core, box); vm.runInContext(`(function () {\n${src}\n})();`, box, { filename: f });
+      const M = box.SIMS[n];
+      if (!M || typeof M.mount !== 'function' || !M.predict) throw new Error(`SIMS[${n}] not registered`);
+      SIM.ns.push(n); SIM.titles[n] = String(M.title || '動手玩'); SIM.src[n] = src;
+    } catch (e) { console.warn(`sim ch${no(n)} skipped:`, e.message); }
+  }
+  const qd = R('content/quiz');
+  if (fs.existsSync(qd)) for (const f of fs.readdirSync(qd).filter(f => /^ch\d\d\.json$/.test(f)).sort()) {
+    const n = +f.slice(2, 4);
+    try {
+      const q = JSON.parse(fs.readFileSync(path.join(qd, f), 'utf8'));
+      const okItem = z => z && typeof z.q === 'string' && Array.isArray(z.choices) && z.choices.length >= 2 && Number.isInteger(z.answer) && z.answer >= 0 && z.answer < z.choices.length && typeof z.why === 'string';
+      if (!Array.isArray(q) || !q.length || !q.every(okItem)) throw new Error('expects [{q, choices[], answer, why}]');
+      if (has.has(n)) SIM.quiz[n] = q;
+    } catch (e) { console.warn(`quiz ch${no(n)} skipped:`, e.message); }
+  }
+}
+// one <script> per chunk, so a runtime error in one chapter cannot stop the others
+const simTag = (js, label) => `<script>/* ${label} */\n${js.replace(/<\/(script)/gi, '<\\/$1')}\n</script>`;
+const simScripts = (ns, quiz = SIM.quiz) => !SIM.core || (!ns.length && !Object.keys(quiz).length) ? '' : [
+  simTag(SIM.core, 'src/sims/core.js'),
+  simTag(`SIMCORE.QUIZ = ${JSON.stringify(quiz)};`, 'content/quiz'),
+  ...ns.map(n => simTag(`(function () {\n${SIM.src[n]}\n})();`, `src/sims/ch${no(n)}.js`)),
+].join('\n');
+const simSlideInner = n => `<span class="tag">動手玩 · CH ${no(n)}</span><h2>${esc(SIM.titles[n])}</h2><div class="sim-host" data-sim-mount="${n}" data-sim-mode="slide"></div>`;
+const SIM_MOUNT = '<script>window.SIMCORE && SIMCORE.mountAll(document);</script>';
+
 // whiteboard memos
 const D = B.decision;
 B.wb.memos = [
@@ -49,7 +87,8 @@ const shared = read('src/shared.js');
 const detailCSS = shared.match(/const detailCSS = `([\s\S]*?)`;/)[1];
 const dataJS = JSON.stringify(B).replace(/</g, '\\u003c');
 for (const page of ['index.html', 'whiteboard.html']) {
-  const out = read('src/' + page).replace('/*__BOOK__*/null', () => dataJS).replace('/*__SHARED__*/', () => read('src/figs.js') + '\n' + shared).replace('/*__DETAILCSS__*/', () => detailCSS);
+  const out = read('src/' + page).replace('/*__BOOK__*/null', () => dataJS).replace('/*__SHARED__*/', () => read('src/figs.js') + '\n' + shared).replace('/*__DETAILCSS__*/', () => detailCSS)
+    .replace('/*__SIMCSS__*/', () => SIM.css).replace('<!--__SIMS__-->', () => simScripts(SIM.ns));
   fs.writeFileSync(R(page), out);
 }
 
@@ -244,6 +283,15 @@ B.chapters.forEach(c => {
   ezCss = read('src/slides-override/ez.css');
 });
 
+// one interactive 動手玩 slide per chapter with a sim: before the chapter's 今天帶走 summary, else after its last slide
+SIM.ns.forEach(n => {
+  const idx = S.map((x, i) => x.includes(`data-ch="${n}"`) ? i : -1).filter(i => i >= 0);
+  if (!idx.length) return;
+  const last = idx[idx.length - 1], at = S[last].includes('今天帶走') ? last : last + 1;
+  S.splice(at, 0, `<section class="slide ez sim-slide" data-ch="${n}"><div class="ez-in sim-slide-in">${simSlideInner(n)}</div></section>`);
+});
+if (SIM.ns.length) ezCss = (ezCss || read('src/slides-override/ez.css')) + '\n' + SIM.css;
+
 S.push(`<section class="slide slide-9">
   <div class="slide-header"><div class="nb-label nb-label-pink">決策表</div><h2 class="nb-heading-lg" style="margin-top:16px;">該用哪個檢定?</h2></div>
   <div class="team-grid g5">${D.map(d => `<div class="team-card"><div class="team-avatar">${no(d.ch)}</div><div class="team-name">${esc(d.test)}</div><div class="team-bio">${esc(d.q)}</div></div>`).join('')}</div></section>`);
@@ -264,7 +312,7 @@ S.push(`<section class="slide slide-10">
 const nav = read('src/slides.nav.js');
 const menu = (href, cur, home) => `    <a href="${home}">全書簡報(目錄與版本比對)</a>
 ${B.parts.map(p => `    <div class="ch-part" style="background:${PCOL[p.id]};">${esc(p.title)}</div>\n` + p.chapters.map(n => B.chapters.find(c => c.n === n)).filter(Boolean).map(c => `    <a href="${href(c)}"${c.n === cur ? ' class="here"' : ''}><b>${no(c.n)}</b>${esc(c.title_tw)}</a>`).join('\n')).join('\n')}`;
-function deck({ file, title, slides, up, menuHTML, extraCss = '', extraJs = '' }) {
+function deck({ file, title, slides, up, menuHTML, extraCss = '', extraJs = '', simHTML = '' }) {
   fs.mkdirSync(path.dirname(R(file)), { recursive: true });
   fs.writeFileSync(R(file), `<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -300,13 +348,13 @@ ${slides.join('\n\n')}
   <script>
 ${nav}${extraJs ? '\n' + extraJs : ''}
   </script>
-
+${simHTML ? simHTML + '\n' + SIM_MOUNT + '\n' : ''}
 </body>
 </html>
 `);
 }
 // full deck
-deck({ file: 'slides.html', title: '白話統計學 · 簡報', slides: S, up: '', menuHTML: menu(c => `#ch${c.n}`, 0, '#1'), extraCss: ezCss, extraJs: ezJs });
+deck({ file: 'slides.html', title: '白話統計學 · 簡報', slides: S, up: '', menuHTML: menu(c => `#ch${c.n}`, 0, '#1'), extraCss: ezCss, extraJs: ezJs, simHTML: simScripts(SIM.ns, {}) });
 // one standalone deck per chapter: slides/chNN.html
 fs.rmSync(R('slides'), { recursive: true, force: true });
 B.chapters.forEach((c, i) => {
@@ -318,10 +366,21 @@ B.chapters.forEach((c, i) => {
     <h2 class="close-title keepcase">第 ${c.n} 章<br>讀完了</h2>
     <p class="close-subtitle">${next ? `下一章:${esc(next.title_tw)}` : '全書 15 章到這裡結束。'}</p>
     <div class="close-row">${prev ? `<a class="close-btn alt" href="ch${no(prev.n)}.html">← 第 ${prev.n} 章</a>` : ''}${next ? `<a class="close-btn" href="ch${no(next.n)}.html">第 ${next.n} 章 →</a>` : `<a class="close-btn" href="../slides.html#ch1">回全書簡報</a>`}<a class="close-btn alt" href="../index.html#ch${c.n}">這一章的講義</a></div></div></section>`);
-  deck({ file: `slides/ch${no(c.n)}.html`, title: `CH${no(c.n)} ${c.title_tw} · 白話統計學`, slides: own, up: '../', menuHTML: menu(x => `ch${no(x.n)}.html`, c.n, '../slides.html') });
+  const simHere = SIM.ns.includes(c.n);
+  deck({ file: `slides/ch${no(c.n)}.html`, title: `CH${no(c.n)} ${c.title_tw} · 白話統計學`, slides: own, up: '../', menuHTML: menu(x => `ch${no(x.n)}.html`, c.n, '../slides.html'), extraCss: simHere ? (fs.existsSync(R('src/slides-override/ez.css')) ? read('src/slides-override/ez.css') + '\n' : '') + SIM.css : '', simHTML: simHere ? simScripts([c.n], {}) : '' });
   // a hand-made deck in src/slides-override/chNN.html replaces the generated one
   const ov = R(`src/slides-override/ch${no(c.n)}.html`);
-  if (fs.existsSync(ov)) fs.copyFileSync(ov, R(`slides/ch${no(c.n)}.html`));
+  if (fs.existsSync(ov)) {
+    let html = fs.readFileSync(ov, 'utf8');
+    if (simHere) { // add the 動手玩 slide before the deck's last slide (今天帶走) and inline the sim CSS/JS
+      const sec = `<section class="slide sim-slide"><div class="sim-slide-in">${simSlideInner(c.n)}</div></section>\n`;
+      const all = [...html.matchAll(/(?:<!--[^\n]*-->\s*)?<section class="slide[^"]*">/g)], last = all[all.length - 1];
+      const at = last && html.slice(last.index).includes('今天帶走') ? last.index : html.lastIndexOf('</main>');
+      html = html.slice(0, at) + sec + '  ' + html.slice(at);
+      html = html.replace('</head>', () => `<style>\n${SIM.css}\n</style>\n</head>`).replace(/<\/body>(?![\s\S]*<\/body>)/, () => `${simScripts([c.n], {})}\n${SIM_MOUNT}\n</body>`);
+    }
+    fs.writeFileSync(R(`slides/ch${no(c.n)}.html`), html);
+  }
 });
 
 // ---------------------------------------------------------------- Heptabase markdown cards
