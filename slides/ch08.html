@@ -1113,11 +1113,20 @@ SIMS[8] = {
     geom(false);
     let pts = [], hasOut = false, third = false, focusId = null, dragId = null;
 
-    // 虛構資料:年輕組運動多、血壓低;年長組運動少、血壓高。組內只有很弱的負相關。
+    // 虛構資料:年輕組運動多、血壓低;年長組運動少、血壓高。組內只有很弱的負相關:
+    // 每組的隨機誤差先扣掉和運動分鐘的直線關係、再縮放成固定 SD,所以不管怎麼重新抽,
+    // 組內 r 都很小(約 −.1 到 −.3),整體 r 約 −.6 到 −.9,第三變項的效果每次都看得到。
     const sample = r => {
       pts = []; let id = 1;
-      for (let i = 0; i < 7; i++) { const x = C.clamp(Math.round(r.normal(190, 45) / 5) * 5, 60, 295); pts.push({ id: id++, g: 'young', x, y: C.clamp(Math.round(122 - 0.03 * (x - 190) + r.normal(0, 6)), 102, 178) }); }
-      for (let i = 0; i < 7; i++) { const x = C.clamp(Math.round(r.normal(70, 35) / 5) * 5, 0, 200); pts.push({ id: id++, g: 'old', x, y: C.clamp(Math.round(146 - 0.03 * (x - 70) + r.normal(0, 7)), 102, 178) }); }
+      const grp = (g, mx, sdx, lo, hi, my, sde) => {
+        const xs = Array.from({ length: 7 }, () => C.clamp(Math.round(r.normal(mx, sdx) / 5) * 5, lo, hi));
+        let e = xs.map(() => r.normal(0, 1)); const xm = S.mean(xs), em = S.mean(e);
+        const sxx = xs.reduce((s, x) => s + (x - xm) ** 2, 0), sxe = xs.reduce((s, x, i) => s + (x - xm) * (e[i] - em), 0);
+        e = e.map((v, i) => v - em - (sxx > 0 ? sxe / sxx * (xs[i] - xm) : 0));
+        const k = sde / (Math.sqrt(e.reduce((s, v) => s + v * v, 0) / (xs.length - 1)) || 1);
+        xs.forEach((x, i) => pts.push({ id: id++, g, x, y: C.clamp(Math.round(my - 0.03 * (x - mx) + e[i] * k), 102, 178) }));
+      };
+      grp('young', 190, 45, 60, 295, 122, 6); grp('old', 70, 35, 0, 200, 146, 7);
     };
     sample(ctx.rng);
     const all = () => hasOut ? pts.concat(OUT) : pts;
@@ -1127,6 +1136,7 @@ SIMS[8] = {
 
     el.innerHTML = C.svg({ w: W, h: H, label: '散布圖:橫軸每週運動分鐘,縱軸收縮壓,每個圓點是一位民眾,可以拖曳', cls: 'sim-drag' });
     const svg = el.querySelector('svg');
+    svg.setAttribute('role', 'group'); // 裡面的圓點是可操作的 role=slider,外層不能是 role=img(img 的子元素會被輔助科技忽略)
     const outBtn = C.btn('加入離群值', () => { hasOut = !hasOut; if (!hasOut && focusId === 'out') focusId = null; update(); }, { pressed: false });
     const thirdBtn = C.btn('第三變項:年齡', () => { third = !third; update(); }, { pressed: false, cls: 'sim-btn-ghost' });
     ctx.tools.append(outBtn, thirdBtn);
@@ -1160,7 +1170,7 @@ SIMS[8] = {
       let html = C.nums([['人數', n + ' 人'], ['r', C.fmtR(r), 'pink'], ['r²', C.fmtR(r * r), 'yel'], ['顯著性(df = ' + (n - 2) + ')', C.fmtP(p), 'blue']]);
       if (!Number.isFinite(r)) { ctx.result(html + C.plain('圓點排成一直線(橫的或直的)時 r 算不出來,拖開一點再看。')); return; }
       const pct = Math.round(r * r * 100);
-      let txt = `r = ${C.fmtR(r)}:${dir(r)},強度${strength(r)}。r² = ${C.fmtR(r * r)},運動分鐘數和收縮壓共享約 ${pct}% 的變異,其餘 ${100 - pct}% 跟運動無關。`;
+      let txt = `r = ${C.fmtR(r)}:${dir(r)},強度${strength(r)}。r² = ${C.fmtR(r * r)},運動分鐘數和收縮壓共享約 ${pct}% 的變異,其餘 ${100 - pct}% 無法用這條直線關係說明。`;
       if (hasOut) {
         const r0 = rOf(pts);
         txt += ` 加入離群值前 r = ${C.fmtR(r0)},加入後 ${C.fmtR(r)}:只多 1 個人,r 就${Math.abs(r) < Math.abs(r0) ? '往 0 靠近' : '變了'} ${C.fmt(Math.abs(r - r0), 2)}。`;
@@ -1168,7 +1178,11 @@ SIMS[8] = {
       if (third) {
         const ry = rOf(pts.filter(q => q.g === 'young')), ro = rOf(pts.filter(q => q.g === 'old'));
         html += `<p>年輕組內 r = <b>${C.fmtR(ry)}</b>,年長組內 r = <b>${C.fmtR(ro)}</b>${hasOut ? '(不含離群值)' : ''}。</p>`;
-        txt = `不分年齡時 r = ${C.fmtR(rOf(pts))}${hasOut ? '(不含離群值)' : ''};分開看每個年齡層,r 小很多。年長者運動少、血壓也偏高,年齡同時影響兩個變項,讓整體看起來關係很強。這就是第三變項:相關不等於「運動降低了這麼多血壓」。`;
+        const r0 = rOf(pts), wMax = Math.max(Math.abs(ry), Math.abs(ro));
+        txt = `不分年齡時 r = ${C.fmtR(r0)}${hasOut ? '(不含離群值)' : ''};`;
+        txt += Number.isFinite(wMax) && wMax < Math.abs(r0) * 0.6
+          ? '分開看每個年齡層,r 小很多。年長者運動少、血壓也偏高,年齡同時影響兩個變項,讓整體看起來關係很強。這就是第三變項:相關不等於「運動降低了這麼多血壓」。'
+          : '分開看每個年齡層,把組內 r 和整體 r 比一比:組內 r 比整體小越多,整體的關係就有越大一部分是年齡造成的(第三變項)。每組只有 7 人,組內 r 很容易被拖動的點左右。';
       }
       ctx.result(html + C.plain(txt));
     }

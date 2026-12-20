@@ -1102,7 +1102,7 @@ SIMS[10] = {
   title: '三種衛教方式的滿意度:組間差距 vs 組內雜訊',
   hint: '拉兩條拉桿,看 SS 長條和 F 怎麼變',
   predict: {
-    q: '三種衛教方式的平均滿意度不動(虛構資料),只讓每一組裡病人的分數更分散(組內 SD 變大),F 值會怎樣?',
+    q: '三種衛教方式的平均滿意度本來就有一些差距(虛構資料)。平均數不動,只讓每一組裡病人的分數更分散(組內 SD 變大),F 值會怎樣?',
     choices: ['變大', '變小', '不變'],
     answer: 1,
     why: 'F = 組間均方 ÷ 組內均方。組平均數沒動,分子不變;組內越分散,分母越大,F 就變小。組平均數的差距被組內雜訊淹沒了。',
@@ -1111,11 +1111,11 @@ SIMS[10] = {
 
   mount(el, ctx) {
     const C = ctx.C, S = C.stats, D = C.dist, { INK, BLUE, PINK, YEL, GRN, LILAC, GREY } = C.COL;
-    const NG = 8, K = 3, G0 = 60, OFF = [-1, 0.35, 0.65];
+    const NG = 8, K = 3, G0 = 55, OFF = [-1, 0.35, 0.65];
     const NAMES = ['口頭', '單張', '影片'], FILLS = [YEL, GRN, LILAC];
     let spread = 6, wsd = 8, z = [], jit = [];
     let W = 520, H = 256, fs = 12, sy, colX, narrow = false, BY1 = 214, BX = 440;
-    const YMIN = 20, YMAX = 100;
+    const YMIN = 0, YMAX = 100; // 總平均 55:組間差距、組內 SD 都拉到最大時,分數仍落在 0–100 之內
     const geom = nar => {
       narrow = nar; W = nar ? 360 : 520; H = nar ? 340 : 256; fs = nar ? 15 : 12;
       const sl = !nar && ctx.mode === 'slide'; // 簡報寬版:比較扁,一頁才放得下
