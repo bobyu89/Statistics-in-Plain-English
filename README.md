@@ -46,4 +46,4 @@ node scripts/build.mjs
 
 ## 致謝
 
-簡報樣板是 [beautiful-html-templates](https://github.com/zarazhangrui/beautiful-html-templates) 的 **BlockFrame**(MIT,© 2026 Zara Zhang)。`src/blockframe.css` 是原樣板的 CSS;為了顯示中文,build 時在字體清單後面加上 Noto Sans TC,並在 `src/slides.extra.css` 補了比較表等幾個原樣板沒有的版型。
+簡報樣板是 [beautiful-html-templates](https://github.com/zarazhangrui/beautiful-html-templates) 的 **BlockFrame**(MIT,© 2026 Zara Zhang)。授權全文見 [`LICENSE-BlockFrame`](LICENSE-BlockFrame)。`src/blockframe.css` 是原樣板的 CSS;為了顯示中文,build 時在字體清單後面加上 Noto Sans TC,並在 `src/slides.extra.css` 補了比較表等幾個原樣板沒有的版型。
