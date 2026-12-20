@@ -1538,7 +1538,7 @@
 </head>
 <body>
 
-  <div class="slide-counter" id="slideCounter">01 / 257</div>
+  <div class="slide-counter" id="slideCounter">01 / 260</div>
   <a class="nb-label home-link" href="index.html">← 學習計畫</a>
   <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
   <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
@@ -2794,6 +2794,8 @@
     </div>
   </div></section>
 
+<section class="slide ez sim-slide" data-ch="5"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 05</span><h2>國考模擬考 vs. OSCE:哪一科考得「相對」比較好?</h2><div class="sim-host" data-sim-mount="5" data-sim-mode="slide"></div></div></section>
+
 <section class="slide ez ez-pink" data-ch="5"><div class="ez-in">
     <div class="cover">
       <span class="tag">今天帶走</span>
@@ -3025,6 +3027,8 @@
       <details><summary>4. 樣本從 100 人變成 400 人（s 不變），標準誤會怎樣？</summary><p>√400 ÷ √100 = 2，標準誤變成原來的一半。</p></details>
     </div>
   </div></section>
+
+<section class="slide ez sim-slide" data-ch="6"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 06</span><h2>抽 100 次平均住院天數:樣本越大,平均數晃得越少</h2><div class="sim-host" data-sim-mount="6" data-sim-mode="slide"></div></div></section>
 
 <section class="slide ez ez-pink" data-ch="6"><div class="ez-in">
     <div class="cover">
@@ -3264,6 +3268,8 @@
       <details><summary>4. 新敷料癒合快 0.2 天，p &lt; 0.05，病房要馬上換嗎？</summary><p>不一定。先看效應量和信賴區間，再想值不值得改常規、多花成本。</p></details>
     </div>
   </div></section>
+
+<section class="slide ez sim-slide" data-ch="7"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 07</span><h2>衛教能降焦慮嗎?p value、效應量、信賴區間三個一起看</h2><div class="sim-host" data-sim-mount="7" data-sim-mode="slide"></div></div></section>
 
 <section class="slide ez ez-pink" data-ch="7"><div class="ez-in">
     <div class="cover">
@@ -8458,6 +8464,419 @@ SIMS[4] = {
     ctx.onResize(w => { const nar = w < 460; if (nar !== narrow) { geom(nar); render(); } });
     ctx.onReveal(() => update());
     update();
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch05.js */
+(function () {
+// CH05 z 分數:同一位學員的國考模擬考與 OSCE 臨床技能考,平均數和 SD 不同。
+// 拖曳(或拉桿)改原始分數,看 z 分數與百分位;切到「z 分數軸」時兩條曲線疊成同一條標準常態。
+// 資料全部是虛構的練習數字;百分位假設成績近似常態。
+SIMS[5] = {
+  title: '國考模擬考 vs. OSCE:哪一科考得「相對」比較好?',
+  hint: '拖曳圓點或拉桿改分數;切換橫軸看標準化',
+  predict: {
+    q: '學員在國考模擬考得 74 分(全班平均 62、SD 8),OSCE 臨床技能考得 82 分(平均 75、SD 5)。跟同學比,哪一科相對表現比較好?',
+    choices: ['國考模擬考', 'OSCE(原始分數比較高)', '兩科一樣好'],
+    answer: 0,
+    why: '國考高出平均 12 分 = 1.50 個 SD;OSCE 只高出 7 分 = 1.40 個 SD。原始分數高不代表名次前面,要除以各自的 SD 才能比。',
+  },
+  takeaway: 'z = (原始分數 − 平均數) ÷ SD:換成「離平均幾個 SD」,不同量尺的分數才能放在一起比。',
+
+  mount(el, ctx) {
+    const C = ctx.C, D = C.dist, { INK, BLUE, PINK, YEL, GRN, LILAC } = C.COL;
+    // 兩科(虛構):國考模擬考 平均 62、SD 8;OSCE 平均 75、SD 5
+    const EX = [
+      { key: 'a', name: '國考模擬考', short: '國考', m: 62, s: 8, fill: BLUE, x: 74 },
+      { key: 'b', name: 'OSCE', short: 'OSCE', m: 75, s: 5, fill: LILAC, x: 82 },
+    ];
+    const RAW0 = 30, RAW1 = 100, Z0 = -3.6, Z1 = 3.6;
+    let W = 520, H = 234, fs = 12, narrow = false;
+    let k = 0, mode = 0, cancel = () => {}, focusKey = null, dragKey = null;
+    const zOf = e => (e.x - e.m) / e.s;
+    const pct = e => 100 * D.normCdf(zOf(e));
+    const sgn = (v, d) => (v > 0 ? '+' : '') + C.fmt(v, d);
+
+    el.innerHTML = C.svg({ w: W, h: H, label: '兩科成績的常態曲線,圓點是學員的分數,可以左右拖曳', cls: 'sim-drag' });
+    const svg = el.querySelector('svg');
+    // 兩根拉桿(寬版並排,窄版上下排)
+    const sls = EX.map(e => C.slider({ label: e.name, min: RAW0 + 10, max: RAW1, step: 1, value: e.x, fmt: v => v + ' 分', onInput: v => { e.x = v; update(); } }));
+    const row = C.h('div', { class: 'sim-row ch05-sls' }, sls.map(s => s.el));
+    sls.forEach(s => { s.el.style.flex = '1 1 220px'; s.el.style.marginTop = '0'; });
+    row.style.alignItems = 'stretch'; row.style.gap = '0 18px'; row.style.marginTop = '6px';
+    el.append(row);
+    const seg = C.seg([{ v: 0, label: '原始分數軸' }, { v: 1, label: 'z 分數軸' }], 0, v => setMode(v), { label: '橫軸' });
+    ctx.tools.append(seg.el);
+    ctx.reroll(r => {
+      EX.forEach((e, i) => { e.x = C.clamp(Math.round(r.normal(e.m, e.s)), RAW0 + 10, RAW1); sls[i].set(e.x, true); });
+      update();
+    }, '換一位學員');
+
+    // ---- 座標:k = 0 原始分數軸、k = 1 z 分數軸,中間補間
+    const geom = () => {
+      W = narrow ? 360 : ctx.mode === 'slide' ? 580 : 520; H = narrow ? 306 : 234; fs = narrow ? 15 : 12;
+    };
+    const L = () => narrow ? 14 : 18, Rr = () => W - (narrow ? 14 : 18);
+    const sxRaw = v => C.scale(RAW0, RAW1, L(), Rr())(v);
+    const sxZ = z => C.scale(Z0, Z1, L(), Rr())(z);
+    const xOf = (e, v) => (1 - k) * sxRaw(v) + k * sxZ((v - e.m) / e.s);
+    const vOf = (e, px) => { // 反推:x 是 v 的線性函數
+      const a = xOf(e, 0), b = xOf(e, 1) - a; return (px - a) / b;
+    };
+    // 每一列:標題(窄版自己一行)、分數膠囊、曲線、刻度
+    const rowBase = i => narrow ? [116, 260][i] : [86, 194][i];
+    const pillY = i => narrow ? [26, 170][i] : [4, 112][i];
+    const titleY = i => narrow ? [18, 162][i] : [20, 128][i];
+    const peakH = () => narrow ? 60 : 52;
+    const minS = Math.min(...EX.map(e => e.s));
+    const yAmp = e => peakH() * ((1 - k) * (minS / e.s) + k); // 原始軸:面積相同 → SD 小的比較高
+    const yOf = (e, v, i) => rowBase(i) - yAmp(e) * Math.exp(-0.5 * ((v - e.m) / e.s) ** 2);
+
+    function curvePath(e, i, upTo) {
+      const zs = [], n = 90, z1 = upTo === undefined ? Z1 : Math.min(Z1, upTo);
+      if (z1 <= Z0) return '';
+      for (let j = 0; j <= n; j++) zs.push(Z0 + (z1 - Z0) * j / n);
+      const pts = zs.map(z => { const v = e.m + z * e.s; return `${xOf(e, v).toFixed(1)} ${yOf(e, v, i).toFixed(1)}`; });
+      if (upTo === undefined) return 'M' + pts.join(' L');
+      const v0 = e.m + Z0 * e.s, v1 = e.m + z1 * e.s;
+      return `M${xOf(e, v0).toFixed(1)} ${rowBase(i)} L${pts.join(' L')} L${xOf(e, v1).toFixed(1)} ${rowBase(i)} Z`;
+    }
+
+    function render() {
+      const show = ctx.isRevealed();
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      let g = '';
+      EX.forEach((e, i) => {
+        const base = rowBase(i), z = zOf(e), x = xOf(e, e.x), on = focusKey === e.key || dragKey === e.key;
+        // 百分位面積(猜完才畫)
+        if (show) g += C.P(curvePath(e, i, z), { fill: YEL, c: 'none', w: 0 });
+        g += C.P(curvePath(e, i), { w: 1.8 });
+        // 平均數虛線
+        g += C.L(+xOf(e, e.m).toFixed(1), base, +xOf(e, e.m).toFixed(1), base - yAmp(e) - 2, { dash: '4 3', c: '#555', w: 1.2 });
+        // 橫軸與刻度:k < .5 標原始分數,k ≥ .5 標 z
+        g += C.L(L(), base, Rr(), base);
+        if (k < 0.5) C.ticks(RAW0, RAW1, narrow ? 7 : 7).forEach(t => { const tx = +xOf(e, t).toFixed(1); if (tx < L() - 1 || tx > Rr() + 1) return; g += C.L(tx, base, tx, base + 4) + C.T(tx, base + 6 + fs, t, { size: fs, fill: '#333' }); });
+        else [-3, -2, -1, 0, 1, 2, 3].forEach(t => { const tx = +xOf(e, e.m + t * e.s).toFixed(1); g += C.L(tx, base, tx, base + 4) + C.T(tx, base + 6 + fs, (t > 0 ? '+' : '') + C.fmt(t, 0), { size: fs, fill: '#333' }); });
+        // 學員分數:直線 + 圓點(role=slider)+ 膠囊;寬版標題和膠囊同一行、分站兩邊
+        const yTop = yOf(e, e.x, i), title = `${e.name}:平均 ${e.m}、SD ${e.s}`, tw = [...title].length * fs * 0.98;
+        const lab = show ? `${e.x} 分 · z ${sgn(z, 2)} · ${pct(e) > 99.5 ? '>99' : pct(e) < 0.5 ? '<1' : C.fmt(pct(e), 0)}%` : `${e.x} 分`;
+        let within = [2, W - 2], tx = L(), ta = 'start';
+        if (!narrow) { if (x > W / 2) within = [L() + tw + 8, W - 2]; else { tx = Rr(); ta = 'end'; within = [2, Rr() - tw - 8]; } }
+        g += C.T(+tx.toFixed(1), titleY(i), title, { size: fs, w: 700, a: ta });
+        g += C.L(+x.toFixed(1), pillY(i) + 22, +x.toFixed(1), +(yTop - 3).toFixed(1), { dash: '2 3', c: '#777', w: 1.1 });
+        g += C.L(+x.toFixed(1), base, +x.toFixed(1), +(yTop - 1).toFixed(1), { w: 2.2, c: INK });
+        g += C.pill(x, pillY(i), lab, show ? e.fill : '#fff', { size: fs, within });
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-k="${e.key}" tabindex="0" role="slider" aria-label="${e.name}的原始分數" aria-valuemin="${RAW0 + 10}" aria-valuemax="${RAW1}" aria-valuenow="${e.x}" aria-valuetext="${e.x} 分">${C.Cc(x.toFixed(1), base, narrow ? 8 : 7, { fill: PINK, w: 1.8 })}</g>`;
+      });
+      g += C.T(W / 2, H - 5, k < 0.5 ? '原始分數(分)' : 'z 分數(離平均幾個 SD)', { size: fs, fill: '#444' });
+      svg.innerHTML = g;
+      if (focusKey) { const f = svg.querySelector(`[data-k="${focusKey}"]`); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
+    }
+
+    function results() {
+      const [a, b] = EX, za = zOf(a), zb = zOf(b), pa = pct(a), pb = pct(b);
+      const p1 = p => p >= 99.95 ? '>99.9' : p < 0.05 ? '<0.1' : C.fmt(p, 1); // 不要顯示成 100.0 或 0.0
+      let html = C.nums([
+        [`${a.short} z`, sgn(za, 2), 'blue'], [`${a.short} 百分位`, p1(pa), 'blue'],
+        [`${b.short} z`, sgn(zb, 2), 'lilac'], [`${b.short} 百分位`, p1(pb), 'lilac'],
+      ]);
+      const d = (e, z) => e.x === e.m ? `${e.name} ${e.x} 分剛好等於平均,z = 0` : `${e.name} ${e.x} 分${e.x > e.m ? '高' : '低'}於平均 ${Math.abs(e.x - e.m)} 分 = ${C.fmt(Math.abs(z), 2)} 個 SD`;
+      const gap = Math.abs(za - zb);
+      const win = gap < 0.005 ? '兩科相對位置一樣' : `${za > zb ? a.name : b.name}相對比較好`;
+      const rawHi = a.x === b.x ? '' : `(雖然原始分數是 ${a.x > b.x ? a.name : b.name} 比較高)`;
+      const pt = p => p > 99.5 ? '超過 99%' : p < 0.5 ? '不到 1%' : `約 ${C.fmt(p, 0)}%`;
+      html += C.plain(`${d(a, za)};${d(b, zb)}。所以${win}${gap < 0.005 || (za > zb) === (a.x > b.x) ? '' : rawHi}。百分位假設成績近似常態:${a.name}贏過${pt(pa)}的同學,${b.name} ${pt(pb)}。`);
+      ctx.result(html);
+    }
+    function update() { render(); results(); }
+    function setMode(v) {
+      mode = v; cancel();
+      cancel = C.tween(k, v, 550, t => { k = t; render(); });
+    }
+
+    // ---- 拖曳:抓最近的圓點(或點在哪一列就抓那一列)
+    const toPt = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+    const setScore = (e, v) => { e.x = C.clamp(Math.round(v), RAW0 + 10, RAW1); sls[EX.indexOf(e)].set(e.x, true); };
+    // 手機:直向滑動照樣捲頁(touch-action: pan-y),只有橫向拖曳或點一下才改分數
+    svg.style.touchAction = 'pan-y';
+    let grab = 0, pend = null;
+    const startDrag = (e, ev, off) => { dragKey = e.key; focusKey = e.key; grab = off; try { svg.setPointerCapture(ev.pointerId); } catch (_) {} };
+    svg.addEventListener('pointerdown', ev => {
+      const p = toPt(ev); if (!p) return;
+      let best = null, bd = 40;
+      EX.forEach((e, i) => { const d = Math.hypot(xOf(e, e.x) - p.x, (rowBase(i) - 16) - p.y) * 0.6; if (d < bd) { bd = d; best = e; } });
+      if (best) { ev.preventDefault(); startDrag(best, ev, xOf(best, best.x) - p.x); render(); return; } // 抓住圓點:分數先不動
+      // 點在曲線那一列:滑鼠直接跳過去;觸控等確定是橫向拖曳或點一下才跳
+      const row = EX[p.y < (rowBase(0) + rowBase(1) - peakH()) / 2 ? 0 : 1];
+      if (ev.pointerType === 'mouse') { ev.preventDefault(); startDrag(row, ev, 0); setScore(row, vOf(row, p.x)); update(); }
+      else pend = { e: row, x: p.x, y: p.y, id: ev.pointerId };
+    });
+    svg.addEventListener('pointermove', ev => {
+      const p = toPt(ev); if (!p) return;
+      if (pend && ev.pointerId === pend.id && Math.abs(p.x - pend.x) > 8 && Math.abs(p.x - pend.x) > Math.abs(p.y - pend.y)) { const e = pend.e; pend = null; startDrag(e, ev, 0); }
+      if (!dragKey) return; const e = EX.find(q => q.key === dragKey); setScore(e, vOf(e, p.x + grab)); update();
+    });
+    const end = () => { if (!dragKey) return; dragKey = null; update(); };
+    svg.addEventListener('pointerup', ev => { if (pend && ev.pointerId === pend.id) { const e = pend.e, x = pend.x; pend = null; focusKey = e.key; setScore(e, vOf(e, x)); update(); return; } end(); });
+    svg.addEventListener('pointercancel', () => { pend = null; end(); });
+    svg.addEventListener('keydown', ev => {
+      const t = ev.target.closest && ev.target.closest('.sim-dot'); if (!t) return;
+      const e = EX.find(q => q.key === t.dataset.k); if (!e) return;
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[ev.key];
+      if (step === undefined && ev.key !== 'Home' && ev.key !== 'End') return;
+      ev.preventDefault(); focusKey = e.key;
+      setScore(e, ev.key === 'Home' ? RAW0 + 10 : ev.key === 'End' ? RAW1 : e.x + step); update();
+    });
+    svg.addEventListener('focusin', ev => { const t = ev.target.closest && ev.target.closest('.sim-dot'); if (t && focusKey !== t.dataset.k) { focusKey = t.dataset.k; render(); } });
+    svg.addEventListener('focusout', () => setTimeout(() => { if (focusKey && !dragKey && !svg.contains(document.activeElement)) { focusKey = null; render(); } }, 0));
+
+    geom();
+    ctx.onResize(w => { const nar = w < 460; if (nar !== narrow) { narrow = nar; geom(); render(); } });
+    ctx.onReveal(() => update());
+    update();
+    return { destroy() { cancel(); } };
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch06.js */
+(function () {
+// CH06 標準誤:從右偏的「住院天數」母體(1000 位虛構病人)抽出放回,每次抽 n 位算平均數,
+// 抽 100 次把平均數疊成直方圖(平均數的抽樣分布)。拉 n,看 SE = σ/√n 和直方圖寬度一起變。
+// 資料全部是虛構的練習數字。
+SIMS[6] = {
+  title: '抽 100 次平均住院天數:樣本越大,平均數晃得越少',
+  hint: '拉 n 換樣本大小,按「抽 100 次」累積',
+  predict: {
+    q: '每次從病房母體抽 n 位病人,算平均住院天數。n 從 25 人增加到 100 人(4 倍),平均數的標準誤(SE)會變成原來的多少?',
+    choices: ['四分之一', '一半', '差不多不變', '變成 2 倍'],
+    answer: 1,
+    why: 'SE = σ ÷ √n。n 變 4 倍,分母 √n 只變 2 倍,所以 SE 剩一半:要讓 SE 減半,樣本要變 4 倍。',
+  },
+  takeaway: 'SE = σ ÷ √n 是「樣本平均數」的 SD:n 越大,平均數越不會晃;但 n 要變 4 倍,SE 才減半。',
+
+  mount(el, ctx) {
+    const C = ctx.C, D = C.dist, S = C.stats, { INK, BLUE, PINK, YEL, GRN, LILAC } = C.COL;
+    // 虛構母體:1000 位病人的住院天數(1–20 天,右偏)。μ = 5.368、σ = 3.2586(母體 SD,分母 N)
+    const COUNTS = [40, 120, 170, 160, 130, 100, 75, 55, 40, 30, 22, 16, 12, 9, 7, 5, 4, 2, 2, 1];
+    const N = COUNTS.reduce((a, b) => a + b, 0);
+    const MU = COUNTS.reduce((a, f, i) => a + f * (i + 1), 0) / N;
+    const SIG = Math.sqrt(COUNTS.reduce((a, f, i) => a + f * (i + 1 - MU) ** 2, 0) / N);
+    const CUM = []; COUNTS.reduce((a, f, i) => (CUM[i] = a + f), 0);
+    const draw1 = r => { const u = r() * N; let i = 0; while (CUM[i] <= u) i++; return i + 1; }; // 抽出放回
+    const XMAX = 20.5, MAXK = 2000;
+    // 平均數只可能是 1/n 的整數倍:每組放整數個可能值(約 0.25 天寬),直方圖才不會一格高一格低
+    const perBin = () => Math.max(1, Math.round(0.25 * n));
+
+    let W = 520, H = 240, fs = 12, narrow = false;
+    let n = 25, means = [], shownK = 0, cancel = () => {}, seed = ctx.seed;
+    let runRng = ctx.rng;
+    const sampleMean = (r, m) => { let s = 0; for (let j = 0; j < m; j++) s += draw1(r); return s / m; };
+    const fresh = () => { cancel(); const r = C.rng(seed * 1009 + n); runRng = r; means = Array.from({ length: 100 }, () => sampleMean(r, n)); shownK = means.length; };
+
+    el.innerHTML = C.svg({ w: W, h: H, label: '上:母體住院天數直方圖;下:抽出的樣本平均數直方圖' });
+    const svg = el.querySelector('svg');
+    const sl = C.slider({ label: '每次抽幾位病人 n', min: 1, max: 100, step: 1, value: n, fmt: v => v + ' 人', onInput: v => { n = v; fresh(); update(); } });
+    el.append(sl.el);
+    const more = C.btn('抽 100 次', () => addMore(100));
+    const clr = C.btn('清空', () => { cancel(); means = []; shownK = 0; update(); }, { cls: 'sim-btn-ghost' });
+    ctx.tools.append(more, clr);
+    ctx.reroll((r, s) => { seed = s; fresh(); update(); }, '重新抽');
+
+    function addMore(k) {
+      cancel();
+      means = means.slice(0, shownK);
+      const add = Math.min(k, MAXK - means.length); if (add <= 0) return;
+      const from = means.length;
+      for (let j = 0; j < add; j++) means.push(sampleMean(runRng, n));
+      cancel = C.tween(from, means.length, 900, v => { shownK = Math.round(v); update(); });
+    }
+
+    const geom = () => { W = narrow ? 360 : ctx.mode === 'slide' ? 580 : 520; H = narrow ? 312 : 240; fs = narrow ? 15 : 12; };
+    function render() {
+      const show = ctx.isRevealed(), L = narrow ? 14 : 18, R = W - (narrow ? 12 : 16);
+      const sx = C.scale(0, XMAX, L, R);
+      const popTop = narrow ? 34 : 28, popBase = narrow ? 92 : 76;
+      const mTop = narrow ? 152 : 118, mBase = H - (narrow ? 44 : 38);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      let g = '';
+      // 母體
+      const cmax = Math.max(...COUNTS), bw = sx(1) - sx(0);
+      g += C.T(L, popTop - 12, `母體:${N} 位病人(右偏) μ = ${C.fmt(MU, 2)}、σ = ${C.fmt(SIG, 2)} 天`, { size: fs, a: 'start', w: 700 });
+      COUNTS.forEach((f, i) => { const h = (popBase - popTop) * f / cmax; g += C.R(+(sx(i + 1) - bw * 0.42).toFixed(1), +(popBase - h).toFixed(1), +(bw * 0.84).toFixed(1), +h.toFixed(1), { fill: BLUE, w: 1.1 }); });
+      g += C.L(L, popBase, R, popBase);
+      g += C.L(+sx(MU).toFixed(1), popTop - 4, +sx(MU).toFixed(1), popBase, { dash: '4 3', w: 1.4 });
+      // 抽出的平均數
+      const list = means.slice(0, shownK), k = list.length;
+      const j = perBin(), BIN = j / n, bins = new Map(); list.forEach(m => { const b = Math.floor(Math.round(m * n) / j); bins.set(b, (bins.get(b) || 0) + 1); });
+      const bmax = Math.max(8, ...bins.values());
+      const sy = c => mBase - (mBase - mTop - 6) * c / bmax;
+      g += C.T(L, mTop - 8, k ? `抽了 ${k} 次,每次 n = ${n} 位的平均數` : `按「抽 100 次」:每次抽 n = ${n} 位算平均數`, { size: fs, a: 'start', w: 700 });
+      bins.forEach((c, b) => { const x0 = sx((b * j - 0.5) / n), x1 = sx(((b + 1) * j - 0.5) / n); g += C.R(+x0.toFixed(1), +sy(c).toFixed(1), +(x1 - x0).toFixed(2), +(mBase - sy(c)).toFixed(1), { fill: PINK, w: 0.9 }); });
+      const se = SIG / Math.sqrt(n);
+      if (show && k) {
+        // 理論抽樣分布 N(μ, SE²) 換成次數:k × 組距 × 密度
+        g += C.P(C.curve(x => k * BIN * D.normPdf(x, MU, se), sx, sy, Math.max(0, MU - 4.2 * se), Math.min(XMAX, MU + 4.2 * se), 160), { w: 2, c: INK });
+        g += C.R(+sx(MU - se).toFixed(1), mTop - 2, +(sx(MU + se) - sx(MU - se)).toFixed(1), +(mBase - mTop + 2).toFixed(1), { fill: YEL, w: 0, op: 0.35 });
+        g += C.pill(W, narrow ? mTop - 2 : mTop - 24, `±1 SE = ±${C.fmt(se, 2)}`, YEL, { size: fs, within: [2, W - 2] });
+      }
+      g += C.L(+sx(MU).toFixed(1), mTop - 2, +sx(MU).toFixed(1), mBase, { dash: '4 3', w: 1.4 });
+      g += C.axisX(sx, mBase, C.ticks(0, 20, narrow ? 4 : 10), { size: fs, lsize: fs, label: '住院天數(天)', x0: L, x1: R });
+      svg.innerHTML = g;
+    }
+    function results() {
+      const list = means.slice(0, shownK), k = list.length, se = SIG / Math.sqrt(n);
+      const obs = k > 1 ? S.sd(list) : NaN, mm = k ? S.mean(list) : NaN;
+      let html = C.nums([['SE = σ ÷ √n', C.fmt(se, 2) + ' 天', 'pink'], ['實際的 SD', k > 1 ? C.fmt(obs, 2) + ' 天' : '—', 'yel'], ['平均數的平均', k ? C.fmt(mm, 2) + ' 天' : '—', 'blue']]);
+      const se25 = SIG / 5, se100 = SIG / 10;
+      const inside = k ? list.filter(m => Math.abs(m - MU) <= se).length / k : 0;
+      html += C.plain(k > 1
+        ? `每次抽 ${n} 位,平均數大多落在 ${C.fmt(MU, 2)} ± ${C.fmt(se, 2)} 天(這 ${k} 次有 ${C.fmt(100 * inside, 0)}%),實際 SD ${C.fmt(obs, 2)} 和 SE 很接近。n = 25 時 SE ${C.fmt(se25, 2)},n = 100 時 ${C.fmt(se100, 2)}:人數 4 倍,SE 剩一半。${n >= 25 ? '母體右偏,平均數卻接近鐘形(中央極限定理)。' : 'n 很小時還看得出母體的右偏。'}`
+        : `SE = ${C.fmt(SIG, 2)} ÷ √${n} = ${C.fmt(se, 2)} 天。按「抽 100 次」,看抽出來的平均數散得多開。`);
+      ctx.result(html);
+    }
+    function update() { more.disabled = means.length >= MAXK && shownK >= means.length; render(); results(); }
+
+    fresh();
+    geom();
+    ctx.onResize(w => { const nar = w < 460; if (nar !== narrow) { narrow = nar; geom(); render(); } });
+    ctx.onReveal(() => update());
+    update();
+    return { destroy() { cancel(); } };
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch07.js */
+(function () {
+// CH07 顯著、效應量、信賴區間:衛教組 vs. 對照組的焦慮分數(獨立兩組,SD 10 分)。
+// 拉「真實差異」和「每組人數」,同一個研究重複做 20 次:看 p value、Cohen d、95% CI,
+// 以及 20 條 CI 有幾條蓋住真實差異(長期約 95%)。資料全部是虛構的練習數字。
+SIMS[7] = {
+  title: '衛教能降焦慮嗎?p value、效應量、信賴區間三個一起看',
+  hint: '拉真實差異與人數;按「重複實驗 20 次」看 CI 怎麼跳',
+  predict: {
+    q: '衛教研究每組 5000 人,衛教組焦慮分數只比對照組低 1 分(SD 10,d = 0.1)。結果最可能是?',
+    choices: ['顯著,而且臨床上很有意義', '顯著,但差異小到臨床上意義不大', '不顯著,因為差異太小', '不顯著,因為人數太多'],
+    answer: 1,
+    why: 'SE 只有 0.2 分,差 1 分就是 t ≈ 5、p < .001;但 d = 0.1 很小,病人幾乎感覺不到。顯著不等於重要。',
+  },
+  takeaway: 'p value 看是不是巧合,Cohen d 看差多大,95% CI 看真實差異可能落在哪:三個一起看。',
+
+  mount(el, ctx) {
+    const C = ctx.C, D = C.dist, { INK, BLUE, PINK, YEL, GRN, LILAC, GREY } = C.COL;
+    const SD = 10, REPS = 20;
+    const NS = [5, 8, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 1000, 2000, 5000];
+    let delta = 5, ni = NS.indexOf(20), seed = ctx.seed;
+    let W = 520, H = 222, fs = 12, narrow = false;
+    let reps = [], cum = { k: 0, cover: 0, sig: 0 };
+    // 每次實驗只存標準化資料的摘要(z 分數的平均數與離均差平方和);改 Δ 只是平移,改 n 才重抽
+    const simulate = r => {
+      const n = NS[ni];
+      reps = Array.from({ length: REPS }, () => {
+        let sc = 0, se = 0; const c = new Float64Array(n), e = new Float64Array(n);
+        for (let j = 0; j < n; j++) { c[j] = r.normal(); e[j] = r.normal(); sc += c[j]; se += e[j]; }
+        const mc = sc / n, me = se / n; let ssc = 0, sse = 0;
+        for (let j = 0; j < n; j++) { ssc += (c[j] - mc) ** 2; sse += (e[j] - me) ** 2; }
+        return { mc, me, ssc, sse };
+      });
+    };
+    // 一次實驗的結果:對照組 μ = 50、衛教組 μ = 50 − Δ;差異 = 對照組 − 衛教組(正值 = 衛教後焦慮較低)
+    const stat = q => {
+      const n = NS[ni], df = 2 * n - 2;
+      const mC = 50 + SD * q.mc, mE = 50 - delta + SD * q.me;
+      const sp = SD * Math.sqrt((q.ssc + q.sse) / df);
+      const diff = mC - mE, se = sp * Math.sqrt(2 / n), t = diff / se, tc = D.tInv(0.975, df);
+      return { n, df, mC, mE, sp, diff, se, t, p: D.pT2(t, df), d: diff / sp, lo: diff - tc * se, hi: diff + tc * se };
+    };
+    const fresh = () => { simulate(C.rng(seed * 7919 + NS[ni])); cum = { k: 0, cover: 0, sig: 0 }; tally(); };
+    const tally = () => { reps.map(stat).forEach(s => { cum.k++; if (s.lo <= delta && delta <= s.hi) cum.cover++; if (s.p < 0.05) cum.sig++; }); };
+
+    el.innerHTML = C.svg({ w: W, h: H, label: '20 次重複實驗的 95% 信賴區間;綠線是真實差異,虛線是 0' });
+    const svg = el.querySelector('svg');
+    const sD = C.slider({ label: '真實差異', min: 0, max: 10, step: 0.5, value: delta, fmt: v => `${C.fmt(v, 1)} 分`, onInput: v => { delta = v; cum = { k: 0, cover: 0, sig: 0 }; tally(); update(); } });
+    const sN = C.slider({ label: '每組人數 n', min: 0, max: NS.length - 1, step: 1, value: ni, fmt: i => NS[i] + ' 人', onInput: i => { ni = i; fresh(); update(); } });
+    const row = C.h('div', { class: 'sim-row ch07-sls' }, sD.el, sN.el);
+    [sD, sN].forEach(s => { s.el.style.flex = '1 1 220px'; s.el.style.marginTop = '0'; });
+    row.style.alignItems = 'stretch'; row.style.gap = '0 18px'; row.style.marginTop = '6px';
+    el.append(row);
+    ctx.reroll((r, s) => { seed = s; simulate(C.rng(seed * 7919 + NS[ni])); tally(); update(); }, '重複實驗 20 次');
+    const preset = (n, dl) => () => { delta = dl; sD.set(dl, true); ni = NS.indexOf(n); sN.set(ni, true); fresh(); update(); };
+    ctx.tools.append(C.btn('大樣本、小差異', preset(5000, 1), { cls: 'sim-btn-ghost' }), C.btn('小樣本、中等差異', preset(8, 6), { cls: 'sim-btn-ghost' }));
+
+    const geom = () => { W = narrow ? 360 : ctx.mode === 'slide' ? 580 : 520; H = narrow ? 274 : 226; fs = narrow ? 15 : 12; };
+    const size = d => { const a = Math.abs(d); return a < 0.2 ? '很小' : a < 0.5 ? '小' : a < 0.8 ? '中' : '大'; };
+
+    function render() {
+      const show = ctx.isRevealed(), ss = reps.map(stat);
+      const L = narrow ? 14 : 18, R = W - (narrow ? 14 : 18);
+      const top = narrow ? 40 : 30, axisY = H - (narrow ? 48 : 40), gap = (axisY - top - 8) / REPS;
+      let lo = Math.min(0, delta, ...ss.map(s => s.lo)), hi = Math.max(0, delta, ...ss.map(s => s.hi));
+      const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+      const sx = C.scale(lo, hi, L + 6, R - 6);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      let g = '';
+      const x0 = +sx(0).toFixed(1), xt = +sx(delta).toFixed(1);
+      g += C.L(x0, top - 6, x0, axisY, { dash: '4 3', c: GREY, w: 1.4 });
+      g += C.R(xt - 1.5, top - 6, 3, axisY - top + 6, { fill: GRN, w: 0 });
+      // 兩條參考線的標籤:靠太近時,「0」往左、「真實差異」往右各自錯開
+      const pw = t => [...t].length * fs * 0.95 + 18, t0 = '0 = 沒差', t1 = `真實差異 ${C.fmt(delta, 1)}(d ${C.fmtR(delta / SD)})`;
+      if (delta === 0) g += C.pill(xt, top - 28, '真實差異 0(沒差)', GRN, { size: fs, within: [2, W - 2] });
+      else {
+        const sep = xt - x0 < (pw(t0) + pw(t1)) / 2 + 6;
+        g += C.pill(sep ? x0 + 6 - pw(t0) / 2 : x0, top - 28, t0, '#fff', { size: fs, within: [2, W - 2 - pw(t1) - 4] });
+        g += C.pill(sep ? xt - 6 + pw(t1) / 2 : xt, top - 28, t1, GRN, { size: fs, within: [2 + pw(t0) + 4, W - 2] });
+      }
+      ss.forEach((s, i) => {
+        const y = +(top + gap * (i + 0.5)).toFixed(1), cover = s.lo <= delta && delta <= s.hi, first = i === 0;
+        const c = cover ? INK : '#d0306e';
+        g += C.L(+sx(s.lo).toFixed(1), y, +sx(s.hi).toFixed(1), y, { c, w: first ? 3.2 : cover ? 1.8 : 2.6 });
+        const sig = s.p < 0.05;
+        g += C.Cc(+sx(s.diff).toFixed(1), y, first ? 4.2 : 3.2, { fill: show ? (sig ? INK : '#fff') : '#fff', c, w: 1.4 });
+      });
+      // 「第 1 次」放在第一條 CI 左邊;左邊放不下就改放右邊。白邊讓它壓到別條線時也讀得到
+      const lw = fs * 3.4, y1 = +(top + gap * 0.5 + 4).toFixed(1), a0 = sx(ss[0].lo) - 5, b0 = sx(ss[0].hi) + 5;
+      const lab1 = a0 - lw >= 2 ? [a0, 'end'] : b0 + lw <= W - 2 ? [b0, 'start'] : [2 + lw, 'end'];
+      g += C.T(+lab1[0].toFixed(1), y1, '第 1 次', { size: fs, a: lab1[1], w: 700, attr: 'stroke="#fcfcfa" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' });
+      g += C.axisX(sx, axisY, C.ticks(lo, hi, narrow ? 4 : 7), { size: fs, lsize: fs, label: '焦慮分數差異:對照組 − 衛教組(分)', x0: L, x1: R, fmt: v => C.fmt(v, Math.abs(hi - lo) < 4 ? 1 : 0) });
+      svg.innerHTML = g;
+    }
+    // 三位小數剛好是 .050 時多給一位,免得「p = .050」卻被算成顯著(或不顯著)
+    const pTxt = p => { const t = C.fmtP(p).replace('p ', ''); return t === '= .050' ? '= ' + p.toFixed(4).replace(/^0/, '') : t; };
+    function results() {
+      const ss = reps.map(stat), s = ss[0];
+      const cover = ss.filter(q => q.lo <= delta && delta <= q.hi).length, sig = ss.filter(q => q.p < 0.05).length;
+      let html = C.nums([
+        ['p value', pTxt(s.p), s.p < 0.05 ? 'pink' : ''],
+        ['Cohen d', `${C.fmt(s.d, 2)}(${size(s.d)})`, 'yel'],
+        ['95% CI', `${C.fmt(s.lo, 1)} ~ ${C.fmt(s.hi, 1)}`, 'blue'],
+        [`CI 蓋住真值`, `${cover} / ${REPS}`, 'grn'],
+      ]);
+      html += `<p>第 1 次:t(${s.df}) = ${C.fmt(s.t, 2)};20 次有 ${sig} 次顯著(實心點)。${cum.k > REPS ? `累計 ${cum.k} 次,CI 蓋住真值 ${C.fmt(100 * cum.cover / cum.k, 1)}%(長期約 95%)。` : '長期約 95% 的 CI 會蓋住綠線。'}</p>`;
+      let msg;
+      const sg = s.p < 0.05, n = s.n;
+      if (sg && delta === 0) msg = `這次顯著,但真實差異是 0:這就是型一錯誤,α = .05 時長期約 5% 的研究會這樣。`;
+      else if (sg && s.diff < 0) msg = `這次顯著但方向相反(衛教組焦慮反而較高),是抽樣巧合;真實差異其實是 ${C.fmt(delta, 1)} 分。`;
+      else if (sg && Math.abs(s.d) < 0.2) msg = `顯著,但 d 只有 ${C.fmt(s.d, 2)}:每組 ${n} 人,SE 只有 ${C.fmt(s.se, 2)} 分,差 ${C.fmt(s.diff, 1)} 分也不像巧合。焦慮只少這一點,臨床上值不值得,要另外判斷。`;
+      else if (sg) msg = `顯著,d = ${C.fmt(s.d, 2)}(${size(s.d)}),CI 整條在 0 右邊:衛教組焦慮較低不太像巧合,差距也有一定大小。`;
+      else if (delta >= 4) msg = `不顯著,不代表衛教沒用:每組只有 ${n} 人,CI 寬到蓋住 0${s.hi >= delta ? ',也蓋住真實差異' : ''}。真的有差,只是人太少沒驗出來。`;
+      else if (delta === 0) msg = '不顯著:CI 蓋住 0。真實差異就是 0,不顯著正是應該的。';
+      else msg = `不顯著:CI 蓋住 0。真實差異只有 ${C.fmt(delta, 1)} 分,每組 ${n} 人不容易看出來。`;
+      html += C.plain(msg);
+      ctx.result(html);
+    }
+    function update() { render(); results(); }
+
+    fresh();
+    geom();
+    ctx.onResize(w => { const nar = w < 460; if (nar !== narrow) { narrow = nar; geom(); render(); } });
+    ctx.onReveal(() => update());
+    update();
+    return {};
   },
 };
 
