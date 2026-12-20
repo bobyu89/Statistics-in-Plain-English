@@ -47,7 +47,7 @@ SIMS[1] = {
     let n = 20, conv = false, base = ctx.seed * 1000, cur = null;
     // 寬版 520;手機窄版 360(格子 40 欄、字放大)
     let W, H, cols, cw, chh, gx, gy, sx, fs, rr;
-    const LO = 3, HI = 9;
+    const LO = 3, HI = 10; // n = 10 的隨機樣本平均數偶爾超過 9 天,上限放到 10 才不會被壓在邊上
     const geom = narrow => {
       // 簡報頁比較矮:寬版改成更扁的 560 寬、列距 5.6
       const sl = !narrow && ctx.mode === 'slide';
@@ -87,7 +87,7 @@ SIMS[1] = {
       g += C.L(gx - 4, yb.toFixed(1), W - gx + 4, yb.toFixed(1), { c: GREY, w: 1, dash: '3 3' });
       // 下半部:20 次樣本平均數
       const by = gy + rows * chh + (W < 400 ? 86 : 70);
-      g += C.axisX(sx, by, C.ticks(LO, HI, 6), { label: '', size: fs, x0: sx(LO) - 6, x1: sx(HI) + 6 });
+      g += C.axisX(sx, by, C.ticks(LO, HI, 7), { label: '', size: fs, x0: sx(LO) - 6, x1: sx(HI) + 6 });
       g += C.T(W / 2, by + 2 * fs + 12, '每個點 = 一次樣本的平均住院天數(天)', { size: fs, fill: '#333' });
       const vline = (v, label, fill, y) => C.L(+sx(v).toFixed(1), y + 10, +sx(v).toFixed(1), by, { dash: '4 3' }) + C.pill(sx(v), y, label, fill, { size: fs, within: [2, W - 2] });
       const topY = gy + rows * chh + 6;
@@ -104,17 +104,18 @@ SIMS[1] = {
       svg.innerHTML = g;
     }
     function results() {
-      const last = cur.list[0].mean, bias = cur.avg - mu;
+      // 20 次平均 = 整數和 ÷ (20n),常剛好落在 .xx5;加一點點再四捨五入,和 μ 一樣「五入」
+      const last = cur.list[0].mean, bias = cur.avg - mu, f2 = x => C.fmt(x + 1e-9, 2);
       let html = C.nums([
         ['母體 μ', C.fmt(mu, 2) + ' 天', 'grn'],
-        ['20 次 X̄ 平均', C.fmt(cur.avg, 2) + ' 天', 'pink'],
-        ['偏誤', (bias >= 0 ? '+' : '') + C.fmt(bias, 2) + ' 天', 'yel'],
+        ['20 次 X̄ 平均', f2(cur.avg) + ' 天', 'pink'],
+        ['偏誤', (bias >= 0 ? '+' : '') + f2(bias) + ' 天', 'yel'],
         ['雜訊 SD', C.fmt(cur.sd, 2) + ' 天', 'blue'],
       ]);
-      html += `<p>深色那次 X̄ = ${C.fmt(last, 2)} 天;偏誤 = 20 次平均 − μ。</p>`;
+      html += `<p>深色那次 X̄ = ${f2(last)} 天;偏誤 = 20 次平均 − μ。</p>`;
       html += conv
         ? C.plain(`夜間入院的人(平均 ${C.fmt(muNight, 1)} 天)抽不到,20 次 X̄ 都擠在白天班平均 ${C.fmt(muDay, 1)} 天附近。n 加大只讓點更集中,整群還是偏低 ${C.fmt(Math.abs(bias), 1)} 天。`)
-        : C.plain(`每個人被抽到的機會相等,20 次 X̄ 圍在 μ 兩邊(偏誤只有 ${C.fmt(bias, 2)} 天)。n 越大點越集中:隨機抽樣的誤差只是雜訊,樣本加大就變小。`);
+        : C.plain(`每個人被抽到的機會相等,20 次 X̄ 圍在 μ 兩邊(偏誤只有 ${f2(bias)} 天)。n 越大點越集中:隨機抽樣的誤差只是雜訊,樣本加大就變小。`);
       ctx.result(html);
     }
     function update() { cur = CH01_CALC.reps(C, pop, base, n, conv); render(); results(); }

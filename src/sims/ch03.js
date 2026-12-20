@@ -123,7 +123,8 @@ SIMS[3] = {
         const K = draws.length, mn = S.mean(draws.map(d => d.vn)), mn1 = S.mean(draws.map(d => d.vn1)), th = sigma2 * (n - 1) / n;
         html = C.nums([['母體 σ²', C.fmt(sigma2, 2), 'grn'], ['÷n 平均', C.fmt(mn, 2), 'pink'], ['÷(n−1) 平均', C.fmt(mn1, 2), 'blue'], ['÷n 理論值', C.fmt(th, 2)]]);
         html += `<p>每次從 200 人隨機抽 ${n} 人(抽出放回),已抽 ${K} 次。</p>`;
-        html += C.plain(`分母用 n,平均比母體${mn <= sigma2 ? '少' : '多'}約 ${C.fmt(Math.abs(100 * (1 - mn / sigma2)), 0)}%(理論值 σ² × (n − 1)/n);用 n − 1 就貼近母體。n 越小,低估越多。`);
+        const d1 = Math.abs(100 * (mn1 / sigma2 - 1));
+        html += C.plain(`分母用 n,平均比母體${mn <= sigma2 ? '少' : '多'}約 ${C.fmt(Math.abs(100 * (1 - mn / sigma2)), 0)}%(理論值 σ² × (n − 1)/n);用 n − 1 ${d1 < 3 ? '就貼近母體' : `還差 ${C.fmt(d1, 0)}%,是隨機誤差,多抽會更貼近`}。n 越小,低估越多。`);
       }
       ctx.result(html);
     }

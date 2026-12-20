@@ -43,6 +43,8 @@ SIMS[4] = {
 
     el.innerHTML = C.svg({ w: W, h: H, label: '收縮壓的常態曲線,可以左右拖曳粉紅色切點', cls: 'sim-drag' });
     const svg = el.querySelector('svg');
+    // 切點只會左右移:讓手機上下滑過圖時照常捲動頁面(.sim-drag 預設 touch-action: none)
+    svg.style.touchAction = 'pan-y';
     const seg = C.seg([{ v: 'norm', label: '常態曲線' }, { v: 'skew', label: '右偏資料' }], mode, v => { mode = v; update(); }, { label: '切換資料' });
     ctx.tools.append(seg.el);
     const slM = C.slider({ label: '平均數 μ', min: 100, max: 140, step: 1, value: mu, fmt: v => v + ' mmHg', onInput: v => { mu = v; update(); } });
@@ -78,7 +80,10 @@ SIMS[4] = {
         // 上方三條括號:±1/±2/±3 SD 內的比例
         [[1, '68%'], [2, '95%'], [3, '99.7%']].forEach(([k, lab], i) => {
           const y = (narrow ? 16 : 12) + i * (narrow ? 17 : 13), a = Math.max(lo, m - k * s), b = Math.min(hi, m + k * s);
-          g += C.L(sx(a).toFixed(1), y, sx(b).toFixed(1), y, { w: 1.4 }) + C.L(sx(a).toFixed(1), y - 3, sx(a).toFixed(1), y + 3, { w: 1.4 }) + C.L(sx(b).toFixed(1), y - 3, sx(b).toFixed(1), y + 3, { w: 1.4 });
+          // 超出橫軸範圍的那端不畫端點短線(括號其實還沒結束)
+          g += C.L(sx(a).toFixed(1), y, sx(b).toFixed(1), y, { w: 1.4 });
+          if (m - k * s >= lo) g += C.L(sx(a).toFixed(1), y - 3, sx(a).toFixed(1), y + 3, { w: 1.4 });
+          if (m + k * s <= hi) g += C.L(sx(b).toFixed(1), y - 3, sx(b).toFixed(1), y + 3, { w: 1.4 });
           g += C.T(sx(m).toFixed(1), y - 2, lab, { size: narrow ? fs : fs - 1, w: 700, attr: 'paint-order="stroke" stroke="#fcfcfa" stroke-width="4"' });
         });
       } else {
