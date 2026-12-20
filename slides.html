@@ -1538,7 +1538,7 @@
 </head>
 <body>
 
-  <div class="slide-counter" id="slideCounter">01 / 260</div>
+  <div class="slide-counter" id="slideCounter">01 / 263</div>
   <a class="nb-label home-link" href="index.html">← 學習計畫</a>
   <button class="nb-label ch-btn" id="chBtn" aria-expanded="false" aria-controls="chMenu">章節 ▾</button>
   <nav class="ch-menu" id="chMenu" hidden aria-label="章節選單">
@@ -3513,6 +3513,8 @@
     </div>
   </div></section>
 
+<section class="slide ez sim-slide" data-ch="8"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 08</span><h2>運動和血壓:拖一拖圓點,r 怎麼變?</h2><div class="sim-host" data-sim-mount="8" data-sim-mode="slide"></div></div></section>
+
 <section class="slide ez ez-pink" data-ch="8"><div class="ez-in">
     <div class="cover">
       <span class="tag">今天帶走</span>
@@ -3740,6 +3742,8 @@
       <details><summary>4. 同一批人的前後測，用獨立樣本 t 檢定會怎樣？</summary><p>標準誤和自由度都會算錯。前後測要用相依（成對）樣本 t 檢定。</p></details>
     </div>
   </div></section>
+
+<section class="slide ez sim-slide" data-ch="9"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 09</span><h2>兩組疼痛分數:差多少、多分散、幾個人,t 才夠大?</h2><div class="sim-host" data-sim-mount="9" data-sim-mode="slide"></div></div></section>
 
 <section class="slide ez ez-pink" data-ch="9"><div class="ez-in">
     <div class="cover">
@@ -3993,6 +3997,8 @@
       <details><summary>4. F 顯著、η² = .13，接下來要做什麼？</summary><p>做事後比較（例如 Tukey HSD）找出是哪兩組不同；並說明分組大約解釋依變項 13% 的變異。</p></details>
     </div>
   </div></section>
+
+<section class="slide ez sim-slide" data-ch="10"><div class="ez-in sim-slide-in"><span class="tag">動手玩 · CH 10</span><h2>三種衛教方式的滿意度:組間差距 vs 組內雜訊</h2><div class="sim-host" data-sim-mount="10" data-sim-mode="slide"></div></div></section>
 
 <section class="slide ez ez-pink" data-ch="10"><div class="ez-in">
     <div class="cover">
@@ -8877,6 +8883,369 @@ SIMS[7] = {
     ctx.onReveal(() => update());
     update();
     return {};
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch08.js */
+(function () {
+// CH08 相關:每週運動分鐘 vs 收縮壓的散布圖。拖曳圓點、加入離群值,看 r、r² 即時變化;
+// 「第三變項」按鈕依年齡層上色,看整體的負相關有多少是年齡造成的。資料全部是虛構的練習數字。
+SIMS[8] = {
+  title: '運動和血壓:拖一拖圓點,r 怎麼變?',
+  hint: '拖曳圓點,或 Tab 選點後用方向鍵(← → 改運動、↑ ↓ 改血壓)',
+  predict: {
+    q: '14 位社區民眾(虛構資料):運動越多,收縮壓大致越低,r 約 −.8。現在加入一位每週運動 285 分鐘、收縮壓卻有 168 mmHg 的人,r 會怎樣?',
+    choices: ['更接近 −1(關係變更強)', '更接近 0(關係變弱)', '幾乎不變'],
+    answer: 1,
+    why: '這個人和整體趨勢反方向:運動很多、血壓也很高。r 是每個人 z 分數交乘積的平均,他的交乘積是一個很大的正數,把負的 r 往 0 拉。只多一個人,r 就可能差很多。',
+  },
+  takeaway: 'r 看方向和強度、r² 看共享多少變異;一個離群值就能改變 r,而且相關不等於因果,可能是第三變項在背後。',
+
+  mount(el, ctx) {
+    const C = ctx.C, S = C.stats, D = C.dist, { INK, BLUE, PINK, YEL, GRN, GREY } = C.COL;
+    const XMIN = 0, XMAX = 300, YMIN = 100, YMAX = 180;
+    const OUT = { id: 'out', x: 285, y: 168, g: 'out' };
+    let W = 520, H = 250, fs = 12, R0 = 6, sx, sy, PL, PR, PT, PB;
+    const geom = narrow => {
+      W = narrow ? 360 : 520; H = narrow ? 330 : 250; fs = narrow ? 15 : 12; R0 = narrow ? 7 : 6;
+      PL = narrow ? 50 : 54; PR = W - (narrow ? 14 : 16); PT = 34; PB = H - (narrow ? 52 : 44);
+      sx = C.scale(XMIN, XMAX, PL, PR); sy = C.scale(YMIN, YMAX, PB, PT);
+    };
+    geom(false);
+    let pts = [], hasOut = false, third = false, focusId = null, dragId = null;
+
+    // 虛構資料:年輕組運動多、血壓低;年長組運動少、血壓高。組內只有很弱的負相關:
+    // 每組的隨機誤差先扣掉和運動分鐘的直線關係、再縮放成固定 SD,所以不管怎麼重新抽,
+    // 組內 r 都很小(約 −.1 到 −.3),整體 r 約 −.6 到 −.9,第三變項的效果每次都看得到。
+    const sample = r => {
+      pts = []; let id = 1;
+      const grp = (g, mx, sdx, lo, hi, my, sde) => {
+        const xs = Array.from({ length: 7 }, () => C.clamp(Math.round(r.normal(mx, sdx) / 5) * 5, lo, hi));
+        let e = xs.map(() => r.normal(0, 1)); const xm = S.mean(xs), em = S.mean(e);
+        const sxx = xs.reduce((s, x) => s + (x - xm) ** 2, 0), sxe = xs.reduce((s, x, i) => s + (x - xm) * (e[i] - em), 0);
+        e = e.map((v, i) => v - em - (sxx > 0 ? sxe / sxx * (xs[i] - xm) : 0));
+        const k = sde / (Math.sqrt(e.reduce((s, v) => s + v * v, 0) / (xs.length - 1)) || 1);
+        xs.forEach((x, i) => pts.push({ id: id++, g, x, y: C.clamp(Math.round(my - 0.03 * (x - mx) + e[i] * k), 102, 178) }));
+      };
+      grp('young', 190, 45, 60, 295, 122, 6); grp('old', 70, 35, 0, 200, 146, 7);
+    };
+    sample(ctx.rng);
+    const all = () => hasOut ? pts.concat(OUT) : pts;
+    const rOf = list => { if (list.length < 3) return NaN; const r = S.r(list.map(p => p.x), list.map(p => p.y)); return Number.isFinite(r) ? r : NaN; };
+    const strength = r => { const a = Math.abs(r); return a < 0.2 ? '弱' : a < 0.5 ? '中等' : '強'; };
+    const dir = r => Math.abs(r) < 0.05 ? '幾乎沒有直線關係' : r > 0 ? '正相關' : '負相關';
+
+    el.innerHTML = C.svg({ w: W, h: H, label: '散布圖:橫軸每週運動分鐘,縱軸收縮壓,每個圓點是一位民眾,可以拖曳', cls: 'sim-drag' });
+    const svg = el.querySelector('svg');
+    svg.setAttribute('role', 'group'); // 裡面的圓點是可操作的 role=slider,外層不能是 role=img(img 的子元素會被輔助科技忽略)
+    const outBtn = C.btn('加入離群值', () => { hasOut = !hasOut; if (!hasOut && focusId === 'out') focusId = null; update(); }, { pressed: false });
+    const thirdBtn = C.btn('第三變項:年齡', () => { third = !third; update(); }, { pressed: false, cls: 'sim-btn-ghost' });
+    ctx.tools.append(outBtn, thirdBtn);
+    ctx.reroll(r => { sample(r); update(); }, '重新抽');
+
+    function render() {
+      const list = all(), xs = list.map(p => p.x), ys = list.map(p => p.y), mx = S.mean(xs), my = S.mean(ys);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      let g = C.R(PL, PT, PR - PL, PB - PT, { fill: '#fff', c: '#d8d8d6', w: 1 });
+      // 平均數十字線:右上、左下的人交乘積為正(+),左上、右下為負(−)
+      g += C.L(+sx(mx).toFixed(1), PT, +sx(mx).toFixed(1), PB, { c: GREY, dash: '4 4', w: 1.2 }) + C.L(PL, +sy(my).toFixed(1), PR, +sy(my).toFixed(1), { c: GREY, dash: '4 4', w: 1.2 });
+      const q = (x, y, s) => C.T(x, y, s, { size: fs + 2, w: 800, fill: '#9a9ca0' });
+      g += q(PR - 12, PT + fs + 4, '+') + q(PL + 12, PB - 6, '+') + q(PL + 12, PT + fs + 4, '−') + q(PR - 12, PB - 6, '−');
+      g += C.axisX(sx, PB, C.ticks(XMIN, XMAX, W < 400 ? 3 : 6), { label: '每週運動(分鐘)', size: fs, lsize: fs, x0: PL, x1: PR });
+      g += C.axisY(sy, PL, C.ticks(YMIN, YMAX, 4), { size: fs });
+      g += C.T(PL - 4, PT - 12, '收縮壓 mmHg', { size: fs, a: 'start', fill: '#444' });
+      if (third) {
+        g += C.pill(PR - 132, 4, '年輕組', GRN, { size: fs, width: 84 }) + C.pill(PR - 42, 4, '年長組', YEL, { size: fs, width: 84 });
+      }
+      list.forEach(p => {
+        const isOut = p.id === 'out', on = p.id === focusId || p.id === dragId;
+        const fill = isOut ? PINK : third ? (p.g === 'young' ? GRN : YEL) : BLUE;
+        const who = isOut ? '離群值' : '民眾 ' + p.id;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${p.id}" tabindex="0" role="slider" aria-label="${who}:左右鍵改運動分鐘,上下鍵改收縮壓" aria-valuemin="${XMIN}" aria-valuemax="${XMAX}" aria-valuenow="${p.x}" aria-valuetext="運動 ${p.x} 分鐘,收縮壓 ${p.y} mmHg">${C.Cc(sx(p.x).toFixed(1), sy(p.y).toFixed(1), isOut ? R0 + 1 : R0, { fill, w: 1.6 })}</g>`;
+      });
+      svg.innerHTML = g;
+      if (focusId !== null) { const f = svg.querySelector(`[data-id="${focusId}"]`); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
+    }
+    function results() {
+      const list = all(), r = rOf(list), n = list.length, p = Number.isFinite(r) ? D.pR(r, n) : NaN;
+      let html = C.nums([['人數', n + ' 人'], ['r', C.fmtR(r), 'pink'], ['r²', C.fmtR(r * r), 'yel'], ['顯著性(df = ' + (n - 2) + ')', C.fmtP(p), 'blue']]);
+      if (!Number.isFinite(r)) { ctx.result(html + C.plain('圓點排成一直線(橫的或直的)時 r 算不出來,拖開一點再看。')); return; }
+      const pct = Math.round(r * r * 100);
+      let txt = `r = ${C.fmtR(r)}:${dir(r)},強度${strength(r)}。r² = ${C.fmtR(r * r)},運動分鐘數和收縮壓共享約 ${pct}% 的變異,其餘 ${100 - pct}% 無法用這條直線關係說明。`;
+      if (hasOut) {
+        const r0 = rOf(pts);
+        txt += ` 加入離群值前 r = ${C.fmtR(r0)},加入後 ${C.fmtR(r)}:只多 1 個人,r 就${Math.abs(r) < Math.abs(r0) ? '往 0 靠近' : '變了'} ${C.fmt(Math.abs(r - r0), 2)}。`;
+      }
+      if (third) {
+        const ry = rOf(pts.filter(q => q.g === 'young')), ro = rOf(pts.filter(q => q.g === 'old'));
+        html += `<p>年輕組內 r = <b>${C.fmtR(ry)}</b>,年長組內 r = <b>${C.fmtR(ro)}</b>${hasOut ? '(不含離群值)' : ''}。</p>`;
+        const r0 = rOf(pts), wMax = Math.max(Math.abs(ry), Math.abs(ro));
+        txt = `不分年齡時 r = ${C.fmtR(r0)}${hasOut ? '(不含離群值)' : ''};`;
+        txt += Number.isFinite(wMax) && wMax < Math.abs(r0) * 0.6
+          ? '分開看每個年齡層,r 小很多。年長者運動少、血壓也偏高,年齡同時影響兩個變項,讓整體看起來關係很強。這就是第三變項:相關不等於「運動降低了這麼多血壓」。'
+          : '分開看每個年齡層,把組內 r 和整體 r 比一比:組內 r 比整體小越多,整體的關係就有越大一部分是年齡造成的(第三變項)。每組只有 7 人,組內 r 很容易被拖動的點左右。';
+      }
+      ctx.result(html + C.plain(txt));
+    }
+    function update() {
+      outBtn.setAttribute('aria-pressed', String(hasOut)); outBtn.textContent = hasOut ? '移除離群值' : '加入離群值';
+      thirdBtn.setAttribute('aria-pressed', String(third));
+      render(); results();
+    }
+
+    // ---- 拖曳
+    const toPt = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
+    const find = id => all().find(q => String(q.id) === String(id));
+    const setXY = (p, x, y) => { p.x = C.clamp(Math.round(x / 5) * 5, XMIN, XMAX); p.y = C.clamp(Math.round(y), YMIN + 2, YMAX - 2); };
+    svg.addEventListener('pointerdown', e => {
+      const p = toPt(e); if (!p) return;
+      let best = null, bd = 26;
+      all().forEach(q => { const d = Math.hypot(sx(q.x) - p.x, sy(q.y) - p.y); if (d < bd) { bd = d; best = q.id; } });
+      if (best === null) return;
+      e.preventDefault(); dragId = best; focusId = best; svg.setPointerCapture(e.pointerId); render();
+    });
+    svg.addEventListener('pointermove', e => { if (dragId === null) return; const p = toPt(e); if (!p) return; const q = find(dragId); if (q) { setXY(q, sx.inv(p.x), sy.inv(p.y)); update(); } });
+    const end = () => { if (dragId === null) return; dragId = null; update(); };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    // ---- 鍵盤:← → 運動 ±5 分鐘、↑ ↓ 收縮壓 ±1;PageUp/PageDown 運動 ±30
+    svg.addEventListener('keydown', e => {
+      const t = e.target.closest && e.target.closest('.sim-dot'); if (!t) return;
+      const q = find(t.dataset.id); if (!q) return;
+      const m = { ArrowRight: [5, 0], ArrowLeft: [-5, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], PageUp: [30, 0], PageDown: [-30, 0] }[e.key];
+      if (!m) return;
+      e.preventDefault(); focusId = q.id; setXY(q, q.x + m[0], q.y + m[1]); update();
+    });
+    svg.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('.sim-dot'); if (t) { const q = find(t.dataset.id); if (q && focusId !== q.id) { focusId = q.id; render(); } } });
+    svg.addEventListener('focusout', () => setTimeout(() => { if (focusId !== null && dragId === null && !svg.contains(document.activeElement)) { focusId = null; render(); } }, 0));
+
+    ctx.onResize(w => { const nar = w < 460; if (nar !== (W < 400)) { geom(nar); render(); } });
+    ctx.onReveal(() => update());
+    update();
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch09.js */
+(function () {
+// CH09 t 檢定:兩組術後疼痛分數的分布,拉桿改平均差、SD、每組人數;即時顯示重疊、SE、t、df、p。
+// 用合併變異數(pooled)的獨立樣本 t 檢定:兩組人數與 SD 相同,所以 Welch 版的 t、df 也一樣。
+// 拉桿設定的是「觀察到的」樣本統計量,沒有亂數。資料全部是虛構的練習數字。
+SIMS[9] = {
+  title: '兩組疼痛分數:差多少、多分散、幾個人,t 才夠大?',
+  hint: '拉三條拉桿看重疊和 t(pooled 獨立樣本 t 檢定)',
+  predict: {
+    q: '兩組病人的平均疼痛分數差 1 分(虛構資料)。平均差和人數都不變,只把兩組的 SD 變成原來的兩倍,t 值會怎樣?',
+    choices: ['變成兩倍', '變成一半', '不變', '變成四分之一'],
+    answer: 1,
+    why: 't = 平均差 ÷ 差異的標準誤,而標準誤 = SD × √(1/n₁ + 1/n₂)。SD 變兩倍,分母就變兩倍,t 剛好變一半。',
+  },
+  takeaway: 't = 兩組平均數的差 ÷ 差異的標準誤;差越大、SD 越小、人數越多,t 越大,p 越小。',
+
+  mount(el, ctx) {
+    const C = ctx.C, D = C.dist, { INK, BLUE, PINK, YEL, LILAC, GREY } = C.COL;
+    const BASE = 6.0; // 常規照護組平均疼痛分數(0–10)
+    let diff = 1.0, sd = 1.5, n = 20;
+    // 三種版面:手機窄版(上下疊)、講義寬版(上下疊)、簡報寬版(左右並排,比較矮,一頁才放得下)
+    let W = 520, H = 262, fs = 12, sx, st, top, base1, tTop, tBase, tTitle, tLo, side = false;
+    const geom = narrow => {
+      side = !narrow && ctx.mode === 'slide';
+      if (side) {
+        W = 760; H = 182; fs = 15; top = 32; base1 = 140; tTitle = 18; tTop = 64; tBase = 140; tLo = 400;
+        sx = C.scale(0, 10, 22, 360); st = C.scale(-6, 6, 400, 740);
+        return;
+      }
+      W = narrow ? 360 : 520; H = narrow ? 340 : 262; fs = narrow ? 15 : 12;
+      sx = C.scale(0, 10, narrow ? 18 : 24, W - (narrow ? 18 : 24));
+      top = 30; base1 = narrow ? 168 : 118; tTitle = base1 + (narrow ? 44 : 38);
+      tTop = base1 + (narrow ? 78 : 70); tBase = H - (narrow ? 34 : 28); tLo = W * 0.45;
+      st = C.scale(-6, 6, narrow ? 18 : 24, W - (narrow ? 18 : 24));
+    };
+    geom(false);
+
+    const calc = () => {
+      const se = sd * Math.sqrt(1 / n + 1 / n), t = diff / se, df = 2 * n - 2;
+      const p = D.pT2(t, df), crit = D.tInv(0.975, df), d = diff / sd, ovl = 2 * D.normCdf(-Math.abs(d) / 2);
+      return { se, t, df, p, crit, d, ovl };
+    };
+
+    el.innerHTML = C.svg({ w: W, h: H, label: '上:兩組疼痛分數的分布曲線與重疊區;下:t 分布、臨界值與觀察到的 t' });
+    const svg = el.querySelector('svg');
+    const sl1 = C.slider({ label: '平均差(分)', min: 0, max: 3, step: 0.1, value: diff, fmt: v => v.toFixed(1), onInput: v => { diff = v; update(); } });
+    const sl2 = C.slider({ label: '兩組的 SD(分)', min: 0.5, max: 3, step: 0.1, value: sd, fmt: v => v.toFixed(1), onInput: v => { sd = v; update(); } });
+    const sl3 = C.slider({ label: '每組人數 n', min: 5, max: 100, step: 1, value: n, fmt: v => v + ' 人', onInput: v => { n = v; update(); } });
+    el.append(sl1.el, sl2.el, sl3.el);
+    const dbl = C.btn('SD × 2', () => sl2.set(C.round(sd * 2, 1)), { cls: 'sim-btn-ghost' });
+    const half = C.btn('SD ÷ 2', () => sl2.set(C.round(Math.max(0.5, sd / 2), 1)), { cls: 'sim-btn-ghost' });
+    if (ctx.mode !== 'slide') ctx.tools.append(dbl, half); // 簡報頁省掉這兩顆(拉桿一樣能做),橫式一頁才放得下
+
+    function render() {
+      const k = calc(), mA = BASE, mB = BASE - diff;
+      const peak = D.normPdf(0, 0, sd), sy = C.scale(0, peak, base1, top + 28);
+      const fA = x => D.normPdf(x, mA, sd), fB = x => D.normPdf(x, mB, sd);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      let g = C.T(sx(0) - 2, 16, '術後疼痛分數的分布(每條曲線是一組病人)', { size: fs, a: 'start', fill: '#444' });
+      g += C.P(C.curve(x => Math.min(fA(x), fB(x)), sx, sy, 0, 10, 160, true), { fill: LILAC, c: 'none', w: 0 });
+      g += C.P(C.curve(fA, sx, sy, 0, 10, 160), { c: INK, w: 2 }) + C.P(C.curve(fB, sx, sy, 0, 10, 160), { c: INK, w: 2, dash: '6 4' });
+      g += C.L(+sx(mA).toFixed(1), sy(peak), +sx(mA).toFixed(1), base1, { c: GREY, w: 1.2 }) + C.L(+sx(mB).toFixed(1), sy(peak), +sx(mB).toFixed(1), base1, { c: GREY, w: 1.2, dash: '3 3' });
+      // 兩個平均數的標籤:靠太近時上下錯開
+      // 兩個平均數的標籤:靠太近時左右排開(新方案在左)
+      const lb = '新方案 ' + mB.toFixed(1), la = '常規 ' + mA.toFixed(1), wB = [...lb].length * fs * 0.95 + 18, wA = [...la].length * fs * 0.95 + 18;
+      let xB = sx(mB), xA = sx(mA);
+      if (xA - xB < (wA + wB) / 2 + 4) { const mid = (xA + xB) / 2; xB = mid - wB / 2 - 2; xA = mid + wA / 2 + 2; }
+      if (xB - wB / 2 < 2) { const k = 2 - (xB - wB / 2); xB += k; xA = Math.max(xA, xB + (wA + wB) / 2 + 4); }
+      g += C.pill(xB, top - 2, lb, BLUE, { size: fs, within: [2, W - 2] }) + C.pill(xA, top - 2, la, YEL, { size: fs, within: [2, W - 2] });
+      g += C.axisX(sx, base1, C.ticks(0, 10, W < 400 || side ? 5 : 10), { size: fs });
+      // 下:t 分布(df),兩側拒絕區、觀察到的 t
+      const tpk = D.tPdf(0, k.df), ty = C.scale(0, tpk, tBase, tTop);
+      g += C.T(st(-6) - 2, tTitle, `t 分布(df = ${k.df})`, { size: fs, a: 'start', fill: '#444' }) + C.T(st(6) + 2, tTitle, '粉紅區:p < .05', { size: fs, a: 'end', fill: '#444' });
+      g += C.P(C.curve(x => D.tPdf(x, k.df), st, ty, k.crit, 6, 60, true), { fill: PINK, c: 'none', w: 0 }) + C.P(C.curve(x => D.tPdf(x, k.df), st, ty, -6, -k.crit, 60, true), { fill: PINK, c: 'none', w: 0 });
+      g += C.P(C.curve(x => D.tPdf(x, k.df), st, ty, -6, 6, 120), { c: INK, w: 1.6 });
+      g += C.L(st(-6), tBase, st(6), tBase);
+      [-k.crit, k.crit].forEach(c => { g += C.L(+st(c).toFixed(1), tBase, +st(c).toFixed(1), tBase + 5) + C.T(+st(c).toFixed(1), tBase + 7 + fs, (c < 0 ? '−' : '') + Math.abs(c).toFixed(2), { size: fs, fill: '#333' }); });
+      g += C.T(+st(0).toFixed(1), tBase + 7 + fs, '0', { size: fs, fill: '#333' });
+      const tc = C.clamp(k.t, -6, 6), xt = +st(tc).toFixed(1), off = k.t > 6;
+      g += C.L(xt, tTop - 4, xt, tBase, { c: INK, w: 2.4 });
+      g += C.pill(xt, tTop - 26, 't = ' + C.fmt(k.t, 2) + (off ? ' →' : ''), PINK, { size: fs, within: [tLo, W - 2] });
+      svg.innerHTML = g;
+    }
+    function results() {
+      const k = calc(), sig = k.p < 0.05, SL = ctx.mode === 'slide';
+      let html = C.nums([['t', C.fmt(k.t, 2), 'pink'], ['df', String(k.df)], ['顯著性', C.fmtP(k.p), sig ? 'grn' : ''], ['兩組重疊', Math.round(k.ovl * 100) + '%', 'lilac']]);
+      html += `<p>t = 平均差 ÷ SE = ${diff.toFixed(1)} ÷ ${C.fmt(k.se, 3)} = <b>${C.fmt(k.t, 2)}</b>(SE = SD × √(2/n) = ${sd.toFixed(1)} × √(2/${n}))</p>`;
+      let why = diff === 0 ? '兩組平均數一樣,t = 0,完全沒有證據說有差。' :
+        `觀察到的差是「純抽樣就會出現的差距(SE)」的 ${C.fmt(k.t, 2)} 倍;臨界值 ±${C.fmt(k.crit, 2)},雙尾 ${C.fmtP(k.p)},${sig ? '在 α = .05 下達顯著' : '沒有達顯著'}。`;
+      if (!SL && diff > 0) why += ` 兩組分數重疊約 ${Math.round(k.ovl * 100)}%(d = ${C.fmt(k.d, 2)}),${k.ovl > 0.5 ? (sig ? '顯著不代表每個人都有差:很多新方案病人仍和常規組一樣痛。' : '兩組的分數大半疊在一起。') : '兩組分數分得很開。'}`;
+      html += C.plain(why);
+      if (!SL) html += '<p>本頁用合併變異數(pooled)的獨立樣本 t 檢定;兩組人數和 SD 相同,Welch 版的 t、df 也一樣。</p>';
+      ctx.result(html);
+    }
+    function update() { dbl.disabled = sd * 2 > 3.0001; half.disabled = sd / 2 < 0.4999; render(); results(); }
+
+    ctx.onResize(w => { const nar = w < 460; if (nar !== (W < 400)) { geom(nar); render(); } });
+    update();
+  },
+};
+
+})();
+</script>
+<script>/* src/sims/ch10.js */
+(function () {
+// CH10 單因子 ANOVA:三種衛教方式的滿意度(每組 8 人)。拉桿改「組間差距」和「組內分散」,
+// 即時顯示 SS 組間/組內、MS、F、p、η²,以及總變異被拆成兩塊的長條。資料全部是虛構的練習數字。
+// 每組的個別分數先置中(組平均數剛好等於設定值),再整體縮放成合併組內 SD 剛好等於拉桿值。
+SIMS[10] = {
+  title: '三種衛教方式的滿意度:組間差距 vs 組內雜訊',
+  hint: '拉兩條拉桿,看 SS 長條和 F 怎麼變',
+  predict: {
+    q: '三種衛教方式的平均滿意度本來就有一些差距(虛構資料)。平均數不動,只讓每一組裡病人的分數更分散(組內 SD 變大),F 值會怎樣?',
+    choices: ['變大', '變小', '不變'],
+    answer: 1,
+    why: 'F = 組間均方 ÷ 組內均方。組平均數沒動,分子不變;組內越分散,分母越大,F 就變小。組平均數的差距被組內雜訊淹沒了。',
+  },
+  takeaway: 'F = 組間變異 ÷ 組內變異;F 顯著只說「至少有一對不同」,要靠事後比較才知道是哪幾組。',
+
+  mount(el, ctx) {
+    const C = ctx.C, S = C.stats, D = C.dist, { INK, BLUE, PINK, YEL, GRN, LILAC, GREY } = C.COL;
+    const NG = 8, K = 3, G0 = 55, OFF = [-1, 0.35, 0.65];
+    const NAMES = ['口頭', '單張', '影片'], FILLS = [YEL, GRN, LILAC];
+    let spread = 6, wsd = 8, z = [], jit = [];
+    let W = 520, H = 256, fs = 12, sy, colX, narrow = false, BY1 = 214, BX = 440;
+    const YMIN = 0, YMAX = 100; // 總平均 55:組間差距、組內 SD 都拉到最大時,分數仍落在 0–100 之內
+    const geom = nar => {
+      narrow = nar; W = nar ? 360 : 520; H = nar ? 340 : 256; fs = nar ? 15 : 12;
+      const sl = !nar && ctx.mode === 'slide'; // 簡報寬版:比較扁,一頁才放得下
+      if (sl) { W = 680; H = 212; fs = 14; }
+      BY1 = nar ? 238 : sl ? 170 : 214; BX = sl ? 560 : 440;
+      sy = C.scale(YMIN, YMAX, BY1, nar ? 44 : 40);
+      const x0 = nar ? 62 : 70, x1 = nar ? W - 20 : sl ? 470 : 344;
+      colX = [0, 1, 2].map(i => x0 + (i + 0.5) * (x1 - x0) / 3);
+    };
+    geom(false);
+
+    // 每組 8 個標準化離差:先置中,再讓合併組內變異數剛好是 1
+    const sample = r => {
+      z = []; jit = [];
+      for (let k = 0; k < K; k++) { const a = Array.from({ length: NG }, () => C.clamp(r.normal(0, 1), -2.2, 2.2)), m = S.mean(a); z.push(a.map(v => v - m)); jit.push(a.map(() => r() * 2 - 1)); }
+      const ss = z.reduce((s, a) => s + a.reduce((t, v) => t + v * v, 0), 0), f = Math.sqrt((K * NG - K) / ss);
+      z = z.map(a => a.map(v => v * f));
+    };
+    sample(ctx.rng);
+    const groups = () => z.map((a, k) => a.map(v => G0 + OFF[k] * spread + v * wsd));
+    const anova = gs => {
+      const all = gs.flat(), N = all.length, gm = +S.mean(all).toFixed(10), means = gs.map(a => +S.mean(a).toFixed(10)); // 去掉浮點尾數,64.55 才會顯示成 64.6
+      const ssb = gs.reduce((s, a, k) => s + a.length * (means[k] - gm) ** 2, 0);
+      const ssw = gs.reduce((s, a) => s + S.ss(a), 0), sst = S.ss(all);
+      const dfb = gs.length - 1, dfw = N - gs.length, msb = ssb / dfb, msw = ssw / dfw, F = msb / msw;
+      return { N, gm, means, ssb, ssw, sst, dfb, dfw, msb, msw, F, p: D.pF(F, dfb, dfw), eta2: ssb / sst, sds: gs.map(a => S.sd(a)) };
+    };
+
+    el.innerHTML = C.svg({ w: W, h: H, label: '三組滿意度的點圖,每組的平均數與總平均數;旁邊的長條把總平方和拆成組間與組內' });
+    const svg = el.querySelector('svg');
+    const sl1 = C.slider({ label: '組間差距(組平均數拉開多少)', min: 0, max: 12, step: 1, value: spread, fmt: v => v + ' 分', onInput: v => { spread = v; update(); } });
+    const sl2 = C.slider({ label: '組內分散(組內 SD)', min: 2, max: 12, step: 1, value: wsd, fmt: v => v + ' 分', onInput: v => { wsd = v; update(); } });
+    el.append(sl1.el, sl2.el);
+    ctx.reroll(r => { sample(r); update(); }, '換一批病人');
+
+    function render() {
+      const gs = groups(), a = anova(gs);
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const xL = colX[0] - (colX[1] - colX[0]) / 2, xR = colX[2] + (colX[1] - colX[0]) / 2;
+      const ym = +((sy(YMIN) + sy(YMAX)) / 2).toFixed(1);
+      let g = C.T(14, ym, '滿意度(0–100 分)', { size: fs, fill: '#444', attr: `transform="rotate(-90 14 ${ym})"` });
+      g += C.axisY(sy, xL, C.ticks(YMIN, YMAX, 4), { size: fs });
+      g += C.L(xL, sy(YMIN), xR, sy(YMIN));
+      // 總平均數
+      g += C.L(xL, +sy(a.gm).toFixed(1), xR, +sy(a.gm).toFixed(1), { c: GREY, dash: '5 4', w: 1.4 });
+      if (!narrow) g += C.T(xR + 4, +sy(a.gm).toFixed(1) - 4, '總平均', { size: fs, a: 'start', fill: '#555' }) + C.T(xR + 4, +sy(a.gm).toFixed(1) + 4 + fs, C.fmt(a.gm, 1), { size: fs, a: 'start', fill: '#555' });
+      const cw = (colX[1] - colX[0]) * 0.34;
+      gs.forEach((arr, k) => {
+        const cx = colX[k], m = a.means[k];
+        // 組平均數離總平均多遠(組間離差)
+        g += C.R(cx - 5, +Math.min(sy(m), sy(a.gm)).toFixed(1), 10, +Math.abs(sy(m) - sy(a.gm)).toFixed(1), { fill: PINK, w: 1, op: 0.9 });
+        arr.forEach((v, i) => { g += C.Cc((cx + jit[k][i] * cw * 0.8).toFixed(1), sy(C.clamp(v, YMIN + 1, YMAX)).toFixed(1), narrow ? 5.5 : 4.6, { fill: FILLS[k], w: 1.3 }); });
+        g += C.L(+(cx - cw).toFixed(1), +sy(m).toFixed(1), +(cx + cw).toFixed(1), +sy(m).toFixed(1), { w: 3 });
+        g += C.T(cx, sy(YMIN) + 7 + fs, NAMES[k] + '衛教', { size: fs, w: 700 });
+        g += C.pill(cx, 4, C.fmt(m, 1), FILLS[k], { size: fs, width: narrow ? 58 : 52 });
+      });
+      // 總平方和拆成兩塊
+      const sst = a.sst || 1, pb = a.ssb / sst;
+      if (!narrow) {
+        const bx = BX, bw = 52, by0 = 40, by1 = BY1, bh = by1 - by0, hb = bh * pb;
+        g += C.T(bx + bw / 2, 18, 'SS 總和', { size: fs, w: 700 });
+        g += C.R(bx, by0, bw, bh - hb, { fill: BLUE }) + C.R(bx, by0 + bh - hb, bw, hb, { fill: PINK });
+        g += C.T(bx + bw / 2, by0 + (bh - hb) / 2 + 4, '組內', { size: fs, w: 700 });
+        if (hb > 18) g += C.T(bx + bw / 2, by1 - hb / 2 + 4, '組間', { size: fs, w: 700 });
+        g += C.T(bx + bw / 2, by1 + 7 + fs, 'η² ' + C.fmtR(a.eta2), { size: fs, w: 700 });
+      } else {
+        const bx0 = 20, bx1 = W - 20, by = 298, bw = bx1 - bx0, wb = bw * pb;
+        g += C.T(bx0, by - 8, `虛線 = 總平均 ${C.fmt(a.gm, 1)};SS 總和拆兩塊,η² = ${C.fmtR(a.eta2)}`, { size: fs, a: 'start', fill: '#444' });
+        g += C.R(bx0, by, wb, 26, { fill: PINK }) + C.R(bx0 + wb, by, bw - wb, 26, { fill: BLUE });
+        if (wb > 50) g += C.T(bx0 + wb / 2, by + 18, '組間', { size: fs, w: 700 });
+        g += C.T(bx0 + wb + (bw - wb) / 2, by + 18, '組內', { size: fs, w: 700 });
+      }
+      svg.innerHTML = g;
+    }
+    function results() {
+      const a = anova(groups()), sig = a.p < 0.05, SL = ctx.mode === 'slide';
+      const rows = [['SS 組間', C.fmt(a.ssb, 1), 'pink'], ['SS 組內', C.fmt(a.ssw, 1), 'blue'], ['F(' + a.dfb + ', ' + a.dfw + ')', C.fmt(a.F, 2), 'yel'], ['顯著性', C.fmtP(a.p), sig ? 'grn' : '']];
+      if (!SL) rows.push(['η²', C.fmtR(a.eta2), 'lilac']); // 簡報頁:η² 已畫在長條下方
+      let html = C.nums(rows);
+      html += `<p>F = MS 組間 ÷ MS 組內 = (${C.fmt(a.ssb, 1)} ÷ ${a.dfb}) ÷ (${C.fmt(a.ssw, 1)} ÷ ${a.dfw}) = ${C.fmt(a.msb, 1)} ÷ ${C.fmt(a.msw, 1)} = <b>${C.fmt(a.F, 2)}</b></p>`;
+      const ms = a.means.map(m => C.fmt(m, 1)).join('、');
+      html += C.plain(spread === 0 ? '三組平均數一樣,組間平方和是 0,F = 0:看不出衛教方式有差。' : sig
+        ? (SL ? `F 達顯著:組平均數之間的差距比組內雜訊大得多。但 F 只說「至少有一對不同」,哪幾對不同要做事後比較(例如 Tukey HSD)。`
+          : `F 達顯著(${C.fmtP(a.p)}):組平均數(${ms})之間的差距,比組內病人彼此的差異大得多。但 F 只說「至少有一對不同」,口頭、單張、影片到底哪幾對不同,要再做事後比較(例如 Tukey HSD)。分組解釋了 ${Math.round(a.eta2 * 100)}% 的變異。`)
+        : (SL ? `F 沒有達顯著:組平均數的差距被組內雜訊淹沒,可能只是抽樣造成的,不做事後比較。`
+          : `F 沒有達顯著(${C.fmtP(a.p)}):組平均數(${ms})看起來有差,但和組內病人彼此的差異比起來不夠大,可能只是抽樣造成的。這時不做事後比較。`));
+      ctx.result(html);
+    }
+    function update() { render(); results(); }
+
+    ctx.onResize(w => { const nar = w < 460; if (nar !== narrow) { geom(nar); render(); } });
+    update();
   },
 };
 
