@@ -152,7 +152,7 @@ SIMS[14] = {
     // ---- 圖:左邊各列的組成比例(100% 長條),右邊 χ² 分布(猜完才標出 χ² 和 p)
     function draw(c) {
       const bars = narrow || ctx.mode === 'page'; // 簡報寬版只畫 χ² 分布,省高度(比例已寫在列標題)
-      const W = narrow ? 360 : 560, H = narrow ? 300 : bars ? 128 : 96, fs = narrow ? 15 : 13;
+      const W = narrow ? 360 : 560, H = narrow ? 300 : bars ? 128 : 96, fs = narrow ? 16 : 13;
       const cols = COLS[K], fills = K === 2 ? [PINK, BLUE] : [BLUE, YEL, PINK];
       let g = '';
       // 比例長條
@@ -168,7 +168,7 @@ SIMS[14] = {
       // 圖例
       const ly = by + 2 + 2 * (bh + 20) + 6;
       let lx = bx0;
-      if (bars) cols.forEach((cn, j) => { g += C.R(lx, ly, 12, 12, { fill: fills[j], w: 1.2 }) + C.T(lx + 16, ly + 11, cn, { size: fs - 2, a: 'start', fill: '#333' }); lx += 22 + [...cn].length * (fs - 2); });
+      if (bars) cols.forEach((cn, j) => { g += C.R(lx, ly, 12, 12, { fill: fills[j], w: 1.2 }) + C.T(lx + 16, ly + 11, cn, { size: fs - 1, a: 'start', fill: '#333' }); lx += 22 + [...cn].length * (fs - 1); });
       // χ² 分布
       const cx0 = narrow ? 24 : bars ? 250 : 24, cx1 = W - 14, cyTop = narrow ? 168 : bars ? 22 : 24, cyBase = narrow ? 262 : bars ? 98 : 70;
       if (c.ok) {
@@ -183,7 +183,9 @@ SIMS[14] = {
         g += C.P(C.curve(pdf, sx, sy, 0.02, xmax, 140), { w: 1.8 });
         g += C.axisX(sx, cyBase, C.ticks(0, xmax, narrow ? 4 : 5), { size: fs - 1, x0: cx0, x1: cx1 });
         const xc = +sx(c.crit).toFixed(1);
-        g += C.L(xc, cyTop + 14, xc, cyBase, { dash: '4 3', c: GREY }) + C.T(xc + 4, cyTop + 26, `臨界值 ${C.fmt(c.crit, 2)}`, { size: fs - 2, a: 'start', fill: '#444' });
+        // 臨界值標籤避開 χ² 標籤:有長條(手機/講義)時放在 χ² 標籤上方;簡報扁圖時放到 χ² 直線的另一側
+        const right = show && c.chi2 >= c.crit && !bars;
+        g += C.L(xc, cyTop + 14, xc, cyBase, { dash: '4 3', c: GREY }) + C.T(right ? xc - 4 : xc + 4, bars ? cyTop + 10 : cyTop + 26, `臨界值 ${C.fmt(c.crit, 2)}`, { size: fs - 1, a: right ? 'end' : 'start', fill: '#444' });
         if (show) {
           const xo = +sx(Math.min(c.chi2, xmax)).toFixed(1);
           const py = bars ? cyTop + 28 : cyTop - 2;

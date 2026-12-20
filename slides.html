@@ -8181,7 +8181,7 @@ SIMS[14] = {
     // ---- 圖:左邊各列的組成比例(100% 長條),右邊 χ² 分布(猜完才標出 χ² 和 p)
     function draw(c) {
       const bars = narrow || ctx.mode === 'page'; // 簡報寬版只畫 χ² 分布,省高度(比例已寫在列標題)
-      const W = narrow ? 360 : 560, H = narrow ? 300 : bars ? 128 : 96, fs = narrow ? 15 : 13;
+      const W = narrow ? 360 : 560, H = narrow ? 300 : bars ? 128 : 96, fs = narrow ? 16 : 13;
       const cols = COLS[K], fills = K === 2 ? [PINK, BLUE] : [BLUE, YEL, PINK];
       let g = '';
       // 比例長條
@@ -8197,7 +8197,7 @@ SIMS[14] = {
       // 圖例
       const ly = by + 2 + 2 * (bh + 20) + 6;
       let lx = bx0;
-      if (bars) cols.forEach((cn, j) => { g += C.R(lx, ly, 12, 12, { fill: fills[j], w: 1.2 }) + C.T(lx + 16, ly + 11, cn, { size: fs - 2, a: 'start', fill: '#333' }); lx += 22 + [...cn].length * (fs - 2); });
+      if (bars) cols.forEach((cn, j) => { g += C.R(lx, ly, 12, 12, { fill: fills[j], w: 1.2 }) + C.T(lx + 16, ly + 11, cn, { size: fs - 1, a: 'start', fill: '#333' }); lx += 22 + [...cn].length * (fs - 1); });
       // χ² 分布
       const cx0 = narrow ? 24 : bars ? 250 : 24, cx1 = W - 14, cyTop = narrow ? 168 : bars ? 22 : 24, cyBase = narrow ? 262 : bars ? 98 : 70;
       if (c.ok) {
@@ -8212,7 +8212,9 @@ SIMS[14] = {
         g += C.P(C.curve(pdf, sx, sy, 0.02, xmax, 140), { w: 1.8 });
         g += C.axisX(sx, cyBase, C.ticks(0, xmax, narrow ? 4 : 5), { size: fs - 1, x0: cx0, x1: cx1 });
         const xc = +sx(c.crit).toFixed(1);
-        g += C.L(xc, cyTop + 14, xc, cyBase, { dash: '4 3', c: GREY }) + C.T(xc + 4, cyTop + 26, `臨界值 ${C.fmt(c.crit, 2)}`, { size: fs - 2, a: 'start', fill: '#444' });
+        // 臨界值標籤避開 χ² 標籤:有長條(手機/講義)時放在 χ² 標籤上方;簡報扁圖時放到 χ² 直線的另一側
+        const right = show && c.chi2 >= c.crit && !bars;
+        g += C.L(xc, cyTop + 14, xc, cyBase, { dash: '4 3', c: GREY }) + C.T(right ? xc - 4 : xc + 4, bars ? cyTop + 10 : cyTop + 26, `臨界值 ${C.fmt(c.crit, 2)}`, { size: fs - 1, a: right ? 'end' : 'start', fill: '#444' });
         if (show) {
           const xo = +sx(Math.min(c.chi2, xmax)).toFixed(1);
           const py = bars ? cyTop + 28 : cyTop - 2;
@@ -8262,7 +8264,6 @@ SIMS[14] = {
 // CH15 因素分析與信度:工作滿意度量表的題間相關熱圖 + Cronbach's α。
 // 拉桿改題數 k 與題間平均相關 r̄,α = k·r̄ / (1 + (k − 1)·r̄) 即時變化;切到「兩個因素」看熱圖分成兩塊。
 // 資料全部是虛構的練習設定。
-const NAMES = ['薪水合理', '主管會傾聽', '福利完善', '主管給回饋', '升遷公平', '排班公平', '加班費合理', '主管支持進修', '獎金透明', '主管尊重我', '休假好安排', '團隊互相幫忙'];
 
 // 標準化 α(Spearman-Brown 形式)
 const alphaStd = (k, rbar) => k * rbar / (1 + (k - 1) * rbar);
@@ -8339,7 +8340,7 @@ SIMS[15] = {
     };
 
     function draw(st, fk) {
-      const W = narrow ? 360 : 560, H = narrow ? 560 : 196, fs = narrow ? 15 : 13;
+      const W = narrow ? 360 : 560, H = narrow ? 560 : 196, fs = narrow ? 16 : 13;
       const order = Array.from({ length: k }, (_, i) => i);
       if (two && grouped) order.sort((a, b) => fk[a] - fk[b] || a - b);
       // 熱圖
@@ -8349,7 +8350,7 @@ SIMS[15] = {
         order.forEach((jj, b) => {
           const v = st.M[ii][jj], x = hx + b * cs, y = hy + a * cs;
           g += C.R(+x.toFixed(1), +y.toFixed(1), +cs.toFixed(1), +cs.toFixed(1), { fill: ii === jj ? '#e7e7e4' : heat(v), w: 0.8, c: '#fff' });
-          if (cs >= 27 && ii !== jj) g += C.T(+(x + cs / 2).toFixed(1), +(y + cs / 2 + 5).toFixed(1), C.fmtR(v, 2), { size: Math.min(fs, cs * 0.42), fill: v > 0.55 ? '#fff' : INK });
+          if (cs * 0.42 >= fs - 1 && ii !== jj) g += C.T(+(x + cs / 2).toFixed(1), +(y + cs / 2 + 5).toFixed(1), C.fmtR(v, 2), { size: Math.min(fs, cs * 0.42), fill: v > 0.55 ? '#fff' : INK });
         });
         // 題號:格子夠大才寫字(字至少 13 單位,約 14px);太擠時只留顏色條
         const chip = two && grouped ? (fk[ii] ? BLUE : PINK) : '#fff';
@@ -8366,8 +8367,8 @@ SIMS[15] = {
       const ax0 = narrow ? 50 : 268, ax1 = W - 16, ay0 = narrow ? 510 : 146, ay1 = narrow ? 400 : 34;
       const sx = C.scale(2, 20, ax0, ax1), sy = C.scale(0, 1, ay0, ay1);
       g += C.T(ax0 - 30, ay1 - 14, 'α 隨題數變化(r̄ 固定)', { size: fs, w: 700, a: 'start' });
-      g += C.axisX(sx, ay0, [2, 5, 10, 15, 20], { size: fs - 1, label: '題數 k', lsize: fs - 1 });
-      g += C.axisY(sy, ax0, [0, 0.5, 0.7, 1], { size: fs - 1, fmt: v => v ? C.fmtR(v, 1) : '0' });
+      g += C.axisX(sx, ay0, [2, 5, 10, 15, 20], { size: fs, label: '題數 k', lsize: fs });
+      g += C.axisY(sy, ax0, [0, 0.5, 0.7, 1], { size: fs, fmt: v => v ? C.fmtR(v, 1) : '0' });
       g += C.L(ax0, +sy(0.7).toFixed(1), ax1, +sy(0.7).toFixed(1), { dash: '3 4', c: GREY });
       if (ctx.isRevealed()) {
         const f = x => alphaStd(x, st.rbar);
@@ -8387,8 +8388,12 @@ SIMS[15] = {
       html += `<p>α = ${k} × ${C.fmtR(st.rbar, 3)} ÷ (1 + ${k - 1} × ${C.fmtR(st.rbar, 3)}) = <b>${C.fmtR(st.alpha, 3)}</b>。前兩個特徵值 ${C.fmt(st.ev[0], 2)}、${C.fmt(st.ev[1] ?? 0, 2)}。</p>`;
       if (two) html += `<p>分開算:薪資福利 ${st.kA} 題 α = ${st.aA === null ? '—' : C.fmtR(st.aA, 2)},主管支持 ${st.kB} 題 α = ${st.aB === null ? '—' : C.fmtR(st.aB, 2)}。</p>`;
       let plain;
-      if (two) plain = `熱圖分成兩塊:同一群的題目彼此相關高(${C.fmtR(r, 2)}),跨群只有 ${C.fmtR(rb, 2)}。因素分析會把它們分成兩個因素(特徵值 > 1 的有 ${st.nBig} 個)。整份量表 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ' 看起來還不錯,但它其實混了兩件事' : ''};分量表各自算 α 才合理。`;
-      else plain = `所有題目彼此相關都是 ${C.fmtR(r, 2)},只有一個因素。${k} 題的 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ',達到常用的 .70' : ',還不到常用的 .70'}。${hist && hist.k !== k && Math.abs(hist.r - r) < 1e-9 ? `題數 ${hist.k} → ${k}、r̄ 沒變,α ${C.fmtR(hist.a, 2)} → ${C.fmtR(st.alpha, 2)}:題目越多,α 越高。` : '試著只拉題數,看 α 怎麼變。'}`;
+      const grew = hist && hist.k !== k && Math.abs(hist.r - r) < 1e-9 && st.rbar > 0;
+      if (two && (st.kA < 2 || st.kB < 2)) plain = `題數太少:每個因素至少要 2 題,才看得出分成兩群。把題數拉到 4 題以上再看。`;
+      else if (two && st.nBig >= 2) plain = `熱圖分成兩塊:同一群的題目彼此相關 ${C.fmtR(r, 2)},跨群只有 ${C.fmtR(rb, 2)}。特徵值 > 1 的有 ${st.nBig} 個,因素分析會分成兩個因素。整份量表 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ' 看起來還不錯,但它其實混了兩件事' : ''};分量表各自算 α 才合理。`;
+      else if (two && st.nBig === 1) plain = `同群相關 ${C.fmtR(r, 2)} 和跨群 ${C.fmtR(rb, 2)} 差不多,熱圖看不出兩塊;第二個特徵值只有 ${C.fmt(st.ev[1], 2)},沒超過 1,資料看起來比較像一個因素。整份 α = ${C.fmtR(st.alpha, 2)}。`;
+      else if (st.nBig === 0) plain = `題目彼此${r > 0 ? '只有很弱的相關' : '完全不相關'},沒有特徵值 > 1 的因素:這些題目沒有共同在量一件事,α = ${C.fmtR(st.alpha, 2)}。`;
+      else plain = `所有題目彼此相關都是 ${C.fmtR(r, 2)},只有一個因素。${k} 題的 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ',達到常用的 .70' : ',還不到常用的 .70'}。${grew ? `題數 ${hist.k} → ${k}、r̄ 沒變,α ${C.fmtR(hist.a, 2)} → ${C.fmtR(st.alpha, 2)}:題目越多,α 越高。` : '試著只拉題數,看 α 怎麼變。'}`;
       html += C.plain(plain);
       ctx.result(html);
     }
