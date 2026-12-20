@@ -8134,7 +8134,9 @@ SIMS[11] = {
       html += `<p>效果 = 影片 − 傳統、年長 − 年輕;交互作用 = 兩個年齡層的差距相減。F(1, ${st.dfW}) 依序為 ${C.fmt(st.F[0], 2)}、${C.fmt(st.F[1], 2)}、${C.fmt(st.F[2], 2)}(假設每格 ${N} 人、SD ${SD} 分)。</p>`;
       const g0 = st.gap[0], g1 = st.gap[1], better = v => v > 0 ? `影片高 ${C.fmt(v, 0)} 分` : v < 0 ? `傳統高 ${C.fmt(-v, 0)} 分` : '兩種一樣';
       let txt;
-      if (Math.abs(st.I) < 2) txt = `兩條線幾乎平行:不管哪個年齡層,都是${better((g0 + g1) / 2)}左右,沒有明顯交互作用,主要效果可以直接解讀。`;
+      const avg = (g0 + g1) / 2;
+      if (Math.abs(st.I) < 2) txt = `兩條線幾乎平行:不管哪個年齡層,${Math.abs(avg) < 0.5 ? '兩種衛教都差不多' : `都是${better(avg)}左右`},沒有明顯交互作用,主要效果可以直接解讀。`;
+      else if (st.p[2] >= 0.05) txt = `兩條線有點不平行(兩個差距相差 ${C.fmt(Math.abs(st.I), 0)} 分),但交互作用 ${C.fmtP(st.p[2])},不顯著:這麼小的差別可能只是抽樣誤差,還不能說效果要看年齡層。`;
       else if (st.cross) txt = `兩條線交叉:65 歲以下${better(g0)},65 歲以上卻是${better(g1)}。哪種比較好要看年齡層,只報主要效果會誤導。`;
       else txt = `兩條線不平行:65 歲以下${better(g0)},65 歲以上${better(g1)},差距跟著年齡層變,這就是交互作用。主要效果只是兩個差距的平均。`;
       html += C.plain(txt);
@@ -8280,10 +8282,10 @@ SIMS[12] = {
         ['個別差異佔全部變異', `${C.fmt(pct, 0)}%`, 'lilac'],
       ]);
       html += `<p>F 的分子都是時間的均方 ${C.fmt(A.ssTime / A.dfTime, 2)};分母(誤差均方)獨立樣本 ${C.fmt(A.ssWithin / A.dfW, 2)},重複量數 ${C.fmt(A.ssErr / A.dfErr, 2)}。</p>`;
-      const sigI = A.pInd < 0.05, sigR = A.pRM < 0.05;
+      const sigI = A.pInd < 0.05, F0 = anova(scores(0)).Fi, drop = A.Fi < F0 * 0.95;
       let txt;
-      if (tau < 0.35) txt = `病人之間幾乎一樣時,兩種算法差不多(F ${C.fmt(A.Fi, 1)} 對 ${C.fmt(A.Fr, 1)})。把拉桿往右拉,讓個別差異變大看看。`;
-      else txt = `每天的平均沒變,只是病人之間差得比較多。獨立樣本把個別差異當成誤差,F 掉到 ${C.fmt(A.Fi, 1)}${sigI ? '' : ',不顯著了'};重複量數每個人跟自己比,F 還是 ${C.fmt(A.Fr, 1)}。`;
+      if (tau < 0.15) txt = `病人之間幾乎一樣時,兩種算法差不多(F ${C.fmt(A.Fi, 1)} 對 ${C.fmt(A.Fr, 1)})。把拉桿往右拉,讓個別差異變大看看。`;
+      else txt = `每天的平均沒變,只是病人之間差得比較多。獨立樣本把個別差異當成誤差,F ${drop ? '從 ' + C.fmt(F0, 1) + ' 掉到' : '是'} ${C.fmt(A.Fi, 1)}${sigI ? '' : ',不顯著了'};重複量數每個人跟自己比,F 還是 ${C.fmt(A.Fr, 1)}。`;
       html += C.plain(txt);
       ctx.result(html);
     }
@@ -8372,7 +8374,7 @@ SIMS[13] = {
         g += C.L(fx(st.mx), sy(YMIN), fx(st.mx), sy(YMAX), { c: GREY, w: 1.2, dash: '3 4' }) + C.L(sx(XMIN), fy(st.my), sx(XMAX), fy(st.my), { c: GREY, w: 1.2, dash: '3 4' });
       }
       // 殘差(觀察值 − 你的線的預測值)
-      pts.forEach(p => { const yh = a + b * p.x; g += C.L(fx(p.x), fy(p.y), fx(p.x), fy(C.clamp(yh, YMIN - 2, YMAX + 2)), { c: ACC, w: 1.8 }); });
+      pts.forEach(p => { const yh = a + b * p.x; g += C.L(fx(p.x), fy(p.y), fx(p.x), fy(C.clamp(yh, YMIN, YMAX)), { c: ACC, w: 1.8 }); });
       // 最小平方線
       const clipLine = (A, B) => { const y0 = A + B * XMIN, y1 = A + B * XMAX; return [y0, y1]; };
       g += `<clipPath id="${CLIP}"><rect x="${sx(XMIN)}" y="${sy(YMAX)}" width="${sx(XMAX) - sx(XMIN)}" height="${sy(YMIN) - sy(YMAX)}"/></clipPath><g clip-path="url(#${CLIP})">`;
@@ -8388,7 +8390,7 @@ SIMS[13] = {
       if (show) {
         const cx = fx(st.mx), cy = fy(st.my);
         g += `<path d="M${cx - 7} ${cy}L${cx + 7} ${cy}M${cx} ${cy - 7}L${cx} ${cy + 7}" stroke="${INK}" stroke-width="3"/>` + C.Cc(cx, cy, 4, { fill: PINK, w: 1.6 });
-        g += C.T(cx + 8, cy - 9, '(X̄, Ȳ)', { size: fs, w: 700, a: 'start' });
+        g += C.T(cx + 8, cy - 9, '(X̄, Ȳ)', { size: fs, w: 700, a: 'start', attr: 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' });
       }
       // 兩個可拖曳的方塊
       [[0, XL, yl], [1, XR, yr]].forEach(([id, x, y]) => {
@@ -8410,7 +8412,7 @@ SIMS[13] = {
         ['R²', C.fmtR(st.r2, 2), 'lilac'],
         [`${xq} 歲預測`, `${C.fmt(yhL, 1)} 天<span>你的線 ${C.fmt(yhU, 1)} 天</span>`, 'blue'],
       ]);
-      html += `<p>你的線 ${eq(a, b)};最小平方線 <b>${eq(st.R.a, st.R.b)}</b>。</p>`;
+      html += `<p>你的線 ${eq(a, b)};最小平方線 <b>${eq(st.R.a, st.R.b)}</b>,代入 ${xq} 歲得 ${C.fmt(yhL, 1)} 天。</p>`;
       const extra = st.sseU - st.sseLS, pct = st.sseLS > 0 ? extra / st.sseLS * 100 : 0;
       let txt;
       if (pct < 1) txt = `你的線幾乎就是最小平方線(SSE 只多 ${C.fmt(extra, 1)}),怎麼拖都不會比 ${C.fmt(st.sseLS, 1)} 更小。年齡可以解釋住院天數 ${C.fmt(st.r2 * 100, 0)}% 的變異(R²)。`;

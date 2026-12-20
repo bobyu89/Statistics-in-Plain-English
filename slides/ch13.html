@@ -1125,7 +1125,7 @@ SIMS[13] = {
         g += C.L(fx(st.mx), sy(YMIN), fx(st.mx), sy(YMAX), { c: GREY, w: 1.2, dash: '3 4' }) + C.L(sx(XMIN), fy(st.my), sx(XMAX), fy(st.my), { c: GREY, w: 1.2, dash: '3 4' });
       }
       // 殘差(觀察值 − 你的線的預測值)
-      pts.forEach(p => { const yh = a + b * p.x; g += C.L(fx(p.x), fy(p.y), fx(p.x), fy(C.clamp(yh, YMIN - 2, YMAX + 2)), { c: ACC, w: 1.8 }); });
+      pts.forEach(p => { const yh = a + b * p.x; g += C.L(fx(p.x), fy(p.y), fx(p.x), fy(C.clamp(yh, YMIN, YMAX)), { c: ACC, w: 1.8 }); });
       // 最小平方線
       const clipLine = (A, B) => { const y0 = A + B * XMIN, y1 = A + B * XMAX; return [y0, y1]; };
       g += `<clipPath id="${CLIP}"><rect x="${sx(XMIN)}" y="${sy(YMAX)}" width="${sx(XMAX) - sx(XMIN)}" height="${sy(YMIN) - sy(YMAX)}"/></clipPath><g clip-path="url(#${CLIP})">`;
@@ -1141,7 +1141,7 @@ SIMS[13] = {
       if (show) {
         const cx = fx(st.mx), cy = fy(st.my);
         g += `<path d="M${cx - 7} ${cy}L${cx + 7} ${cy}M${cx} ${cy - 7}L${cx} ${cy + 7}" stroke="${INK}" stroke-width="3"/>` + C.Cc(cx, cy, 4, { fill: PINK, w: 1.6 });
-        g += C.T(cx + 8, cy - 9, '(X̄, Ȳ)', { size: fs, w: 700, a: 'start' });
+        g += C.T(cx + 8, cy - 9, '(X̄, Ȳ)', { size: fs, w: 700, a: 'start', attr: 'paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round"' });
       }
       // 兩個可拖曳的方塊
       [[0, XL, yl], [1, XR, yr]].forEach(([id, x, y]) => {
@@ -1163,7 +1163,7 @@ SIMS[13] = {
         ['R²', C.fmtR(st.r2, 2), 'lilac'],
         [`${xq} 歲預測`, `${C.fmt(yhL, 1)} 天<span>你的線 ${C.fmt(yhU, 1)} 天</span>`, 'blue'],
       ]);
-      html += `<p>你的線 ${eq(a, b)};最小平方線 <b>${eq(st.R.a, st.R.b)}</b>。</p>`;
+      html += `<p>你的線 ${eq(a, b)};最小平方線 <b>${eq(st.R.a, st.R.b)}</b>,代入 ${xq} 歲得 ${C.fmt(yhL, 1)} 天。</p>`;
       const extra = st.sseU - st.sseLS, pct = st.sseLS > 0 ? extra / st.sseLS * 100 : 0;
       let txt;
       if (pct < 1) txt = `你的線幾乎就是最小平方線(SSE 只多 ${C.fmt(extra, 1)}),怎麼拖都不會比 ${C.fmt(st.sseLS, 1)} 更小。年齡可以解釋住院天數 ${C.fmt(st.r2 * 100, 0)}% 的變異(R²)。`;

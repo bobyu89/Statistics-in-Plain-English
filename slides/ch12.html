@@ -1170,10 +1170,10 @@ SIMS[12] = {
         ['個別差異佔全部變異', `${C.fmt(pct, 0)}%`, 'lilac'],
       ]);
       html += `<p>F 的分子都是時間的均方 ${C.fmt(A.ssTime / A.dfTime, 2)};分母(誤差均方)獨立樣本 ${C.fmt(A.ssWithin / A.dfW, 2)},重複量數 ${C.fmt(A.ssErr / A.dfErr, 2)}。</p>`;
-      const sigI = A.pInd < 0.05, sigR = A.pRM < 0.05;
+      const sigI = A.pInd < 0.05, F0 = anova(scores(0)).Fi, drop = A.Fi < F0 * 0.95;
       let txt;
-      if (tau < 0.35) txt = `病人之間幾乎一樣時,兩種算法差不多(F ${C.fmt(A.Fi, 1)} 對 ${C.fmt(A.Fr, 1)})。把拉桿往右拉,讓個別差異變大看看。`;
-      else txt = `每天的平均沒變,只是病人之間差得比較多。獨立樣本把個別差異當成誤差,F 掉到 ${C.fmt(A.Fi, 1)}${sigI ? '' : ',不顯著了'};重複量數每個人跟自己比,F 還是 ${C.fmt(A.Fr, 1)}。`;
+      if (tau < 0.15) txt = `病人之間幾乎一樣時,兩種算法差不多(F ${C.fmt(A.Fi, 1)} 對 ${C.fmt(A.Fr, 1)})。把拉桿往右拉,讓個別差異變大看看。`;
+      else txt = `每天的平均沒變,只是病人之間差得比較多。獨立樣本把個別差異當成誤差,F ${drop ? '從 ' + C.fmt(F0, 1) + ' 掉到' : '是'} ${C.fmt(A.Fi, 1)}${sigI ? '' : ',不顯著了'};重複量數每個人跟自己比,F 還是 ${C.fmt(A.Fr, 1)}。`;
       html += C.plain(txt);
       ctx.result(html);
     }

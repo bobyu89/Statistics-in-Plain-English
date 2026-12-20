@@ -103,7 +103,9 @@ SIMS[11] = {
       html += `<p>效果 = 影片 − 傳統、年長 − 年輕;交互作用 = 兩個年齡層的差距相減。F(1, ${st.dfW}) 依序為 ${C.fmt(st.F[0], 2)}、${C.fmt(st.F[1], 2)}、${C.fmt(st.F[2], 2)}(假設每格 ${N} 人、SD ${SD} 分)。</p>`;
       const g0 = st.gap[0], g1 = st.gap[1], better = v => v > 0 ? `影片高 ${C.fmt(v, 0)} 分` : v < 0 ? `傳統高 ${C.fmt(-v, 0)} 分` : '兩種一樣';
       let txt;
-      if (Math.abs(st.I) < 2) txt = `兩條線幾乎平行:不管哪個年齡層,都是${better((g0 + g1) / 2)}左右,沒有明顯交互作用,主要效果可以直接解讀。`;
+      const avg = (g0 + g1) / 2;
+      if (Math.abs(st.I) < 2) txt = `兩條線幾乎平行:不管哪個年齡層,${Math.abs(avg) < 0.5 ? '兩種衛教都差不多' : `都是${better(avg)}左右`},沒有明顯交互作用,主要效果可以直接解讀。`;
+      else if (st.p[2] >= 0.05) txt = `兩條線有點不平行(兩個差距相差 ${C.fmt(Math.abs(st.I), 0)} 分),但交互作用 ${C.fmtP(st.p[2])},不顯著:這麼小的差別可能只是抽樣誤差,還不能說效果要看年齡層。`;
       else if (st.cross) txt = `兩條線交叉:65 歲以下${better(g0)},65 歲以上卻是${better(g1)}。哪種比較好要看年齡層,只報主要效果會誤導。`;
       else txt = `兩條線不平行:65 歲以下${better(g0)},65 歲以上${better(g1)},差距跟著年齡層變,這就是交互作用。主要效果只是兩個差距的平均。`;
       html += C.plain(txt);
