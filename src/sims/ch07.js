@@ -91,7 +91,7 @@ SIMS[7] = {
       svg.innerHTML = g;
     }
     // 三位小數剛好是 .050 時多給一位,免得「p = .050」卻被算成顯著(或不顯著)
-    const pTxt = p => { const t = C.fmtP(p).replace('p ', ''); return t === '= .050' ? '= ' + p.toFixed(4).replace(/^0/, '') : t; };
+    const pTxt = p => C.fmtP(p).replace('p ', '');
     function results() {
       const ss = reps.map(stat), s = ss[0];
       const cover = ss.filter(q => q.lo <= delta && delta <= q.hi).length, sig = ss.filter(q => q.p < 0.05).length;

@@ -70,6 +70,7 @@ SIMS[15] = {
     const grpBtn = C.btn('依因素排列題目', () => { grouped = !grouped; update(); }, { pressed: false });
     ctx.tools.append(seg.el, grpBtn);
     ctx.reroll(rng => { assign(rng); update(); }, '重新抽題目順序');
+    const rerollBtn = ctx.tools.querySelector('.sim-reroll'); // 只在「兩個因素」有用
 
     const heat = v => { // 0 → 白,1 → 深藍(和 BLUE 同色系)
       const a = [255, 255, 255], b = [42, 123, 228], t = C.clamp(v, 0, 1) ** 0.9;
@@ -120,14 +121,14 @@ SIMS[15] = {
     }
 
     function results(st, fk) {
-      const rows = [['題數 k', k + ' 題'], ['平均相關 r̄', C.fmtR(st.rbar, 3), 'blue'], ['Cronbach’s α', C.fmtR(st.alpha, 2), 'pink'], ['特徵值 > 1', st.nBig + ' 個', 'lilac']];
+      const rows = [['題數 k', k + ' 題'], ['平均相關 r̄', C.fmtR(st.rbar, 3), 'blue'], ['標準化 α', C.fmtR(st.alpha, 2), 'pink'], ['特徵值 > 1', st.nBig + ' 個', 'lilac']];
       let html = C.nums(rows);
       html += `<p>α = ${k} × ${C.fmtR(st.rbar, 3)} ÷ (1 + ${k - 1} × ${C.fmtR(st.rbar, 3)}) = <b>${C.fmtR(st.alpha, 3)}</b>。前兩個特徵值 ${C.fmt(st.ev[0], 2)}、${C.fmt(st.ev[1] ?? 0, 2)}。</p>`;
       if (two) html += `<p>分開算:薪資福利 ${st.kA} 題 α = ${st.aA === null ? '—' : C.fmtR(st.aA, 2)},主管支持 ${st.kB} 題 α = ${st.aB === null ? '—' : C.fmtR(st.aB, 2)}。</p>`;
       let plain;
       const grew = hist && hist.k !== k && Math.abs(hist.r - r) < 1e-9 && st.rbar > 0;
       if (two && (st.kA < 2 || st.kB < 2)) plain = `題數太少:每個因素至少要 2 題,才看得出分成兩群。把題數拉到 4 題以上再看。`;
-      else if (two && st.nBig >= 2) plain = `熱圖分成兩塊:同一群的題目彼此相關 ${C.fmtR(r, 2)},跨群只有 ${C.fmtR(rb, 2)}。特徵值 > 1 的有 ${st.nBig} 個,因素分析會分成兩個因素。整份量表 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ' 看起來還不錯,但它其實混了兩件事' : ''};分量表各自算 α 才合理。`;
+      else if (two && st.nBig >= 2) plain = `熱圖分成兩塊:同一群的題目彼此相關 ${C.fmtR(r, 2)},跨群只有 ${C.fmtR(rb, 2)}。特徵值 > 1 的有 ${st.nBig} 個,依 Kaiser 準則會建議 2 個因素;實際還要看陡坡圖和題目內容合不合理。整份量表 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ' 看起來還不錯,但它其實混了兩件事' : ''};分量表各自算 α 才合理。`;
       else if (two && st.nBig === 1) plain = `同群相關 ${C.fmtR(r, 2)} 和跨群 ${C.fmtR(rb, 2)} 差不多,熱圖看不出兩塊;第二個特徵值只有 ${C.fmt(st.ev[1], 2)},沒超過 1,資料看起來比較像一個因素。整份 α = ${C.fmtR(st.alpha, 2)}。`;
       else if (st.nBig === 0) plain = `題目彼此${r > 0 ? '只有很弱的相關' : '完全不相關'},沒有特徵值 > 1 的因素:這些題目沒有共同在量一件事,α = ${C.fmtR(st.alpha, 2)}。`;
       else plain = `所有題目彼此相關都是 ${C.fmtR(r, 2)},只有一個因素。${k} 題的 α = ${C.fmtR(st.alpha, 2)}${st.alpha >= 0.7 ? ',達到常用的 .70' : ',還不到常用的 .70'}。${grew ? `題數 ${hist.k} → ${k}、r̄ 沒變,α ${C.fmtR(hist.a, 2)} → ${C.fmtR(st.alpha, 2)}:題目越多,α 越高。` : '試著只拉題數,看 α 怎麼變。'}`;
@@ -140,6 +141,7 @@ SIMS[15] = {
       if (!hist) hist = { k, r, a: st.alpha };
       slB.el.style.display = two ? '' : 'none'; seg.set(two);
       slR.el.querySelector('.sim-sl-lab').textContent = two ? '同因素相關' : '題間相關 r̄';
+      if (rerollBtn) rerollBtn.hidden = !two;
       grpBtn.hidden = !two; grpBtn.setAttribute('aria-pressed', String(grouped)); grpBtn.textContent = grouped ? '打散題目順序' : '依因素排列題目';
       draw(st, fk); results(st, fk);
       if (Math.abs(hist.r - r) > 1e-9 || hist.two !== two) hist = { k, r, a: st.alpha, two };

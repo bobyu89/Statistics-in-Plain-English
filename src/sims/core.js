@@ -28,6 +28,8 @@
     if (p === null || p === undefined || Number.isNaN(p)) return 'p = —';
     if (p < 0.001) return 'p < .001';
     if (p > 0.999) return 'p > .999';
+    // 四捨五入成 .050 時多寫一位,避免「p = .050 卻說顯著」的誤會
+    if (p.toFixed(3) === '0.050') return 'p = ' + p.toFixed(4).replace(/^0/, '');
     return 'p = ' + p.toFixed(3).replace(/^0/, '');
   };
   // 不寫前導 0 的係數(r、R² 這類不會超過 1 的數)
@@ -276,6 +278,7 @@
   // 焦點不在控制項時,← → 照常翻頁。觸控拖曳(拉桿、.sim-drag)不要變成左右滑動翻頁。
   C.guard = root => {
     root.addEventListener('keydown', e => {
+      if (e.key === 'Escape') return; // Esc 照常關抽屜/選單
       const t = e.target; if (!t || !t.matches) return;
       if (t.matches('input, select, textarea, [role="slider"], [contenteditable="true"]')) e.stopPropagation();
       else if (t.matches('button, [role="button"], a, summary') && (e.key === ' ' || e.key === 'Enter')) e.stopPropagation();

@@ -89,7 +89,7 @@ ok(C.fmtP(0.0004) === 'p < .001' && C.fmtP(0.0342) === 'p = .034', 'fmtP');
 const SIMPLIFIED = '统计数样标准误检验变关显个们这为说对时会过还进动问题区间与么应该级图线点将结实际组别绝质处测试读写页预设输选择项确错览记录观响较减压达随释';
 const MAINLAND = ['信息', '视频', '默认', '屏幕', '鼠标', '质量', '數據', '屏幕', '軟件', '渠道', '優化', '水平']; // 「水平」只警告(α 水準)
 function wording(text, where) {
-  ok(!text.includes('洋流'), `${where}:不可出現「洋流」`);
+  ok(!text.includes('\u6d0b\u6d41'), `${where}:不可出現禁用詞`);
   const bad = [...new Set([...text].filter(ch => SIMPLIFIED.includes(ch)))];
   ok(!bad.length, `${where}:疑似簡體字 ${bad.join(' ')}`);
   MAINLAND.filter(w => text.includes(w)).forEach(w => warn(`${where}:「${w}」可能是大陸用語,請確認`));

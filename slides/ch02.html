@@ -205,6 +205,9 @@
 .sim-dot:focus-visible { outline: none; }
 .sim-dot:focus-visible circle, .sim-dot.is-focus circle { stroke: #2a7be4; stroke-width: 3.5; }
 
+/* hidden 一律藏起來(簡報版的 display: grid 等規則不能蓋過它) */
+.sim [hidden] { display: none !important; }
+
 /* ---------------- 簡報裡的「動手玩」頁 ---------------- */
 .sim-slide .sim-slide-in { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .sim-slide .sim-slide-in > h2 { margin-bottom: .35em; }
@@ -219,6 +222,8 @@
   .sim[data-mode="slide"] .sim-card { padding: 9px 12px; }
   .sim[data-mode="slide"] .sim-take { padding: 8px 12px; }
   .sim[data-mode="slide"] .sim-fb-go { display: none; }
+  /* 猜錯時只留正確答案(回饋已寫「跟你想的不一樣」),左欄才不會撐高、讓頁面捲動 */
+  .sim[data-mode="slide"] .sim-predict.is-done .sim-choice.is-wrong { display: none; }
   .sim[data-mode="slide"] .sim-slider { margin-top: 4px; display: grid; grid-template-columns: auto minmax(120px, 1fr); align-items: center; gap: 0 12px; }
   .sim[data-mode="slide"] .sim-sl-hint { grid-column: 1 / -1; }
   .sim[data-mode="slide"] .sim-tools { margin-top: 8px; }
@@ -651,6 +656,8 @@
     if (p === null || p === undefined || Number.isNaN(p)) return 'p = —';
     if (p < 0.001) return 'p < .001';
     if (p > 0.999) return 'p > .999';
+    // 四捨五入成 .050 時多寫一位,避免「p = .050 卻說顯著」的誤會
+    if (p.toFixed(3) === '0.050') return 'p = ' + p.toFixed(4).replace(/^0/, '');
     return 'p = ' + p.toFixed(3).replace(/^0/, '');
   };
   // 不寫前導 0 的係數(r、R² 這類不會超過 1 的數)
@@ -899,6 +906,7 @@
   // 焦點不在控制項時,← → 照常翻頁。觸控拖曳(拉桿、.sim-drag)不要變成左右滑動翻頁。
   C.guard = root => {
     root.addEventListener('keydown', e => {
+      if (e.key === 'Escape') return; // Esc 照常關抽屜/選單
       const t = e.target; if (!t || !t.matches) return;
       if (t.matches('input, select, textarea, [role="slider"], [contenteditable="true"]')) e.stopPropagation();
       else if (t.matches('button, [role="button"], a, summary') && (e.key === ' ' || e.key === 'Enter')) e.stopPropagation();
@@ -1135,7 +1143,7 @@ SIMS[2] = {
         html += C.plain(`只多了 1 個人,平均數就被拉走 ${C.fmt(dm, 1)} 天,中位數只動了 ${C.fmt(dmed, 1)} 天。平均數把每一天都算進總和,中位數只看排在正中間的人。現在 ${st.n} 位病人裡有 ${list.filter(p => p.d < st.mean).length} 位住得比平均數短,所以「平均住院天數」不太像典型病人。`);
       } else {
         html += C.plain(Math.abs(gap) < 0.6
-          ? `現在平均數和中位數只差 ${C.fmt(Math.abs(gap), 1)} 天,兩個都能代表「典型病人」。按「加入住院 40 天的病人」,看看誰會被拉走。`
+          ? `現在平均數和中位數只差 ${C.fmt(Math.abs(gap), 1)} 天,兩個都能代表「典型病人」。按「加入住院 ${outDays} 天的病人」,看看誰會被拉走。`
           : `平均數比中位數${gap > 0 ? '大' : '小'} ${C.fmt(Math.abs(gap), 1)} 天:有病人住得特別${gap > 0 ? '久' : '短'},把平均數往${gap > 0 ? '右' : '左'}拉(${gap > 0 ? '右' : '左'}偏)。中位數比較不受影響。`);
       }
       ctx.result(html);

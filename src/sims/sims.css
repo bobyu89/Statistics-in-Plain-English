@@ -99,6 +99,9 @@
 .sim-dot:focus-visible { outline: none; }
 .sim-dot:focus-visible circle, .sim-dot.is-focus circle { stroke: #2a7be4; stroke-width: 3.5; }
 
+/* hidden 一律藏起來(簡報版的 display: grid 等規則不能蓋過它) */
+.sim [hidden] { display: none !important; }
+
 /* ---------------- 簡報裡的「動手玩」頁 ---------------- */
 .sim-slide .sim-slide-in { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .sim-slide .sim-slide-in > h2 { margin-bottom: .35em; }
@@ -113,6 +116,8 @@
   .sim[data-mode="slide"] .sim-card { padding: 9px 12px; }
   .sim[data-mode="slide"] .sim-take { padding: 8px 12px; }
   .sim[data-mode="slide"] .sim-fb-go { display: none; }
+  /* 猜錯時只留正確答案(回饋已寫「跟你想的不一樣」),左欄才不會撐高、讓頁面捲動 */
+  .sim[data-mode="slide"] .sim-predict.is-done .sim-choice.is-wrong { display: none; }
   .sim[data-mode="slide"] .sim-slider { margin-top: 4px; display: grid; grid-template-columns: auto minmax(120px, 1fr); align-items: center; gap: 0 12px; }
   .sim[data-mode="slide"] .sim-sl-hint { grid-column: 1 / -1; }
   .sim[data-mode="slide"] .sim-tools { margin-top: 8px; }
