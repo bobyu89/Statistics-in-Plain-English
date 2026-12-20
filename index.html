@@ -1434,11 +1434,12 @@ SIMS[5] = {
 
     function results() {
       const [a, b] = EX, za = zOf(a), zb = zOf(b), pa = pct(a), pb = pct(b);
+      const p1 = p => p >= 99.95 ? '>99.9' : p < 0.05 ? '<0.1' : C.fmt(p, 1); // 不要顯示成 100.0 或 0.0
       let html = C.nums([
-        [`${a.short} z`, sgn(za, 2), 'blue'], [`${a.short} 百分位`, C.fmt(pa, 1), 'blue'],
-        [`${b.short} z`, sgn(zb, 2), 'lilac'], [`${b.short} 百分位`, C.fmt(pb, 1), 'lilac'],
+        [`${a.short} z`, sgn(za, 2), 'blue'], [`${a.short} 百分位`, p1(pa), 'blue'],
+        [`${b.short} z`, sgn(zb, 2), 'lilac'], [`${b.short} 百分位`, p1(pb), 'lilac'],
       ]);
-      const d = (e, z) => `${e.name} ${e.x} 分 ${e.x >= e.m ? '高' : '低'}於平均 ${Math.abs(e.x - e.m)} 分 = ${C.fmt(Math.abs(z), 2)} 個 SD`;
+      const d = (e, z) => e.x === e.m ? `${e.name} ${e.x} 分剛好等於平均,z = 0` : `${e.name} ${e.x} 分${e.x > e.m ? '高' : '低'}於平均 ${Math.abs(e.x - e.m)} 分 = ${C.fmt(Math.abs(z), 2)} 個 SD`;
       const gap = Math.abs(za - zb);
       const win = gap < 0.005 ? '兩科相對位置一樣' : `${za > zb ? a.name : b.name}相對比較好`;
       const rawHi = a.x === b.x ? '' : `(雖然原始分數是 ${a.x > b.x ? a.name : b.name} 比較高)`;
@@ -1455,19 +1456,28 @@ SIMS[5] = {
     // ---- 拖曳:抓最近的圓點(或點在哪一列就抓那一列)
     const toPt = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()); };
     const setScore = (e, v) => { e.x = C.clamp(Math.round(v), RAW0 + 10, RAW1); sls[EX.indexOf(e)].set(e.x, true); };
+    // 手機:直向滑動照樣捲頁(touch-action: pan-y),只有橫向拖曳或點一下才改分數
+    svg.style.touchAction = 'pan-y';
+    let grab = 0, pend = null;
+    const startDrag = (e, ev, off) => { dragKey = e.key; focusKey = e.key; grab = off; try { svg.setPointerCapture(ev.pointerId); } catch (_) {} };
     svg.addEventListener('pointerdown', ev => {
       const p = toPt(ev); if (!p) return;
       let best = null, bd = 40;
       EX.forEach((e, i) => { const d = Math.hypot(xOf(e, e.x) - p.x, (rowBase(i) - 16) - p.y) * 0.6; if (d < bd) { bd = d; best = e; } });
-      if (!best) { // 點在曲線那一列:直接跳過去
-        const i = p.y < (rowBase(0) + rowBase(1) - peakH()) / 2 ? 0 : 1; best = EX[i];
-      }
-      ev.preventDefault(); dragKey = best.key; focusKey = best.key; svg.setPointerCapture(ev.pointerId);
-      setScore(best, vOf(best, p.x)); update();
+      if (best) { ev.preventDefault(); startDrag(best, ev, xOf(best, best.x) - p.x); render(); return; } // 抓住圓點:分數先不動
+      // 點在曲線那一列:滑鼠直接跳過去;觸控等確定是橫向拖曳或點一下才跳
+      const row = EX[p.y < (rowBase(0) + rowBase(1) - peakH()) / 2 ? 0 : 1];
+      if (ev.pointerType === 'mouse') { ev.preventDefault(); startDrag(row, ev, 0); setScore(row, vOf(row, p.x)); update(); }
+      else pend = { e: row, x: p.x, y: p.y, id: ev.pointerId };
     });
-    svg.addEventListener('pointermove', ev => { if (!dragKey) return; const p = toPt(ev); if (!p) return; const e = EX.find(q => q.key === dragKey); setScore(e, vOf(e, p.x)); update(); });
+    svg.addEventListener('pointermove', ev => {
+      const p = toPt(ev); if (!p) return;
+      if (pend && ev.pointerId === pend.id && Math.abs(p.x - pend.x) > 8 && Math.abs(p.x - pend.x) > Math.abs(p.y - pend.y)) { const e = pend.e; pend = null; startDrag(e, ev, 0); }
+      if (!dragKey) return; const e = EX.find(q => q.key === dragKey); setScore(e, vOf(e, p.x + grab)); update();
+    });
     const end = () => { if (!dragKey) return; dragKey = null; update(); };
-    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    svg.addEventListener('pointerup', ev => { if (pend && ev.pointerId === pend.id) { const e = pend.e, x = pend.x; pend = null; focusKey = e.key; setScore(e, vOf(e, x)); update(); return; } end(); });
+    svg.addEventListener('pointercancel', () => { pend = null; end(); });
     svg.addEventListener('keydown', ev => {
       const t = ev.target.closest && ev.target.closest('.sim-dot'); if (!t) return;
       const e = EX.find(q => q.key === t.dataset.k); if (!e) return;
@@ -1685,30 +1695,35 @@ SIMS[7] = {
         const sig = s.p < 0.05;
         g += C.Cc(+sx(s.diff).toFixed(1), y, first ? 4.2 : 3.2, { fill: show ? (sig ? INK : '#fff') : '#fff', c, w: 1.4 });
       });
-      g += C.T(Math.max(L + 2, Math.min(sx(ss[0].lo) - 4, R - 60)), +(top + gap * 0.5 + 4).toFixed(1), '第 1 次', { size: fs, a: 'end', w: 700 });
+      // 「第 1 次」放在第一條 CI 左邊;左邊放不下就改放右邊。白邊讓它壓到別條線時也讀得到
+      const lw = fs * 3.4, y1 = +(top + gap * 0.5 + 4).toFixed(1), a0 = sx(ss[0].lo) - 5, b0 = sx(ss[0].hi) + 5;
+      const lab1 = a0 - lw >= 2 ? [a0, 'end'] : b0 + lw <= W - 2 ? [b0, 'start'] : [2 + lw, 'end'];
+      g += C.T(+lab1[0].toFixed(1), y1, '第 1 次', { size: fs, a: lab1[1], w: 700, attr: 'stroke="#fcfcfa" stroke-width="4" stroke-linejoin="round" paint-order="stroke"' });
       g += C.axisX(sx, axisY, C.ticks(lo, hi, narrow ? 4 : 7), { size: fs, lsize: fs, label: '焦慮分數差異:對照組 − 衛教組(分)', x0: L, x1: R, fmt: v => C.fmt(v, Math.abs(hi - lo) < 4 ? 1 : 0) });
       svg.innerHTML = g;
     }
+    // 三位小數剛好是 .050 時多給一位,免得「p = .050」卻被算成顯著(或不顯著)
+    const pTxt = p => { const t = C.fmtP(p).replace('p ', ''); return t === '= .050' ? '= ' + p.toFixed(4).replace(/^0/, '') : t; };
     function results() {
       const ss = reps.map(stat), s = ss[0];
       const cover = ss.filter(q => q.lo <= delta && delta <= q.hi).length, sig = ss.filter(q => q.p < 0.05).length;
       let html = C.nums([
-        ['p value', C.fmtP(s.p).replace('p ', ''), s.p < 0.05 ? 'pink' : ''],
+        ['p value', pTxt(s.p), s.p < 0.05 ? 'pink' : ''],
         ['Cohen d', `${C.fmt(s.d, 2)}(${size(s.d)})`, 'yel'],
         ['95% CI', `${C.fmt(s.lo, 1)} ~ ${C.fmt(s.hi, 1)}`, 'blue'],
         [`CI 蓋住真值`, `${cover} / ${REPS}`, 'grn'],
       ]);
-      html += `<p>第 1 次:t(${s.df}) = ${C.fmt(s.t, 2)};20 次有 ${sig} 次顯著(實心點)。${cum.k > REPS ? `累計 ${cum.k} 次,CI 蓋住真值 ${C.fmt(100 * cum.cover / cum.k, 1)}%。` : ''}</p>`;
+      html += `<p>第 1 次:t(${s.df}) = ${C.fmt(s.t, 2)};20 次有 ${sig} 次顯著(實心點)。${cum.k > REPS ? `累計 ${cum.k} 次,CI 蓋住真值 ${C.fmt(100 * cum.cover / cum.k, 1)}%(長期約 95%)。` : '長期約 95% 的 CI 會蓋住綠線。'}</p>`;
       let msg;
       const sg = s.p < 0.05, n = s.n;
       if (sg && delta === 0) msg = `這次顯著,但真實差異是 0:這就是型一錯誤,α = .05 時長期約 5% 的研究會這樣。`;
       else if (sg && s.diff < 0) msg = `這次顯著但方向相反(衛教組焦慮反而較高),是抽樣巧合;真實差異其實是 ${C.fmt(delta, 1)} 分。`;
       else if (sg && Math.abs(s.d) < 0.2) msg = `顯著,但 d 只有 ${C.fmt(s.d, 2)}:每組 ${n} 人,SE 只有 ${C.fmt(s.se, 2)} 分,差 ${C.fmt(s.diff, 1)} 分也不像巧合。焦慮只少這一點,臨床上值不值得,要另外判斷。`;
       else if (sg) msg = `顯著,d = ${C.fmt(s.d, 2)}(${size(s.d)}),CI 整條在 0 右邊:衛教組焦慮較低不太像巧合,差距也有一定大小。`;
-      else if (delta >= 4) msg = `不顯著,不代表衛教沒用:每組只有 ${n} 人,CI 寬到同時包含「沒差」和「差很多」。`;
+      else if (delta >= 4) msg = `不顯著,不代表衛教沒用:每組只有 ${n} 人,CI 寬到蓋住 0${s.hi >= delta ? ',也蓋住真實差異' : ''}。真的有差,只是人太少沒驗出來。`;
       else if (delta === 0) msg = '不顯著:CI 蓋住 0。真實差異就是 0,不顯著正是應該的。';
       else msg = `不顯著:CI 蓋住 0。真實差異只有 ${C.fmt(delta, 1)} 分,每組 ${n} 人不容易看出來。`;
-      html += C.plain(msg + ' 長期約 95% 的 CI 蓋住綠線。');
+      html += C.plain(msg);
       ctx.result(html);
     }
     function update() { render(); results(); }
