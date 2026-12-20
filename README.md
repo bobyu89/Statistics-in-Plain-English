@@ -10,8 +10,8 @@ Timothy C. Urdan《Statistics in Plain English》的讀書筆記站。內容來�
 |---|---|
 | `index.html` | 首頁「我的學習計畫」:15 章卡片(點開是講義:兩張圖、比喻、三個重點、對照表、章節路線、公式、術語表)、完成進度、搜尋、版本比對、術語表、隨堂小考 |
 | `whiteboard.html` | Heptabase 風格學習白板:章節卡、術語卡、公式卡,可拖曳、縮放、連線 |
-| `slides.html` | BlockFrame 簡報:版本差異、學習地圖、目錄頁、每章 14–17 頁手做版、檢定決策表(共 253 頁)。← → 翻頁,↑ ↓ 跳章,右上角「章節」選單可直接跳 |
-| `slides/ch01.html` … `ch15.html` | 每章各自獨立的手做簡報(14–17 頁:先用生活例子,再帶出中英文專有名詞,一句白話解釋;每章 5–6 頁有可操作的圖,例如拉桿、按鈕、抽樣;倒數第二頁小測驗,最後一頁名詞小抄),可單獨分享;手機上改成一頁一頁往下捲。來源是 `src/slides-override/chNN.html`,全書簡報 `slides.html` 的各章也是同一份內容(樣式在 `src/slides-override/ez.css`) |
+| `slides.html` | BlockFrame 簡報:版本差異、學習地圖、目錄頁、每章 14–17 頁手做版加一頁「動手玩」、檢定決策表(共 268 頁)。← → 翻頁,↑ ↓ 跳章,右上角「章節」選單可直接跳 |
+| `slides/ch01.html` … `ch15.html` | 每章各自獨立的手做簡報(14–17 頁:先用生活例子,再帶出中英文專有名詞,一句白話解釋;每章 5–6 頁有可操作的圖,例如拉桿、按鈕、抽樣;「今天帶走」前多一頁動手玩;倒數第二頁小測驗,最後一頁名詞小抄),可單獨分享;手機上改成一頁一頁往下捲。來源是 `src/slides-override/chNN.html`,全書簡報 `slides.html` 的各章也是同一份內容(樣式在 `src/slides-override/ez.css`) |
 | `heptabase/`、`heptabase-cards.zip` | 可匯入 Heptabase 的 Markdown 卡片包,匯入步驟見 `heptabase/README.md` |
 
 三個 HTML 都是單一檔案、資料已內嵌,直接用瀏覽器開即可(字體從 Google Fonts 載入)。學習進度與白板排版存在瀏覽器的 localStorage。
@@ -42,7 +42,7 @@ scripts/build.mjs          產生 index.html / whiteboard.html / slides.html / h
 
 ## 動手玩與情境小測驗
 
-講義(`index.html` 的章節抽屜)每章有「動手玩」互動模擬(先猜 → 動手玩 → 看結果 → 一句話帶走)和三題護理情境小測驗;全書簡報與單章簡報每章也多一頁「動手玩」。寫法、API 和檢查方式見 [`docs/SIMS.md`](docs/SIMS.md),數學與格式自我檢查:`node scripts/test-sims.mjs`。
+講義(`index.html` 的章節抽屜)第 1–15 章每章都有「動手玩」互動模擬(先猜 → 動手玩 → 看結果 → 一句話帶走)和三題護理情境小測驗;全書簡報與單章簡報每章也多一頁「動手玩」(全書簡報共 268 頁)。手機上上下滑過圖會照常捲頁,按住圖上的點才是拖曳。寫法、API 和檢查方式見 [`docs/SIMS.md`](docs/SIMS.md),數學與格式自我檢查:`node scripts/test-sims.mjs`。
 
 改完 `content/` 或 `src/` 後重建:
 

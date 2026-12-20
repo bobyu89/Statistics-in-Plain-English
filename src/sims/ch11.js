@@ -84,7 +84,7 @@ SIMS[11] = {
       // 四個可拖曳的點
       [0, 1].forEach(i => [0, 1].forEach(j => {
         const id = i * 2 + j, x = sx(j), y = sy(m[i][j]), on = id === focusId || id === dragId;
-        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="${GROUPS[i]}、${AGES[j]}的平均分數" aria-valuemin="${LO}" aria-valuemax="${HI}" aria-valuenow="${m[i][j]}" aria-valuetext="${m[i][j]} 分">${C.Cc(x, y.toFixed(1), R0, { fill: FILL[i], w: 1.8 })}</g>`;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="${GROUPS[i]}、${AGES[j]}的平均分數" aria-valuemin="${LO}" aria-valuemax="${HI}" aria-valuenow="${m[i][j]}" aria-valuetext="${m[i][j]} 分">${C.hit(x, y.toFixed(1), R0 + 12)}${C.Cc(x, y.toFixed(1), R0, { fill: FILL[i], w: 1.8 })}</g>`;
         const tx = x + (j ? 1 : -1) * (R0 + 6);
         g += C.T(+tx.toFixed(1), +(y + fs * 0.36).toFixed(1), String(m[i][j]), { size: fs, w: 700, a: j ? 'start' : 'end' });
       }));

@@ -37,6 +37,8 @@
 .sim-play { padding-bottom: 10px; }
 .sim-stage { min-width: 0; }
 .sim-stage .sim-svg, .sim-svg { display: block; width: 100%; height: auto; background: var(--s-paper); border: 1px solid #e3e3e1; border-radius: 10px; }
+/* 手機直式:圖吃掉卡片左右內距,SVG 裡 15 號字在 390 寬的手機上畫出來才會 ≥ 14px */
+@media (max-width: 520px) { .sim .sim-stage .sim-svg { width: calc(100% + 24px); max-width: none; margin-left: -12px; } }
 .sim-tools:empty { display: none; }
 .sim-tools, .sim-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .sim-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--s-ink); min-height: 44px; padding: 8px 14px; border: 2px solid var(--s-ink); border-radius: 10px; background: var(--s-yel); box-shadow: 2px 2px 0 var(--s-ink); cursor: pointer; line-height: 1.25; }
@@ -89,7 +91,9 @@
 .sim-quiz .sim-btn { font-size: 14px; }
 
 /* 拖曳區 */
-.sim-drag { touch-action: none; cursor: grab; }
+/* 整張圖:手機上下滑照常捲頁、左右拖曳交給模組;按在拖曳點(.sim-dot,含 C.hit 的隱形範圍)上時 C.guard 會取消捲動,點可以往任何方向拖 */
+.sim-drag { touch-action: pan-y; cursor: grab; }
+.sim-dot .sim-hit, .sim-dot.is-focus .sim-hit, .sim-dot:focus-visible .sim-hit { fill: transparent !important; stroke: none !important; }
 .sim-drag:active { cursor: grabbing; }
 .sim-dot:focus { outline: none; }
 .sim-dot:focus-visible { outline: none; }

@@ -207,6 +207,8 @@ h1{font-size:32px;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
 .sim-play { padding-bottom: 10px; }
 .sim-stage { min-width: 0; }
 .sim-stage .sim-svg, .sim-svg { display: block; width: 100%; height: auto; background: var(--s-paper); border: 1px solid #e3e3e1; border-radius: 10px; }
+/* 手機直式:圖吃掉卡片左右內距,SVG 裡 15 號字在 390 寬的手機上畫出來才會 ≥ 14px */
+@media (max-width: 520px) { .sim .sim-stage .sim-svg { width: calc(100% + 24px); max-width: none; margin-left: -12px; } }
 .sim-tools:empty { display: none; }
 .sim-tools, .sim-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .sim-btn { font: inherit; font-size: 14px; font-weight: 600; color: var(--s-ink); min-height: 44px; padding: 8px 14px; border: 2px solid var(--s-ink); border-radius: 10px; background: var(--s-yel); box-shadow: 2px 2px 0 var(--s-ink); cursor: pointer; line-height: 1.25; }
@@ -259,7 +261,9 @@ h1{font-size:32px;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
 .sim-quiz .sim-btn { font-size: 14px; }
 
 /* 拖曳區 */
-.sim-drag { touch-action: none; cursor: grab; }
+/* 整張圖:手機上下滑照常捲頁、左右拖曳交給模組;按在拖曳點(.sim-dot,含 C.hit 的隱形範圍)上時 C.guard 會取消捲動,點可以往任何方向拖 */
+.sim-drag { touch-action: pan-y; cursor: grab; }
+.sim-dot .sim-hit, .sim-dot.is-focus .sim-hit, .sim-dot:focus-visible .sim-hit { fill: transparent !important; stroke: none !important; }
 .sim-drag:active { cursor: grabbing; }
 .sim-dot:focus { outline: none; }
 .sim-dot:focus-visible { outline: none; }
@@ -977,6 +981,9 @@ window.SIPE = (function () {
   C.L = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}${o.arrow ? ` marker-end="url(#${o.arrow})"` : ''}${o.arrow2 ? ` marker-start="url(#${o.arrow2})" marker-end="url(#${o.arrow2})"` : ''}${o.op ? ` opacity="${o.op}"` : ''}/>`;
   C.R = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" rx="${o.rx || 0}" fill="${o.fill || 'none'}" stroke="${o.c || INK}" stroke-width="${o.w ?? 1.6}"${o.op ? ` opacity="${o.op}"` : ''}${o.attr ? ' ' + o.attr : ''}/>`;
   C.Cc = (cx, cy, r, o = {}) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.fill || INK}" stroke="${o.c || INK}" stroke-width="${o.w ?? 1.6}"${o.op ? ` opacity="${o.op}"` : ''}${o.attr ? ' ' + o.attr : ''}/>`;
+  // 拖曳點的隱形觸控範圍:放在 <g class="sim-dot"> 裡,讓手指不用剛好按中小圓點。
+  // .sim-drag 整張圖上下滑照常捲頁;按在點(含這圈隱形範圍)上才由模組接手拖曳(見 C.guard)。
+  C.hit = (cx, cy, r = 22) => `<circle class="sim-hit" cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="none" pointer-events="all"/>`;
   C.P = (d, o = {}) => `<path d="${d}" fill="${o.fill || 'none'}" stroke="${o.c || INK}" stroke-width="${o.w ?? 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}${o.op ? ` opacity="${o.op}"` : ''}/>`;
   // 圓角標籤(figs.js 第 2 章「平均數/中位數」那種膠囊)
   // o.within = [x0, x1]:整個膠囊留在這段範圍內(靠邊時自動往內挪)
@@ -1058,6 +1065,21 @@ window.SIPE = (function () {
       else if (t.matches('button, [role="button"], a, summary') && (e.key === ' ' || e.key === 'Enter')) e.stopPropagation();
     });
     ['touchstart', 'touchend', 'touchmove'].forEach(ev => root.addEventListener(ev, e => { if (e.target.closest && e.target.closest('input, .sim-drag')) e.stopPropagation(); }, { passive: true }));
+    // 手機:.sim-drag 整張圖是 touch-action: pan-y,上下滑照常捲頁。手指按在拖曳點(.sim-dot,含 C.hit 隱形範圍)上時,
+    // 取消這次觸控的捲動,點就能往任何方向拖。SVG 子元素的 touch-action 瀏覽器不理,所以用 touchstart/touchmove 的 preventDefault。
+    // 模組常在 pointerdown 時重畫(innerHTML),被按的元素會離開 DOM、之後的 touch 事件不會冒泡上來,
+    // 所以在 pointerdown(捕獲階段,模組重畫之前)直接把攔截器掛在被按的元素上。
+    const onDot = t => t && t.closest && t.closest('.sim-drag .sim-dot');
+    const stop = ev => { if (ev.cancelable) ev.preventDefault(); };
+    root.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch' || !onDot(e.target)) return;
+      const t = e.target;
+      t.addEventListener('touchstart', stop, { passive: false, once: true });
+      t.addEventListener('touchmove', stop, { passive: false });
+      const done = () => { t.removeEventListener('touchmove', stop); t.removeEventListener('touchend', done); t.removeEventListener('touchcancel', done); };
+      t.addEventListener('touchend', done); t.addEventListener('touchcancel', done);
+    }, true);
+    root.addEventListener('touchstart', e => { if (e.target.isConnected && onDot(e.target)) stop(e); }, { passive: false });
   };
 
   // ------------------------------------------------------------ 本機儲存(只存情境小測驗;壞掉也不影響)
@@ -1653,7 +1675,7 @@ SIMS[4] = {
 
     el.innerHTML = C.svg({ w: W, h: H, label: '收縮壓的常態曲線,可以左右拖曳粉紅色切點', cls: 'sim-drag' });
     const svg = el.querySelector('svg');
-    // 切點只會左右移:讓手機上下滑過圖時照常捲動頁面(.sim-drag 預設 touch-action: none)
+    // 切點只會左右移:讓手機上下滑過圖時照常捲動頁面(.sim-drag 預設已是 pan-y;這裡再寫一次,明示這張圖不需要上下拖)
     svg.style.touchAction = 'pan-y';
     const seg = C.seg([{ v: 'norm', label: '常態曲線' }, { v: 'skew', label: '右偏資料' }], mode, v => { mode = v; update(); }, { label: '切換資料' });
     ctx.tools.append(seg.el);
@@ -1708,7 +1730,7 @@ SIMS[4] = {
       // 可拖曳的切點
       const cx = sx(c).toFixed(1), pct = mode === 'norm' ? D.normSf((c - m) / s) : data.filter(x => x >= c).length / data.length;
       g += C.L(cx, topY - 6, cx, axY, { w: 2.4 });
-      g += `<g class="sim-dot${dragging || kb ? ' is-focus' : ''}" data-cut="1" tabindex="0" role="slider" aria-label="切點(收縮壓)" aria-valuemin="80" aria-valuemax="190" aria-valuenow="${c}" aria-valuetext="${c} mmHg,${C.fmt(pct * 100, 1)}% 在切點以上">${C.Cc(cx, topY - 6, narrow ? 9 : 8, { fill: PINK, w: 2 })}</g>`;
+      g += `<g class="sim-dot${dragging || kb ? ' is-focus' : ''}" data-cut="1" tabindex="0" role="slider" aria-label="切點(收縮壓)" aria-valuemin="80" aria-valuemax="190" aria-valuenow="${c}" aria-valuetext="${c} mmHg,${C.fmt(pct * 100, 1)}% 在切點以上">${C.hit(cx, topY - 6, 22)}${C.Cc(cx, topY - 6, narrow ? 9 : 8, { fill: PINK, w: 2 })}</g>`;
       g += C.pill(sx(c) + (sx(c) > W * 0.6 ? -1 : 1) * (narrow ? 70 : 66), topY - 6, `≥ ${c}:${C.fmt(pct * 100, 1)}%`, PINK, { size: fs, within: [2, W - 2] });
       svg.innerHTML = g;
       if (dragging || kb) { const f = svg.querySelector('[data-cut]'); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
@@ -1737,11 +1759,28 @@ SIMS[4] = {
       render(); results();
     }
 
-    // ---- 拖曳切點(滑鼠/觸控):在圖上任何地方按下就把切點移過去
+    // ---- 拖曳切點:滑鼠在圖上任何地方按下就把切點移過去
     const toX = e => { const m = svg.getScreenCTM(); if (!m) return null; const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(m.inverse()).x; };
-    svg.addEventListener('pointerdown', e => { const x = toX(e); if (x === null) return; e.preventDefault(); dragging = true; svg.setPointerCapture(e.pointerId); setCut(sx.inv(x)); update(); });
-    svg.addEventListener('pointermove', e => { if (!dragging) return; const x = toX(e); if (x === null) return; setCut(sx.inv(x)); update(); });
-    const end = () => { if (!dragging) return; dragging = false; render(); };
+    // 手機:手指按在切點上就直接拖;按在空白處要等確定是「點一下」或「左右拖」才移切點,上下滑只捲頁、不動切點
+    let pend = null;
+    svg.addEventListener('pointerdown', e => {
+      const x = toX(e); if (x === null) return;
+      if (e.pointerType === 'touch' && !(e.target.closest && e.target.closest('[data-cut]'))) { pend = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x }; return; }
+      e.preventDefault(); dragging = true; svg.setPointerCapture(e.pointerId); setCut(sx.inv(x)); update();
+    });
+    svg.addEventListener('pointermove', e => {
+      if (pend && pend.id === e.pointerId) {
+        const dx = Math.abs(e.clientX - pend.x0), dy = Math.abs(e.clientY - pend.y0);
+        if (dy > 8 && dy >= dx) { pend = null; return; }
+        if (dx > 8 && dx > dy) { pend = null; dragging = true; try { svg.setPointerCapture(e.pointerId); } catch (er) { /* 已放開 */ } }
+        else return;
+      }
+      if (!dragging) return; const x = toX(e); if (x === null) return; setCut(sx.inv(x)); update();
+    });
+    const end = e => {
+      if (pend && e && pend.id === e.pointerId) { const tap = e.type === 'pointerup'; const x = pend.x; pend = null; if (tap) { setCut(sx.inv(x)); update(); } return; }
+      if (!dragging) return; dragging = false; render();
+    };
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
     // ---- 鍵盤:Tab 到切點,← → 改 1 mmHg,PageUp/PageDown 改 5
     svg.addEventListener('keydown', e => {
@@ -2250,7 +2289,7 @@ SIMS[8] = {
         const isOut = p.id === 'out', on = p.id === focusId || p.id === dragId;
         const fill = isOut ? PINK : third ? (p.g === 'young' ? GRN : YEL) : BLUE;
         const who = isOut ? '離群值' : '民眾 ' + p.id;
-        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${p.id}" tabindex="0" role="slider" aria-label="${who}:左右鍵改運動分鐘,上下鍵改收縮壓" aria-valuemin="${XMIN}" aria-valuemax="${XMAX}" aria-valuenow="${p.x}" aria-valuetext="運動 ${p.x} 分鐘,收縮壓 ${p.y} mmHg">${C.Cc(sx(p.x).toFixed(1), sy(p.y).toFixed(1), isOut ? R0 + 1 : R0, { fill, w: 1.6 })}</g>`;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${p.id}" tabindex="0" role="slider" aria-label="${who}:左右鍵改運動分鐘,上下鍵改收縮壓" aria-valuemin="${XMIN}" aria-valuemax="${XMAX}" aria-valuenow="${p.x}" aria-valuetext="運動 ${p.x} 分鐘,收縮壓 ${p.y} mmHg">${C.hit(sx(p.x).toFixed(1), sy(p.y).toFixed(1), R0 + 9)}${C.Cc(sx(p.x).toFixed(1), sy(p.y).toFixed(1), isOut ? R0 + 1 : R0, { fill, w: 1.6 })}</g>`;
       });
       svg.innerHTML = g;
       if (focusId !== null) { const f = svg.querySelector(`[data-id="${focusId}"]`); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }
@@ -2626,7 +2665,7 @@ SIMS[11] = {
       // 四個可拖曳的點
       [0, 1].forEach(i => [0, 1].forEach(j => {
         const id = i * 2 + j, x = sx(j), y = sy(m[i][j]), on = id === focusId || id === dragId;
-        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="${GROUPS[i]}、${AGES[j]}的平均分數" aria-valuemin="${LO}" aria-valuemax="${HI}" aria-valuenow="${m[i][j]}" aria-valuetext="${m[i][j]} 分">${C.Cc(x, y.toFixed(1), R0, { fill: FILL[i], w: 1.8 })}</g>`;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="${GROUPS[i]}、${AGES[j]}的平均分數" aria-valuemin="${LO}" aria-valuemax="${HI}" aria-valuenow="${m[i][j]}" aria-valuetext="${m[i][j]} 分">${C.hit(x, y.toFixed(1), R0 + 12)}${C.Cc(x, y.toFixed(1), R0, { fill: FILL[i], w: 1.8 })}</g>`;
         const tx = x + (j ? 1 : -1) * (R0 + 6);
         g += C.T(+tx.toFixed(1), +(y + fs * 0.36).toFixed(1), String(m[i][j]), { size: fs, w: 700, a: j ? 'start' : 'end' });
       }));
@@ -2906,7 +2945,7 @@ SIMS[13] = {
       // 兩個可拖曳的方塊
       [[0, XL, yl], [1, XR, yr]].forEach(([id, x, y]) => {
         const on = id === focusId || id === dragId, cx = fx(x), cy = fy(y);
-        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="你的線在 ${x} 歲的預測天數" aria-valuemin="${YMIN}" aria-valuemax="${YMAX}" aria-valuenow="${y}" aria-valuetext="${C.fmt(y, 1)} 天">${C.R(cx - HS / 2, cy - HS / 2, HS, HS, { fill: YEL, w: 1.8, rx: 2 }).replace('<rect', '<rect class="h13"')}</g>`;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="你的線在 ${x} 歲的預測天數" aria-valuemin="${YMIN}" aria-valuemax="${YMAX}" aria-valuenow="${y}" aria-valuetext="${C.fmt(y, 1)} 天">${C.hit(cx, cy, 22)}${C.R(cx - HS / 2, cy - HS / 2, HS, HS, { fill: YEL, w: 1.8, rx: 2 }).replace('<rect', '<rect class="h13"')}</g>`;
       });
       svg.innerHTML = g;
       svg.dataset.pts = JSON.stringify(pts.map(p => [p.x, p.y])); // 給自動檢查核對數字用
@@ -2939,7 +2978,10 @@ SIMS[13] = {
     const setY = (id, v) => { v = C.clamp(Math.round(v * 10) / 10, YMIN, YMAX); if (id) yr = v; else yl = v; };
     svg.addEventListener('pointerdown', e => {
       const p = toPt(e); if (!p) return;
-      e.preventDefault(); dragId = sx.inv(p.x) < (XL + XR) / 2 ? 0 : 1; focusId = dragId; svg.setPointerCapture(e.pointerId);
+      // 手機:手指要按在黃色方塊上才拖;按在空白處讓頁面照常上下捲動
+      const hitDot = e.target.closest && e.target.closest('.sim-dot');
+      if (e.pointerType === 'touch' && !hitDot) return;
+      e.preventDefault(); dragId = hitDot ? +hitDot.dataset.id : sx.inv(p.x) < (XL + XR) / 2 ? 0 : 1; focusId = dragId; svg.setPointerCapture(e.pointerId);
       setY(dragId, sy.inv(p.y)); update();
     });
     svg.addEventListener('pointermove', e => { if (dragId === null) return; const p = toPt(e); if (!p) return; setY(dragId, sy.inv(p.y)); update(); });

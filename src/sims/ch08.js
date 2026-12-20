@@ -71,7 +71,7 @@ SIMS[8] = {
         const isOut = p.id === 'out', on = p.id === focusId || p.id === dragId;
         const fill = isOut ? PINK : third ? (p.g === 'young' ? GRN : YEL) : BLUE;
         const who = isOut ? '離群值' : '民眾 ' + p.id;
-        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${p.id}" tabindex="0" role="slider" aria-label="${who}:左右鍵改運動分鐘,上下鍵改收縮壓" aria-valuemin="${XMIN}" aria-valuemax="${XMAX}" aria-valuenow="${p.x}" aria-valuetext="運動 ${p.x} 分鐘,收縮壓 ${p.y} mmHg">${C.Cc(sx(p.x).toFixed(1), sy(p.y).toFixed(1), isOut ? R0 + 1 : R0, { fill, w: 1.6 })}</g>`;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${p.id}" tabindex="0" role="slider" aria-label="${who}:左右鍵改運動分鐘,上下鍵改收縮壓" aria-valuemin="${XMIN}" aria-valuemax="${XMAX}" aria-valuenow="${p.x}" aria-valuetext="運動 ${p.x} 分鐘,收縮壓 ${p.y} mmHg">${C.hit(sx(p.x).toFixed(1), sy(p.y).toFixed(1), R0 + 9)}${C.Cc(sx(p.x).toFixed(1), sy(p.y).toFixed(1), isOut ? R0 + 1 : R0, { fill, w: 1.6 })}</g>`;
       });
       svg.innerHTML = g;
       if (focusId !== null) { const f = svg.querySelector(`[data-id="${focusId}"]`); if (f && document.activeElement !== f) f.focus({ preventScroll: true }); }

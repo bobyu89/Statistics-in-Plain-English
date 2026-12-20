@@ -197,6 +197,9 @@
   C.L = (x1, y1, x2, y2, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o.c || INK}" stroke-width="${o.w || 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}${o.arrow ? ` marker-end="url(#${o.arrow})"` : ''}${o.arrow2 ? ` marker-start="url(#${o.arrow2})" marker-end="url(#${o.arrow2})"` : ''}${o.op ? ` opacity="${o.op}"` : ''}/>`;
   C.R = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" rx="${o.rx || 0}" fill="${o.fill || 'none'}" stroke="${o.c || INK}" stroke-width="${o.w ?? 1.6}"${o.op ? ` opacity="${o.op}"` : ''}${o.attr ? ' ' + o.attr : ''}/>`;
   C.Cc = (cx, cy, r, o = {}) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${o.fill || INK}" stroke="${o.c || INK}" stroke-width="${o.w ?? 1.6}"${o.op ? ` opacity="${o.op}"` : ''}${o.attr ? ' ' + o.attr : ''}/>`;
+  // 拖曳點的隱形觸控範圍:放在 <g class="sim-dot"> 裡,讓手指不用剛好按中小圓點。
+  // .sim-drag 整張圖上下滑照常捲頁;按在點(含這圈隱形範圍)上才由模組接手拖曳(見 C.guard)。
+  C.hit = (cx, cy, r = 22) => `<circle class="sim-hit" cx="${cx}" cy="${cy}" r="${r}" fill="transparent" stroke="none" pointer-events="all"/>`;
   C.P = (d, o = {}) => `<path d="${d}" fill="${o.fill || 'none'}" stroke="${o.c || INK}" stroke-width="${o.w ?? 1.6}"${o.dash ? ` stroke-dasharray="${o.dash}"` : ''}${o.op ? ` opacity="${o.op}"` : ''}/>`;
   // 圓角標籤(figs.js 第 2 章「平均數/中位數」那種膠囊)
   // o.within = [x0, x1]:整個膠囊留在這段範圍內(靠邊時自動往內挪)
@@ -278,6 +281,21 @@
       else if (t.matches('button, [role="button"], a, summary') && (e.key === ' ' || e.key === 'Enter')) e.stopPropagation();
     });
     ['touchstart', 'touchend', 'touchmove'].forEach(ev => root.addEventListener(ev, e => { if (e.target.closest && e.target.closest('input, .sim-drag')) e.stopPropagation(); }, { passive: true }));
+    // 手機:.sim-drag 整張圖是 touch-action: pan-y,上下滑照常捲頁。手指按在拖曳點(.sim-dot,含 C.hit 隱形範圍)上時,
+    // 取消這次觸控的捲動,點就能往任何方向拖。SVG 子元素的 touch-action 瀏覽器不理,所以用 touchstart/touchmove 的 preventDefault。
+    // 模組常在 pointerdown 時重畫(innerHTML),被按的元素會離開 DOM、之後的 touch 事件不會冒泡上來,
+    // 所以在 pointerdown(捕獲階段,模組重畫之前)直接把攔截器掛在被按的元素上。
+    const onDot = t => t && t.closest && t.closest('.sim-drag .sim-dot');
+    const stop = ev => { if (ev.cancelable) ev.preventDefault(); };
+    root.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch' || !onDot(e.target)) return;
+      const t = e.target;
+      t.addEventListener('touchstart', stop, { passive: false, once: true });
+      t.addEventListener('touchmove', stop, { passive: false });
+      const done = () => { t.removeEventListener('touchmove', stop); t.removeEventListener('touchend', done); t.removeEventListener('touchcancel', done); };
+      t.addEventListener('touchend', done); t.addEventListener('touchcancel', done);
+    }, true);
+    root.addEventListener('touchstart', e => { if (e.target.isConnected && onDot(e.target)) stop(e); }, { passive: false });
   };
 
   // ------------------------------------------------------------ 本機儲存(只存情境小測驗;壞掉也不影響)

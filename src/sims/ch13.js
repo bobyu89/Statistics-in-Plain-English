@@ -92,7 +92,7 @@ SIMS[13] = {
       // 兩個可拖曳的方塊
       [[0, XL, yl], [1, XR, yr]].forEach(([id, x, y]) => {
         const on = id === focusId || id === dragId, cx = fx(x), cy = fy(y);
-        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="你的線在 ${x} 歲的預測天數" aria-valuemin="${YMIN}" aria-valuemax="${YMAX}" aria-valuenow="${y}" aria-valuetext="${C.fmt(y, 1)} 天">${C.R(cx - HS / 2, cy - HS / 2, HS, HS, { fill: YEL, w: 1.8, rx: 2 }).replace('<rect', '<rect class="h13"')}</g>`;
+        g += `<g class="sim-dot${on ? ' is-focus' : ''}" data-id="${id}" tabindex="0" role="slider" aria-label="你的線在 ${x} 歲的預測天數" aria-valuemin="${YMIN}" aria-valuemax="${YMAX}" aria-valuenow="${y}" aria-valuetext="${C.fmt(y, 1)} 天">${C.hit(cx, cy, 22)}${C.R(cx - HS / 2, cy - HS / 2, HS, HS, { fill: YEL, w: 1.8, rx: 2 }).replace('<rect', '<rect class="h13"')}</g>`;
       });
       svg.innerHTML = g;
       svg.dataset.pts = JSON.stringify(pts.map(p => [p.x, p.y])); // 給自動檢查核對數字用
@@ -125,7 +125,10 @@ SIMS[13] = {
     const setY = (id, v) => { v = C.clamp(Math.round(v * 10) / 10, YMIN, YMAX); if (id) yr = v; else yl = v; };
     svg.addEventListener('pointerdown', e => {
       const p = toPt(e); if (!p) return;
-      e.preventDefault(); dragId = sx.inv(p.x) < (XL + XR) / 2 ? 0 : 1; focusId = dragId; svg.setPointerCapture(e.pointerId);
+      // 手機:手指要按在黃色方塊上才拖;按在空白處讓頁面照常上下捲動
+      const hitDot = e.target.closest && e.target.closest('.sim-dot');
+      if (e.pointerType === 'touch' && !hitDot) return;
+      e.preventDefault(); dragId = hitDot ? +hitDot.dataset.id : sx.inv(p.x) < (XL + XR) / 2 ? 0 : 1; focusId = dragId; svg.setPointerCapture(e.pointerId);
       setY(dragId, sy.inv(p.y)); update();
     });
     svg.addEventListener('pointermove', e => { if (dragId === null) return; const p = toPt(e); if (!p) return; setY(dragId, sy.inv(p.y)); update(); });
